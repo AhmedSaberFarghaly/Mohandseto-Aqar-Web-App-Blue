@@ -1,0 +1,24 @@
+﻿@model List<Products>
+
+    <h3> All Products Avsailable In Store</h3>
+<table class="table table-bordered">
+    <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>State</th>
+        <th>Description</th>
+        <th>Price</th>
+
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.Name</td>
+            <td>@item.State</td>
+            <td>@item.Description</td>
+            <td>@item.Price</td>
+        </tr>
+    }
+</table>
+<a asp-action="Index" asp-controller="Home">Back To Home</a>

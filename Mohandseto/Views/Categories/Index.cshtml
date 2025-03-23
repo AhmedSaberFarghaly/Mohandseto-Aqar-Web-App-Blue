@@ -1,0 +1,20 @@
+﻿@model List<Categories>
+
+<h3>Our Categoriers</h3>
+<table class="table table-bordered">
+    <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Unit</th>
+    </tr>
+    @foreach(var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.Name</td>
+            <td>@item.UnitName</td>
+        </tr>
+        
+    }
+</table>
+<a asp-action="Index" asp-controller="Home">Back To Home</a>

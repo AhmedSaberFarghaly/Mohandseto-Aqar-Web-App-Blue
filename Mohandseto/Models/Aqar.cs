@@ -1,0 +1,28 @@
+﻿namespace Mohandseto.Models
+{
+    public class Aqar
+    {
+        public int Id { get; set; }
+        //نوع العقار فيلا - استوديو- شقه - مصنع
+        public string Type { get; set; }
+        //حالة العقار من بيع او ايجار
+        public string Target { get; set; }
+        public int Area { get; set; }
+        public string Region { get; set; }
+        public int NoOfAqar { get; set; }
+        public string? Description { get; set; }
+        //حالة العقار متاح التقديم او تم البيع
+        public string? State { get; set; }
+        public string? Image1 { get; set; }
+        public string? Image2 { get; set; }
+        public string? Image3 { get; set; }
+        public string? Image4 { get; set; }
+        public string? Image5 { get; set; }
+        public string? Record { get; set; }
+        public DateTime? PostDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public int Price { get; set; }
+
+        public List<AqarUser>? AqarUsers { get; set; } = new List<AqarUser>();
+    }
+}
