@@ -14,6 +14,7 @@ namespace Mohandseto.Controllers
         {
             this.categories = categories;
         }
+
         public IActionResult Index()
         {
             List<Categories> Allcategories = categories.GetAll();

@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
+using Mohandseto.Repository.AqarUserRepository;
 using Mohandseto.Repository.CategoriesRepository;
 using Mohandseto.Repository.ProductsRepository;
+using Mohandseto.Repository.ProductUserRepository;
 
 namespace Mohandseto
 {
@@ -19,8 +21,11 @@ namespace Mohandseto
             builder.Services.AddScoped<IAqarRepository,AqarRepository>();
             builder.Services.AddScoped<ICategoriesRepository,CategoriesRepository>();
             builder.Services.AddScoped<IProductsRepository,ProductsRepository>();
+            builder.Services.AddScoped<IAqarUserRepository,AqarUserRepository>();
+            builder.Services.AddScoped<IProductUserReposirtory,ProductUserReposirtory>();
             builder.Services.AddIdentity<ApplicationIdentityUser, IdentityRole>()
-                            .AddEntityFrameworkStores<Context>();
+                            .AddEntityFrameworkStores<Context>()
+                            .AddDefaultTokenProviders();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -37,7 +42,6 @@ namespace Mohandseto
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
-
             app.Run();
         }
     }

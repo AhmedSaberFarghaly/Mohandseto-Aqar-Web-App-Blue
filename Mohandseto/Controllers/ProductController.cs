@@ -14,9 +14,10 @@ namespace Mohandseto.Controllers
         {
             this.products = products;
         }
+
         public IActionResult Index()
         {
-            List<Products> AllProducts = products.GetAll(); 
+            List<Products> AllProducts = products.GetAll();
             return View(AllProducts);
         }
     }

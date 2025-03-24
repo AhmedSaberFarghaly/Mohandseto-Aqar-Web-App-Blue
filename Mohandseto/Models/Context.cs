@@ -19,6 +19,7 @@ namespace Mohandseto.Models
             optionsBuilder.UseSqlServer("Server=.;Database=MohandsetoAqarDB;Trusted_Connection=True;TrustServerCertificate=true;");
         }
         public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;
+        public DbSet<Mohandseto.ViewModel.ApplyOfferViewModel> ApplyOfferViewModel { get; set; } = default!;
 
     }
 }

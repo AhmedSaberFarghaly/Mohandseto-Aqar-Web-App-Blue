@@ -18,15 +18,17 @@ namespace Mohandseto.Controllers
             this.usermanagr = usermanagr;
             this.signinmanager = signinmanager;
         }
+
         public IActionResult Register()
         {
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterAsync(RegisterViewModel UserData)
         {
-            if (ModelState.IsValid==true)
+            if (ModelState.IsValid == true)
             {
                 var UserDataFromRegisterForm = new ApplicationIdentityUser();
                 UserDataFromRegisterForm.UserName = UserData.Name;
@@ -37,7 +39,7 @@ namespace Mohandseto.Controllers
                 UserDataFromRegisterForm.FrontND = UserData.FrontId;
                 UserDataFromRegisterForm.BackND = UserData.BackId;
 
-                IdentityResult result= await usermanagr.CreateAsync(UserDataFromRegisterForm, UserDataFromRegisterForm.PasswordHash);
+                IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, UserDataFromRegisterForm.PasswordHash);
                 if (result.Succeeded)
                 {
                     await signinmanager.SignInAsync(UserDataFromRegisterForm, false);
@@ -48,24 +50,25 @@ namespace Mohandseto.Controllers
             return View(UserData);
         }
 
-                //***************** Login************************************
+        //***************** Login************************************
         public IActionResult Login()
         {
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LoginAsync(loginViewModel UserLoginData)
         {
-            if (ModelState.IsValid==true)
+            if (ModelState.IsValid == true)
             {
                 ApplicationIdentityUser data = await usermanagr.FindByNameAsync(UserLoginData.Username);
-                if(data!=null)
+                if (data != null)
                 {
                     bool result = await usermanagr.CheckPasswordAsync(data, UserLoginData.Password);
-                    if(result!=null)
+                    if (result != null)
                     {
-                       await signinmanager.SignInAsync(data, UserLoginData.Ispresisted);
+                        await signinmanager.SignInAsync(data, UserLoginData.Ispresisted);
                         return RedirectToAction("Index", "Aqar");
                     }
                 }
@@ -74,10 +77,10 @@ namespace Mohandseto.Controllers
             return View(UserLoginData);
         }
 
-            //************************ Logout***********************
+        //************************ Logout***********************
         public async Task<IActionResult> Logout()
         {
-           await signinmanager.SignOutAsync();
+            await signinmanager.SignOutAsync();
             return RedirectToAction("Login");
         }
     }

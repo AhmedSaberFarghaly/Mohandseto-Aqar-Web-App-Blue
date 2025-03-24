@@ -7,6 +7,7 @@
         public string Type { get; set; }
         //حالة العقار من بيع او ايجار
         public string Target { get; set; }
+         //المساحة الخاصة بالعقار
         public int Area { get; set; }
         public string Region { get; set; }
         public int NoOfAqar { get; set; }
