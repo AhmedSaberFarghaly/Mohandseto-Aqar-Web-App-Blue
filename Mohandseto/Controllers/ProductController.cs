@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Mohandseto.Models;
 using Mohandseto.Repository.ProductsRepository;
 
 namespace Mohandseto.Controllers
 {
+    [Authorize]
     public class ProductController : Controller
     {
         private readonly IProductsRepository products;

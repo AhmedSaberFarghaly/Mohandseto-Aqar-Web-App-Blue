@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Mohandseto.ViewModel;
 
 namespace Mohandseto.Models
 {
@@ -17,6 +18,7 @@ namespace Mohandseto.Models
         {
             optionsBuilder.UseSqlServer("Server=.;Database=MohandsetoAqarDB;Trusted_Connection=True;TrustServerCertificate=true;");
         }
+        public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;
 
     }
 }
