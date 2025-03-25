@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.AqarRepository
 {
@@ -13,6 +14,10 @@ namespace Mohandseto.Repository.AqarRepository
         public List<Aqar> GetAll()
         {
             return context.Aqars.ToList();
+        }
+        public Aqar GetById(int AqarId)
+        {
+            return context.Aqars.FirstOrDefault(A => A.Id == AqarId);
         }
         public List<Aqar> GetByArea(int Area)
         {

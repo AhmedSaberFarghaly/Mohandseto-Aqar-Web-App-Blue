@@ -38,8 +38,29 @@ namespace Mohandseto.Controllers
         [Authorize]
         public IActionResult Applyoffer(int AqarId)
         {
+            ApplyOfferViewModel AqarOfferData = new ApplyOfferViewModel();
+
+            Aqar AqarData = aqar.GetById(AqarId);
+
+            AqarOfferData.Area = AqarData.Area;
+            AqarOfferData.NoOfAqar = AqarData.NoOfAqar;
+            AqarOfferData.Description = AqarData.Description;
+            AqarOfferData.EndDate = AqarData.EndDate;
+            AqarOfferData.Image1 = AqarData.Image1;
+            AqarOfferData.Image2 = AqarData.Image2;
+            AqarOfferData.Image3 = AqarData.Image3;
+            AqarOfferData.Image4 = AqarData.Image4;
+            AqarOfferData.PostDate = AqarData.PostDate;
+            AqarOfferData.Price = AqarData.Price;
+            AqarOfferData.Region = AqarData.Region;
+            AqarOfferData.State = AqarData.State;
+            AqarOfferData.Type = AqarData.Type;
+            //AqarOfferData.AqarUsers = aqarUser.GetTopOffers(AqarData.Id);
+
+
             ViewData["AqarId"]=AqarId;
-            return View();
+
+            return View(AqarOfferData);
         }
         [HttpPost]
         [Authorize]

@@ -8,6 +8,30 @@
 
 <h4>ApplyOfferViewModel</h4>
 <hr />
+<!--  ********** Aqar Data/****************  -->
+<div class="row">
+    <span class="card col-4">
+        <img class="card-img-top" src="/images/@Model.Image1" alt="Card image">
+        <div class="card-body">
+            <h4 class="card-title">Type        : @Model.Type</h4>
+            <h4 class="card-title">Area        : @Model.Area </h4>
+            <h4 class="card-title">Price       :@Model.Price</h4>
+            <h4 class="card-title">Region      :@Model.Region</h4>
+            <h4 class="card-title">No Of Aqar  :@Model.NoOfAqar</h4>
+            <h4 class="card-title">Date Post   :@Model.PostDate</h4>
+            <h4 class="card-title">End Date    :@Model.EndDate</h4>
+            <p class="card-text">Description   :@Model.Description</p>
+         @*     <ul> 
+                @foreach (var item in Model.AqarUsers)
+                {
+                    <li>@item.PriceOffer</li>
+                }
+            </ul> *@ 
+
+        </div>
+    </span>
+</div>
+<!--     *****************Offer************                 -->
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Applyoffer">
@@ -44,6 +68,7 @@
         </form>
     </div>
 </div>
+
 
 <div>
     <a asp-action="Index" class="btn btn-secondary">Back to List</a>
