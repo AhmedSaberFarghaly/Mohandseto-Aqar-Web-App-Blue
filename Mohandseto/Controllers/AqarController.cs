@@ -38,9 +38,10 @@ namespace Mohandseto.Controllers
         {
             return View();
         }
-        public IActionResult Details()
+        public IActionResult Details(int AqarId)
         {
-            return View();
+            Aqar AqarData = aqar.GetById(AqarId);
+            return View(AqarData);
         }
 
         public IActionResult GetAqarbyArea(int AqarArea)

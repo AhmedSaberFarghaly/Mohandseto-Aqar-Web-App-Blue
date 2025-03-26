@@ -3,6 +3,7 @@
 *@
 @{
 }
+@model Aqar
 <!--/ Intro Single star /-->
 <section class="intro-single">
     <div class="container">
@@ -14,7 +15,7 @@
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
-                <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
+              @*   <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item">
                             <a href="index.html">Home</a>
@@ -26,7 +27,7 @@
                             304 Blaster Up
                         </li>
                     </ol>
-                </nav>
+                </nav> *@
             </div>
         </div>
     </div>
@@ -39,13 +40,13 @@
             <div class="col-sm-12">
                 <div id="property-single-carousel" class="owl-carousel owl-arrow gallery-property">
                     <div class="carousel-item-b">
-                        <img src="~/Templete/img/slide-2.jpg" alt="">
+                        <img src="~/Templete/img/@Model.Image3" alt="">
                     </div>
                     <div class="carousel-item-b">
-                        <img src="~/Templete/img/slide-3.jpg" alt="">
+                        <img src="~/Templete/img/@Model.Image2" alt="">
                     </div>
                     <div class="carousel-item-b">
-                        <img src="~/Templete/img/slide-1.jpg" alt="">
+                        <img src="~/Templete/img/@Model.Image3" alt="">
                     </div>
                 </div>
                 <div class="row justify-content-between">
@@ -56,7 +57,7 @@
                                     <span class="ion-money">$</span>
                                 </div>
                                 <div class="card-title-c align-self-center">
-                                    <h5 class="title-c">15000</h5>
+                                    <h5 class="title-c">@Model.Price</h5>
                                 </div>
                             </div>
                         </div>
@@ -72,7 +73,7 @@
                                 <ul class="list">
                                     <li class="d-flex justify-content-between">
                                         <strong>Property ID:</strong>
-                                        <span>1134</span>
+                                        <span>@Model.Id</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <strong>Location:</strong>
@@ -80,30 +81,30 @@
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <strong>Property Type:</strong>
-                                        <span>House</span>
+                                        <span>@Model.Type</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <strong>Status:</strong>
-                                        <span>Sale</span>
+                                        <span>@Model.OfferType</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <strong>Area:</strong>
                                         <span>
-                                            340m
+                                            @Model.Area m
                                             <sup>2</sup>
                                         </span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Beds:</strong>
-                                        <span>4</span>
+                                        <strong>Rooms:</strong>
+                                        <span>@Model.NoOfRooms</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
                                         <strong>Baths:</strong>
-                                        <span>2</span>
+                                        <span>@Model.NOOfBaths</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Garage:</strong>
-                                        <span>1</span>
+                                        <strong>Halls:</strong>
+                                        <span>@Model.NoOfHalls</span>
                                     </li>
                                 </ul>
                             </div>
@@ -113,7 +114,7 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="title-box-d">
-                                    <h3 class="title-d">Property Description</h3>
+                                    <h3 class="title-d">Aqar Description</h3>
                                 </div>
                             </div>
                         </div>
