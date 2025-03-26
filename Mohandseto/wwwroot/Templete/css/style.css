@@ -2023,3 +2023,22 @@ footer .credits {
     font-size: 1.3rem;
   }
 }
+
+
+
+
+
+
+.login-container {
+    max-width: 400px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    background-color: white;
+}
+
+.btn-success {
+    background-color: #28a745; /* Success color */
+    border: none;
+}

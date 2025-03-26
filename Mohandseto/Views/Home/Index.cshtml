@@ -9,7 +9,7 @@
     <div id="carousel" class="owl-carousel owl-theme">
         @* <img class="carousel-item-a intro-item bg-image" style="background-image" src="/Templete/img/slide-1.jpg" /> *@
 
-         <div class="carousel-item-a intro-item bg-image" style="background-image: url(~/wwwroot/Templete/img/slide-1.jpg)"> 
+        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-1.jpg")');">
             @* <img class="carousel-item-a intro-item bg-image" style="background-image" src="/Templete/img/slide-1.jpg" /> *@
             <div class="overlay overlay-a"></div>
             <div class="intro-content display-table">
@@ -24,7 +24,7 @@
                                     </p>
                                     <h1 class="intro-title mb-4">
                                         <span class="color-b">204 </span> Mount
-                                        <br> Mohandseto Aqar
+                                        <br> Mohandseto
                                     </h1>
                                     <p class="intro-subtitle intro-price">
                                         <a href="#"><span class="price-a">rent | $ 12.000</span></a>
@@ -36,7 +36,7 @@
                 </div>
             </div>
         </div>
-        <div class="carousel-item-a intro-item bg-image">
+        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-2.jpg")');>
             @* <img style="background-image" src="/Templete/img/slide-2.jpg" /> *@
             <div class="overlay overlay-a"></div>
             <div class="intro-content display-table">
@@ -64,7 +64,7 @@
             </div>
         </div>
         @* style="background-image: url(~/wwwroot/Templete/img/slide-1.jpg) *@
-        <div class="carousel-item-a intro-item bg-image">
+        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-3.jpg")');>
             @* <img style="background-image" src="/Templete/img/slide-3.jpg" /> *@
             <div class="overlay overlay-a"></div>
             <div class="intro-content display-table">
@@ -139,7 +139,7 @@
                             <span class="fa fa-usd"></span>
                         </div>
                         <div class="card-title-c align-self-center">
-                            <h2 class="title-c">Loans</h2>
+                            <h2 class="title-c">Loan</h2>
                         </div>
                     </div>
                     <div class="card-body-c">
@@ -196,7 +196,7 @@
                         <h2 class="title-a">Latest Properties</h2>
                     </div>
                     <div class="title-link">
-                        <a href="property-grid.html">
+                        <a asp-action="Aqarsell" asp-controller="Aqar">
                             All Property
                             <span class="ion-ios-arrow-forward"></span>
                         </a>

@@ -9,7 +9,7 @@ namespace Mohandseto.ViewModel
         [RegularExpression("^.{7,}$")]
         [DataType(DataType.Password)]
         public string Password { get; set; }
-        
+        [Display(Name ="Remember Me")]
         public bool Ispresisted { get; set; }
     }
 }

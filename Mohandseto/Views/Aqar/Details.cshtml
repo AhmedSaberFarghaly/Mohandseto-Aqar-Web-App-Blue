@@ -15,7 +15,7 @@
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
-              @*   <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
+                @*   <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item">
                             <a href="index.html">Home</a>
@@ -159,28 +159,28 @@
                 <ul class="nav nav-pills-a nav-pills mb-3 section-t3" id="pills-tab" role="tablist">
                     <li class="nav-item">
                         <a class="nav-link active" id="pills-video-tab" data-toggle="pill" href="#pills-video" role="tab"
-                           aria-controls="pills-video" aria-selected="true">Video</a>
+                        aria-controls="pills-video" aria-selected="true">Video</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" id="pills-plans-tab" data-toggle="pill" href="#pills-plans" role="tab" aria-controls="pills-plans"
-                           aria-selected="false">Floor Plans</a>
+                        aria-selected="false">Floor Plans</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" id="pills-map-tab" data-toggle="pill" href="#pills-map" role="tab" aria-controls="pills-map"
-                           aria-selected="false">Ubication</a>
+                        aria-selected="false">Ubication</a>
                     </li>
                 </ul>
                 <div class="tab-content" id="pills-tabContent">
                     <div class="tab-pane fade show active" id="pills-video" role="tabpanel" aria-labelledby="pills-video-tab">
                         <iframe src="https://player.vimeo.com/video/73221098" width="100%" height="460" frameborder="0"
-                                webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
+                        webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
                     </div>
                     <div class="tab-pane fade" id="pills-plans" role="tabpanel" aria-labelledby="pills-plans-tab">
                         <img src="~/Templete/img/plan2.jpg" alt="" class="img-fluid">
                     </div>
                     <div class="tab-pane fade" id="pills-map" role="tabpanel" aria-labelledby="pills-map-tab">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes+Square!5e0!3m2!1ses-419!2sve!4v1510329142834"
-                                width="100%" height="460" frameborder="0" style="border:0" allowfullscreen></iframe>
+                        width="100%" height="460" frameborder="0" style="border:0" allowfullscreen></iframe>
                     </div>
                 </div>
             </div>
@@ -194,32 +194,67 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 col-lg-4">
-                        <img src="~/Templete/img/agent-4.jpg" alt="" class="img-fluid">
+                        @*  <img src="~/Templete/img/agent-4.jpg" alt="" class="img-fluid"> *@
+                        @* Table offers *@
+                        <table class="table table-bordered table-striped table-hover text-center align-middle">
+                            <thead class="table-success">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Top Offers</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var AllOffers = ViewData["AllOffers"] as List
+                                    <Mohandseto.ViewModel.UsersApplyToOffers>
+                                    ;
+                                    if (AllOffers != null)
+                                    {
+                                        @foreach (var item in AllOffers)
+                                         {
+                                        <tr>
+                                            <td>1</td>
+                                            <td>@item?.Name</td>
+                                            <td><span class="badge bg-success">@item?.Offers</span></td>
+                                        </tr>
+                                         }
+                                    }else
+                                    {
+                                            <tr>
+                                                <td colspan="3">No data available</td>
+                                            </tr>
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+
                     </div>
                     <div class="col-md-6 col-lg-4">
                         <div class="property-agent">
-                            <h4 class="title-agent">Anabella Geller</h4>
+                            <h4 class="title-agent">Mohandseto <span class="text-success">Aqar</span></h4>
                             <p class="color-text-a">
                                 Nulla porttitor accumsan tincidunt. Vestibulum ac diam sit amet quam vehicula elementum sed sit amet
                                 dui. Quisque velit nisi,
-                                pretium ut lacinia in, elementum id enim.
+                                @* pretium ut lacinia in, elementum id enim. *@
                             </p>
                             <ul class="list-unstyled">
                                 <li class="d-flex justify-content-between">
                                     <strong>Phone:</strong>
-                                    <span class="color-text-a">(222) 4568932</span>
+                                    <span class="color-text-a">01028634171</span>
                                 </li>
-                                <li class="d-flex justify-content-between">
+                             @*    <li class="d-flex justify-content-between">
                                     <strong>Mobile:</strong>
                                     <span class="color-text-a">777 287 378 737</span>
-                                </li>
+                                </li> *@
                                 <li class="d-flex justify-content-between">
                                     <strong>Email:</strong>
-                                    <span class="color-text-a">annabella@example.com</span>
+                                    <span class="color-text-a">MohandsetoAqar@gmail.com</span>
                                 </li>
                                 <li class="d-flex justify-content-between">
-                                    <strong>Skype:</strong>
-                                    <span class="color-text-a">Annabela.ge</span>
+                                    <strong>CO-Founder:</strong>
+                                    <span class="color-text-a">Ahmed Farghaly</span>
                                 </li>
                             </ul>
                             <div class="socials-a">
@@ -260,10 +295,10 @@
                                     <div class="col-md-12 mb-1">
                                         <div class="form-group">
                                             <input type="text" class="form-control form-control-lg form-control-a" id="inputName"
-                                                   placeholder="Name *" required>
+                                                   placeholder="Enter Your Offer" required>
                                         </div>
                                     </div>
-                                    <div class="col-md-12 mb-1">
+                                 @*    <div class="col-md-12 mb-1">
                                         <div class="form-group">
                                             <input type="email" class="form-control form-control-lg form-control-a" id="inputEmail1"
                                                    placeholder="Email *" required>
@@ -274,9 +309,9 @@
                                             <textarea id="textMessage" class="form-control" placeholder="Comment *" name="message" cols="45"
                                                       rows="8" required></textarea>
                                         </div>
-                                    </div>
+                                    </div> *@
                                     <div class="col-md-12">
-                                        <button type="submit" class="btn btn-a">Send Message</button>
+                                        <a href="#" class="btn btn-a">Apply Offer</a>
                                     </div>
                                 </div>
                             </form>
@@ -288,93 +323,3 @@
     </div>
 </section>
 <!--/ Property Single End /-->
-<!--/ footer Star /-->
-<section class="section-footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-12 col-md-4">
-                <div class="widget-a">
-                    <div class="w-header-a">
-                        <h3 class="w-title-a text-brand">EstateAgency</h3>
-                    </div>
-                    <div class="w-body-a">
-                        <p class="w-text-a color-text-a">
-                            Enim minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip exea commodo consequat duis
-                            sed aute irure.
-                        </p>
-                    </div>
-                    <div class="w-footer-a">
-                        <ul class="list-unstyled">
-                            <li class="color-a">
-                                <span class="color-text-a">Phone .</span> contact@example.com
-                            </li>
-                            <li class="color-a">
-                                <span class="color-text-a">Email .</span> +54 356 945234
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12 col-md-4 section-md-t3">
-                <div class="widget-a">
-                    <div class="w-header-a">
-                        <h3 class="w-title-a text-brand">The Company</h3>
-                    </div>
-                    <div class="w-body-a">
-                        <div class="w-body-a">
-                            <ul class="list-unstyled">
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Site Map</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Legal</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Agent Admin</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Careers</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Affiliate</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Privacy Policy</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12 col-md-4 section-md-t3">
-                <div class="widget-a">
-                    <div class="w-header-a">
-                        <h3 class="w-title-a text-brand">International sites</h3>
-                    </div>
-                    <div class="w-body-a">
-                        <ul class="list-unstyled">
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">Venezuela</a>
-                            </li>
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">China</a>
-                            </li>
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">Hong Kong</a>
-                            </li>
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">Argentina</a>
-                            </li>
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">Singapore</a>
-                            </li>
-                            <li class="item-list-a">
-                                <i class="fa fa-angle-right"></i> <a href="#">Philippines</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>

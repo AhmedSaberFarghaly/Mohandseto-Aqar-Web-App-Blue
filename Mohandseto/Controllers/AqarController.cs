@@ -40,6 +40,23 @@ namespace Mohandseto.Controllers
         }
         public IActionResult Details(int AqarId)
         {
+            var Usersname = aqarUser.GetTopOffers(AqarId);
+
+            UsersApplyToOffers Applies = new UsersApplyToOffers();
+
+            var AllUsers = userManager.Users.ToList();
+            foreach (var offer in Usersname)
+            {
+                foreach (var item in AllUsers)
+                {
+                    if (offer.UserId == item.Id)
+                    {
+                        Applies.Name = item.UserName;
+                        Applies.Offers = offer.PriceOffer;
+                    }
+                }
+            }
+            ViewData["AllOffers"] = Applies;
             Aqar AqarData = aqar.GetById(AqarId);
             return View(AqarData);
         }
@@ -72,7 +89,24 @@ namespace Mohandseto.Controllers
             //AqarOfferData.AqarUsers = aqarUser.GetTopOffers(AqarData.Id);
 
 
-            ViewData["AqarId"]=AqarId;
+            var Usersname = aqarUser.GetTopOffers(AqarId);
+
+            UsersApplyToOffers Applies = new UsersApplyToOffers();
+
+            var AllUsers = userManager.Users.ToList();
+            foreach (var offer in Usersname)
+            {
+                foreach (var item in AllUsers)
+                {
+                    if (offer.UserId == item.Id)
+                    {
+                        Applies.Name = item.UserName;
+                        Applies.Offers = offer.PriceOffer;
+                    }
+                }
+            }
+
+            ViewData["AllOffers"]= Applies;
 
             return View(AqarOfferData);
         }
