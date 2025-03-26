@@ -43,7 +43,7 @@ namespace Mohandseto.Controllers
                 if (result.Succeeded)
                 {
                     await signinmanager.SignInAsync(UserDataFromRegisterForm, false);
-                    return RedirectToAction("Index", "Aqar");
+                    return RedirectToAction("AqarSell", "Aqar");
                 }
             }
             ModelState.AddModelError("", "Error");
@@ -69,7 +69,7 @@ namespace Mohandseto.Controllers
                     if (result != null)
                     {
                         await signinmanager.SignInAsync(data, UserLoginData.Ispresisted);
-                        return RedirectToAction("Index", "Aqar");
+                        return RedirectToAction("AqarSell", "Aqar");
                     }
                 }
             }

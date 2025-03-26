@@ -17,6 +17,40 @@ public class HomeController : Controller
     {
         return View();
     }
+    public IActionResult About()
+    {
+        return View();
+    }
+    public IActionResult AgentSingle()
+    {
+        return View();
+    }
+    public IActionResult AgentsGrid()
+    {
+        return View();
+    }
+    public IActionResult BlogGrid()
+    {
+        return View();
+    }
+    public IActionResult Contact()
+    {
+        return View();
+    }
+    public IActionResult PropertyGrid()
+    {
+        return View();
+    }
+    public IActionResult PropertySingle()
+    {
+        return View();
+    }
+
+
+
+
+
+
 
     public IActionResult Privacy()
     {

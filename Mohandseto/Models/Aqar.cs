@@ -5,11 +5,16 @@
         public int Id { get; set; }
         //نوع العقار فيلا - استوديو- شقه - مصنع
         public string Type { get; set; }
+        //حالة العقاربيع او ايجار
+        public string OfferType { get; set; }
         //حالة العقار من بيع او ايجار
         public string Target { get; set; }
          //المساحة الخاصة بالعقار
         public int Area { get; set; }
         public string Region { get; set; }
+        public int NoOfRooms { get; set; }
+        public int NOOfBaths { get; set; }
+        public int NoOfHalls { get; set; }
         public int NoOfAqar { get; set; }
         public string? Description { get; set; }
         //حالة العقار متاح التقديم او تم البيع

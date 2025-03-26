@@ -29,6 +29,19 @@ namespace Mohandseto.Controllers
             List<Aqar> Aqars = aqar.GetAll();
             return View(Aqars);
         }
+        public IActionResult AqarSell()
+        {
+            List<Aqar> Aqars = aqar.GetAll();
+            return View(Aqars);
+        }
+        public IActionResult AqarRent()
+        {
+            return View();
+        }
+        public IActionResult Details()
+        {
+            return View();
+        }
 
         public IActionResult GetAqarbyArea(int AqarArea)
         {
