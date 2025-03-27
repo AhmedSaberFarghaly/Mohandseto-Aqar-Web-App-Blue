@@ -41,22 +41,25 @@ namespace Mohandseto.Controllers
         public IActionResult Details(int AqarId)
         {
             var Usersname = aqarUser.GetTopOffers(AqarId);
-
+            List<UsersApplyToOffers> AllOffers = new List<UsersApplyToOffers>();
             UsersApplyToOffers Applies = new UsersApplyToOffers();
 
             var AllUsers = userManager.Users.ToList();
-            foreach (var offer in Usersname)
+            foreach (var offer in AllUsers)
             {
-                foreach (var item in AllUsers)
+                foreach (var item in Usersname)
                 {
-                    if (offer.UserId == item.Id)
+                    if (item.UserId == offer.Id)
                     {
-                        Applies.Name = item.UserName;
-                        Applies.Offers = offer.PriceOffer;
+                        Applies.Name = offer.UserName;
+                        Applies.Offers = item.PriceOffer;
+                        AllOffers.Add(Applies);
+
                     }
                 }
+
             }
-            ViewData["AllOffers"] = Applies;
+            ViewData["AllOffers"] = AllOffers;
             Aqar AqarData = aqar.GetById(AqarId);
             return View(AqarData);
         }
@@ -89,24 +92,7 @@ namespace Mohandseto.Controllers
             //AqarOfferData.AqarUsers = aqarUser.GetTopOffers(AqarData.Id);
 
 
-            var Usersname = aqarUser.GetTopOffers(AqarId);
-
-            UsersApplyToOffers Applies = new UsersApplyToOffers();
-
-            var AllUsers = userManager.Users.ToList();
-            foreach (var offer in Usersname)
-            {
-                foreach (var item in AllUsers)
-                {
-                    if (offer.UserId == item.Id)
-                    {
-                        Applies.Name = item.UserName;
-                        Applies.Offers = offer.PriceOffer;
-                    }
-                }
-            }
-
-            ViewData["AllOffers"]= Applies;
+            //var Usersname = aqarUser.GetTopOffers(AqarId);
 
             return View(AqarOfferData);
         }

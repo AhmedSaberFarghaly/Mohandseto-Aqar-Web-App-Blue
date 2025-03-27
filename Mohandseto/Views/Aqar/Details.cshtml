@@ -206,18 +206,19 @@
                             </thead>
                             <tbody>
                                 @{
-                                    var AllOffers = ViewData["AllOffers"] as List
+                                   var AllOffers = ViewData["AllOffers"] as List
                                     <Mohandseto.ViewModel.UsersApplyToOffers>
                                     ;
                                     if (AllOffers != null)
                                     {
                                         @foreach (var item in AllOffers)
                                          {
-                                        <tr>
-                                            <td>1</td>
-                                            <td>@item?.Name</td>
-                                            <td><span class="badge bg-success">@item?.Offers</span></td>
-                                        </tr>
+                                       
+                                            <tr>
+                                                <td>1</td>
+                                                <td>@item?.Name</td>
+                                                <td><span class="badge bg-success">@item?.Offers</span></td>
+                                            </tr>
                                          }
                                     }else
                                     {
