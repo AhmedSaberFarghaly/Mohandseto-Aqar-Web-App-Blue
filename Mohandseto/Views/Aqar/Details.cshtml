@@ -3,6 +3,20 @@
 *@
 @{
 }
+<style>
+    .countdown {
+        font-size: 2.3rem;
+        font-weight: bold;
+        background-color: #f8f9fa;
+        color:forestgreen;
+        height:100px;
+        text-align:center;
+        align-items:center;
+        align-content:center;
+        margin:auto;
+    }
+</style>
+
 @model Aqar
 <!--/ Intro Single star /-->
 <section class="intro-single">
@@ -234,12 +248,16 @@
                     </div>
                     <div class="col-md-6 col-lg-4">
                         <div class="property-agent">
-                            <h4 class="title-agent">Mohandseto <span class="text-success">Aqar</span></h4>
-                            <p class="color-text-a">
+                            <h4 class="title-agent">Time <span class="text-success">Remaining</span></h4>
+                           @*  <p class="color-text-a">
                                 Nulla porttitor accumsan tincidunt. Vestibulum ac diam sit amet quam vehicula elementum sed sit amet
-                                dui. Quisque velit nisi,
+                                dui. Quisque velit nisi, *@
                                 @* pretium ut lacinia in, elementum id enim. *@
-                            </p>
+                          @*   </p> *@
+                          @* Counter *@
+                            <div class="text-success fs-6 align-content-center align-items-center font-weight-bold">
+                            <div class="countdown" id="countdownTimer"></div>
+                            </div>
                             <ul class="list-unstyled">
                                 <li class="d-flex justify-content-between">
                                     <strong>Phone:</strong>
@@ -298,6 +316,7 @@
                                             <input type="text" class="form-control form-control-lg form-control-a" id="inputName"
                                                    placeholder="Enter Your Offer" required>
                                         </div>
+                                        <h3  style="font-size:18px;color:red;font-weight:bold;" id="warnning"></h3>
                                     </div>
                                  @*    <div class="col-md-12 mb-1">
                                         <div class="form-group">
@@ -311,8 +330,9 @@
                                                       rows="8" required></textarea>
                                         </div>
                                     </div> *@
+                                    <div id="authStatus" data-is-authorized="@ViewBag.IsAuthorized.ToString().ToLower()"></div>
                                     <div class="col-md-12">
-                                        <a href="#" class="btn btn-a">Apply Offer</a>
+                                        <a href="#" class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
                                     </div>
                                 </div>
                             </form>
@@ -324,3 +344,56 @@
     </div>
 </section>
 <!--/ Property Single End /-->
+@section Scripts {
+    <script>
+        // Get the end time from the model
+        var endTime = new Date('@Model.EndDate?.ToString("o")'); // ISO format for JavaScript
+        
+
+        function startCountdown() {
+            var countdownDisplay = document.getElementById("countdownTimer");
+            var InputField = document.getElementById("inputName");
+            var warningMessage = document.getElementById("warnning");
+            var ApplyofferButton = document.getElementById("ApplyofferButton");
+            const isAuthorized = document.getElementById("authStatus").getAttribute("data-is-authorized");
+
+                // Disable the button if the user is not authorized
+            if (isAuthorized === "false")
+            {
+                ApplyofferButton.classList.add("disabled"); // Add the disabled class
+                ApplyofferButton.setAttribute("data-disabled", "true");
+                InputField.setAttribute("disabled", "true");
+                warningMessage.textContent="يرجى عمل حساب وتسجيل الدخول اولا قبل تقديم العرض";
+
+            }
+            var interval = setInterval(function () {
+                var now = new Date();
+                var remainingTime = endTime - now;
+
+                if (remainingTime <= 0) {
+                    clearInterval(interval);
+                    countdownDisplay.textContent = "Time's up!";
+                    countdownDisplay.style.color = "red";
+                    InputField.setAttribute("disabled", "true");
+                    warningMessage.textContent="تم انتهاء المدة المحددة لتقديم العروض";
+                    ApplyofferButton.classList.add("disabled"); 
+                    ApplyofferButton.setAttribute("data-disabled", "true");
+                    return;
+                }
+                var seconds = Math.floor((remainingTime / 1000) % 60);
+                var minutes = Math.floor((remainingTime / 1000 / 60) % 60);
+                var hours = Math.floor((remainingTime / 1000 / 60 / 60) % 24);
+                var days = Math.floor(remainingTime / 1000 / 60 / 60 / 24);
+
+                countdownDisplay.textContent = days + "D :" + hours + "H :" + minutes + "M :" + seconds + "S";
+            }, 1000);
+        }
+
+        window.onload = function () {
+            startCountdown();
+        };
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+}

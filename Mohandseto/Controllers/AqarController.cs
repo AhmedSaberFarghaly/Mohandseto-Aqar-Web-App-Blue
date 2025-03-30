@@ -60,6 +60,9 @@ namespace Mohandseto.Controllers
 
             }
             ViewData["AllOffers"] = AllOffers;
+
+            bool isAuthorized = User.Identity.IsAuthenticated; 
+            ViewBag.IsAuthorized = isAuthorized;
             Aqar AqarData = aqar.GetById(AqarId);
             return View(AqarData);
         }
