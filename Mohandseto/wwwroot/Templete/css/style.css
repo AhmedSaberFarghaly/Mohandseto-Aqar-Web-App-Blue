@@ -116,6 +116,7 @@ a:hover {
 
 .nav-pills-a.nav-pills .nav-link.active {
   background-color: transparent;
+ 
 }
 
 .nav-pills-a.nav-pills .nav-link.active:after {
@@ -950,7 +951,7 @@ a:hover {
 /*------/ Intro Single /------*/
 
 .intro-single {
-  padding: 12rem 0 3rem;
+  padding: 6rem 0 .75rem;
 }
 
 .intro-single .title-single-box {

@@ -9,7 +9,7 @@
 //--//-->   STYLES GENERALES
 ======================================*/
 
-body {
+/*body {
   font-family: 'Poppins', sans-serif;
   color: #555555;
 }
@@ -104,11 +104,11 @@ a:hover {
 
 .no-margin {
   margin: 0;
-}
+}*/
 
 /*------/ Nav Pills  /------*/
 
-.nav-pills-a.nav-pills .nav-link {
+/*.nav-pills-a.nav-pills .nav-link {
   color: #000000;
   position: relative;
   font-weight: 600;
@@ -127,20 +127,20 @@ a:hover {
   height: 2px;
   background-color: #2eca6a;
   z-index: 2;
-}
+}*/
 
 /*------/ Bg Image /------*/
 
-.bg-image {
+/*.bg-image {
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-size: cover;
   background-position: center center;
-}
+}*/
 
 /*------/ List a /------*/
 
-.list-a {
+/*.list-a {
   display: inline-block;
   line-height: 2;
   padding: 0;
@@ -163,11 +163,11 @@ a:hover {
   background-color: #313131;
   top: 15px;
   left: 0;
-}
+}*/
 
 /*------/ Pagination-a /------*/
 
-.pagination-a .pagination .page-link {
+/*.pagination-a .pagination .page-link {
   margin: 0 .2rem;
   border-color: transparent;
   padding: .5rem .8rem;
@@ -210,11 +210,11 @@ a:hover {
 .a {
   color: #2eca6a;
   font-size: 1.3rem;
-}
+}*/
 
 /*------/ Icon Box /------*/
 
-.icon-box .icon-box-icon {
+/*.icon-box .icon-box-icon {
   display: table-cell;
   vertical-align: top;
   font-size: 36px;
@@ -225,12 +225,12 @@ a:hover {
 
 .icon-box .icon-box-content {
   padding-top: 18px;
-}
+}*/
 
 /*------/ Space Padding /------*/
 
-.section-t8 {
-  padding-top: 8rem;
+/*.section-t8 {
+  padding-top: 4rem;
 }
 
 .section-t4 {
@@ -247,12 +247,12 @@ a:hover {
 
 .section-tb85 {
   padding: 8rem 0 5rem 0;
-}
+}*/
 
 /*------/ Title /------*/
 
-.title-wrap {
-  padding-bottom: 4rem;
+/*.title-wrap {
+  padding-bottom: 2rem;
 }
 
 .title-a {
@@ -295,11 +295,11 @@ a:hover {
   background-color: #2eca6a;
   bottom: 20px;
   left: 0;
-}
+}*/
 
 /*------/ Display Table & Table Cell /------*/
 
-.display-table {
+/*.display-table {
   width: 100%;
   height: 100%;
   display: table;
@@ -308,21 +308,21 @@ a:hover {
 .table-cell {
   display: table-cell;
   vertical-align: middle;
-}
+}*/
 
 /*------/ Ul Resect /------*/
 
-.ul-resect ul,
+/*.ul-resect ul,
 .list-a ul,
 .box-comments ul {
   list-style: none;
   padding-left: 0;
   margin-bottom: 0;
-}
+}*/
 
 /*------/ Overlay /------*/
 
-.overlay-a {
+/*.overlay-a {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 27%, rgba(0, 0, 0, 0.65) 90%);
 }
 
@@ -333,11 +333,11 @@ a:hover {
   padding: 0;
   height: 100%;
   width: 100%;
-}
+}*/
 
 /*------/ Owl carousel /------*/
 
-.owl-theme .owl-dots {
+/*.owl-theme .owl-dots {
   text-align: center;
   margin-top: 18px;
 }
@@ -430,17 +430,17 @@ a:hover {
 
 .nav-arrow-b .owl-arrow .owl-nav .owl-next {
   margin-left: 0px;
-}
+}*/
 
 /*------/ Socials /------*/
 
-.socials-a .list-inline-item:not(:last-child) {
+/*.socials-a .list-inline-item:not(:last-child) {
   margin-right: 25px;
-}
+}*/
 
 /* Back to top button */
 
-.back-to-top {
+/*.back-to-top {
   position: fixed;
   display: none;
   background: #2eca6a;
@@ -460,11 +460,11 @@ a:hover {
 .back-to-top i {
   padding-top: 12px;
   color: #fff;
-}
+}*/
 
 /* Prelaoder */
 
-#preloader {
+/*#preloader {
   position: fixed;
   top: 0;
   left: 0;
@@ -511,20 +511,20 @@ a:hover {
     -webkit-transform: rotate(360deg);
     transform: rotate(360deg);
   }
-}
+}*/
 
 /*======================================
 //--//-->   NAVBAR
 ======================================*/
 
-.navbar-default {
-  transition: all .5s ease-in-out;
-  background-color: #ffffff;
-  padding-top: 28px;
-  padding-bottom: 28px;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  box-shadow: 1px 2px 15px rgba(100, 100, 100, 0.3);
+/*.navbar-default {
+    transition: all .5s ease-in-out;
+    background-color: #ffffff;
+    padding-top: 13px;
+    padding-bottom: 13px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-shadow: 1px 2px 15px rgba(100, 100, 100, 0.3);
 }
 
 .navbar-default .nav-search {
@@ -690,11 +690,11 @@ a:hover {
   visibility: visible;
   opacity: 1;
   filter: alpha(opacity=1);
-}
+}*/
 
 /*------/ Hamburger Navbar /------*/
 
-.navbar-toggler {
+/*.navbar-toggler {
   position: relative;
 }
 
@@ -745,13 +745,13 @@ a:hover {
   -webkit-transform: rotate(-135deg);
   transform: rotate(-135deg);
   opacity: 0.9;
-}
+}*/
 
 /*======================================
 //--//-->   BOX COLAPSE
 ======================================*/
 
-.box-collapse {
+/*.box-collapse {
   position: fixed;
   top: 0;
   bottom: 0;
@@ -853,13 +853,13 @@ a:hover {
 
 .right-boxed {
   right: 4.2857rem;
-}
+}*/
 
 /*======================================
 //--//-->   INTRO
 ======================================*/
 
-.intro {
+/*.intro {
   height: 100vh;
   position: relative;
   color: #ffffff;
@@ -945,12 +945,12 @@ a:hover {
 .intro .intro-subtitle.intro-price {
   padding-top: 1rem;
   font-size: 1.2rem;
-}
+}*/
 
 /*------/ Intro Single /------*/
 
-.intro-single {
-  padding: 12rem 0 3rem;
+/*.intro-single {
+  padding: 6rem 0 3rem;
 }
 
 .intro-single .title-single-box {
@@ -974,13 +974,13 @@ a:hover {
   background-color: transparent;
   padding-right: 0;
   padding-left: 0;
-}
+}*/
 
 /*======================================
 //--//-->   CARD GENERAL
 ======================================*/
 
-.card-box-a,
+/*.card-box-a,
 .card-box-b,
 .card-box-d {
   position: relative;
@@ -1018,13 +1018,13 @@ a:hover {
   height: 100%;
   z-index: 1;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 27%, rgba(0, 0, 0, 0.65) 90%);
-}
+}*/
 
 /*======================================
 //--//-->   PROPERTY - CARD-A
 ======================================*/
 
-.card-overlay-a-content {
+/*.card-overlay-a-content {
   transition: all .5s ease-in;
   position: absolute;
   width: 100%;
@@ -1087,11 +1087,11 @@ a:hover {
 .card-info li span {
   color: #ffffff;
   font-size: .9rem;
-}
+}*/
 
 /*------/ Property Grid /-----*/
 
-.property-grid .grid-option {
+/*.property-grid .grid-option {
   text-align: right;
   margin-bottom: 2rem;
 }
@@ -1110,11 +1110,11 @@ a:hover {
 
 .property-grid .grid-option .custom-select option {
   border-color: #313131;
-}
+}*/
 
 /*------/ Property Single /-----*/
 
-.gallery-property {
+/*.gallery-property {
   margin-bottom: 3rem;
 }
 
@@ -1151,13 +1151,13 @@ a:hover {
 
 .property-agent .socials-a {
   text-align: center;
-}
+}*/
 
 /*======================================
 //--//-->   NEWS - CARD-B
 ======================================*/
 
-.card-header-b {
+/*.card-header-b {
   padding: 1rem;
   color: #ffffff;
   position: absolute;
@@ -1189,11 +1189,11 @@ a:hover {
 .card-header-b .date-b {
   color: #d8d8d8;
   font-size: 1rem;
-}
+}*/
 
 /*------/ News Single /------*/
 
-.post-information {
+/*.post-information {
   padding: 3rem 0;
 }
 
@@ -1237,11 +1237,11 @@ a:hover {
 
 .post-share .socials li {
   margin-left: .6rem;
-}
+}*/
 
 /*------/ Comments /------*/
 
-.box-comments .list-comments li {
+/*.box-comments .list-comments li {
   padding-bottom: 3.5rem;
 }
 
@@ -1281,13 +1281,13 @@ a:hover {
 
 .box-comments .comment-children {
   margin-left: 40px;
-}
+}*/
 
 /*======================================
 //--//-->   SERVICES - CARD-C
 ======================================*/
 
-.card-box-c {
+/*.card-box-c {
   position: relative;
 }
 
@@ -1317,13 +1317,13 @@ a:hover {
   font-size: 2.5rem;
   font-weight: 600;
   margin-left: -40px;
-}
+}*/
 
 /*======================================
 //--//-->   AGENTS - CARD-D
 ======================================*/
 
-.card-box-d .card-overlay-hover {
+/*.card-box-d .card-overlay-hover {
   transition: all .2s ease-in-out;
   padding: 15px 40px 15px 35px;
 }
@@ -1377,23 +1377,23 @@ a:hover {
   opacity: 1;
   -webkit-transform: translateY(0);
   transform: translateY(0);
-}
+}*/
 
 /*------/ Agent Single /------*/
 
-.agent-info-box .socials-footer {
+/*.agent-info-box .socials-footer {
   margin-top: 2rem;
 }
 
 .agent-info-box .socials-footer li {
   margin-right: 1.5rem;
-}
+}*/
 
 /*======================================
 //--//-->   ABOUT
 ======================================*/
 
-.section-about .title-vertical {
+/*.section-about .title-vertical {
   position: absolute;
   letter-spacing: 0;
   -webkit-transform: rotate(-90deg);
@@ -1441,13 +1441,13 @@ a:hover {
 .sinse-box p {
   margin-bottom: 0;
   font-size: .7rem;
-}
+}*/
 
 /*======================================
 //--//-->   TESTIMONIALS
 ======================================*/
 
-.testimonials-box {
+/*.testimonials-box {
   padding: 1rem 0;
 }
 
@@ -1504,13 +1504,13 @@ a:hover {
   display: inline-flex;
   font-size: 1.2rem;
   color: #000000;
-}
+}*/
 
 /*======================================
 //--//-->   FOOTER
 ======================================*/
 
-.section-footer {
+/*.section-footer {
   padding-top: 60px;
   margin-top: 60px;
   background: #f3f3f3;
@@ -1543,13 +1543,13 @@ footer .copyright-footer {
 
 footer .credits {
   font-size: 14px;
-}
+}*/
 
 /*======================================
 //--//-->   FORM INPUT
 ======================================*/
 
-.form-a #sendmessage {
+/*.form-a #sendmessage {
   color: #2eca6a;
   border: 1px solid #26a356;
   display: none;
@@ -1605,13 +1605,13 @@ footer .credits {
 .form-a .form-control:focus {
   box-shadow: none;
   border-color: #2eca6a;
-}
+}*/
 
 /*======================================
 //--//-->   BUTTON
 ======================================*/
 
-.btn {
+/*.btn {
   transition: .5s ease;
 }
 
@@ -2022,4 +2022,4 @@ footer .credits {
   .box-collapse .title-box-d .title-d {
     font-size: 1.3rem;
   }
-}
+}*/

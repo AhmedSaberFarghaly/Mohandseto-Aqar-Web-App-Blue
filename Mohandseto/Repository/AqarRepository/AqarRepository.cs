@@ -50,6 +50,7 @@ namespace Mohandseto.Repository.AqarRepository
         public void Delete(int Id)
         {
             Aqar orgAqar = context.Aqars.FirstOrDefault(a => a.Id == Id);
+            context.Remove(orgAqar);
         }
         public void Save()
         {

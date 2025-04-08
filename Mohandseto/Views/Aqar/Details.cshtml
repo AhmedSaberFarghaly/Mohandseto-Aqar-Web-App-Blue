@@ -220,7 +220,7 @@
                             </thead>
                             <tbody>
                                 @{
-                                   var AllOffers = ViewData["AllOffers"] as List
+                                    var AllOffers = ViewData["AllOffers"] as List
                                     <Mohandseto.ViewModel.UsersApplyToOffers>
                                     ;
                                     if (AllOffers != null)
@@ -229,7 +229,7 @@
                                          {
                                        
                                             <tr>
-                                                <td>1</td>
+                                                <td>@item?.Id</td>
                                                 <td>@item?.Name</td>
                                                 <td><span class="badge bg-success">@item?.Offers</span></td>
                                             </tr>
@@ -309,30 +309,23 @@
                     </div>
                     <div class="col-md-12 col-lg-4">
                         <div class="property-contact">
-                            <form class="form-a">
+                            <form class="form-a" method="post" asp-action="allaqars">
                                 <div class="row">
                                     <div class="col-md-12 mb-1">
                                         <div class="form-group">
-                                            <input type="text" class="form-control form-control-lg form-control-a" id="inputName"
+                                            <input type="text" name="UserOffer" class="form-control form-control-lg form-control-a" id="inputName"
                                                    placeholder="Enter Your Offer" required>
                                         </div>
-                                        <h3  style="font-size:18px;color:red;font-weight:bold;" id="warnning"></h3>
+                                        <h3 style="font-size:18px;color:red;font-weight:bold;" id="warnning"></h3>
                                     </div>
-                                 @*    <div class="col-md-12 mb-1">
-                                        <div class="form-group">
-                                            <input type="email" class="form-control form-control-lg form-control-a" id="inputEmail1"
-                                                   placeholder="Email *" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12 mb-1">
-                                        <div class="form-group">
-                                            <textarea id="textMessage" class="form-control" placeholder="Comment *" name="message" cols="45"
-                                                      rows="8" required></textarea>
-                                        </div>
-                                    </div> *@
+                                    <input type="hidden" name="AqarId" value="@Model?.Id" />
                                     <div id="authStatus" data-is-authorized="@ViewBag.IsAuthorized.ToString().ToLower()"></div>
                                     <div class="col-md-12">
-                                        <a href="#" class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
+                                        <!-- Apply Offer Button -->
+                                        <a type="submit" asp-action="Applyoffer" asp-route-AqarId=@Model.Id class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
+
+                                        <!-- Updated Button (Initially Hidden) -->
+                                        <button type="button" class="btn btn-a" id="UpdatedButton" style="display: none;">Updated</button>
                                     </div>
                                 </div>
                             </form>
@@ -363,9 +356,13 @@
                 ApplyofferButton.classList.add("disabled"); // Add the disabled class
                 ApplyofferButton.setAttribute("data-disabled", "true");
                 InputField.setAttribute("disabled", "true");
-                warningMessage.textContent="يرجى عمل حساب وتسجيل الدخول اولا قبل تقديم العرض";
+                warningMessage.textContent="يرجى انشاء حساب وتسجيل الدخول اولا قبل تقديم العرض";
 
             }
+                    // ApplyofferButton.addEventListener('click', function () {
+                    //       Disable the button
+                    //       this.disabled = true;
+                    //     });
             var interval = setInterval(function () {
                 var now = new Date();
                 var remainingTime = endTime - now;

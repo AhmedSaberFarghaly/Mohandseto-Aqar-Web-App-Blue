@@ -25,8 +25,8 @@
         public string? Image4 { get; set; }
         public string? Image5 { get; set; }
         public string? Record { get; set; }
-        public DateTime? PostDate { get; set; }
-        public DateTime? EndDate { get; set; }
+        public DateTime? PostDate { get; set; }= DateTime.Now;
+        public DateTime? EndDate { get; set; }=DateTime.Now.AddDays(20);
         public int Price { get; set; }
 
         public List<AqarUser>? AqarUsers { get; set; } = new List<AqarUser>();

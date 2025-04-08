@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Mohandseto.Models;
@@ -7,16 +8,21 @@ using System.Threading.Tasks;
 
 namespace Mohandseto.Controllers
 {
+    
     public class AccountController : Controller
     {
         private readonly UserManager<ApplicationIdentityUser> usermanagr;
         private readonly SignInManager<ApplicationIdentityUser> signinmanager;
+        private readonly RoleManager<IdentityRole> roleManager;
 
         public AccountController(UserManager<ApplicationIdentityUser> usermanagr,
-                                 SignInManager<ApplicationIdentityUser> signinmanager)
+                                 SignInManager<ApplicationIdentityUser> signinmanager,
+                                 RoleManager<IdentityRole> _roleManager
+                                )
         {
             this.usermanagr = usermanagr;
             this.signinmanager = signinmanager;
+            roleManager = _roleManager;
         }
 
         public IActionResult Register()
@@ -82,6 +88,75 @@ namespace Mohandseto.Controllers
         {
             await signinmanager.SignOutAsync();
             return RedirectToAction("Login");
+        }
+
+        //************************************** Add Role **********************
+        public  IActionResult AddRole()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = ("Admin"))]
+        public async Task<IActionResult> AddRole(AddRoleViewModel RoleName)
+        {
+           if(ModelState.IsValid==true)
+            {
+                IdentityRole role = new IdentityRole() { Name = RoleName.Name };
+               IdentityResult result=await roleManager.CreateAsync(role);
+                if (result.Succeeded)
+                {
+                    return RedirectToAction("Index","Dashboard");
+
+                }
+                else
+                {
+                    foreach (var item in result.Errors)
+                    {
+                        ModelState.AddModelError("", item.Description);
+                    }
+                }
+                  
+
+            }
+            return View(RoleName);
+              
+        }
+        [Authorize(Roles = ("Admin"))]
+        public IActionResult AddAdmin()
+        {
+            var Roles = roleManager.Roles.ToList();
+            ViewData["Roles"] = Roles;
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = ("Admin"))]
+        public async Task<IActionResult> AddAdminAsync(RegisterViewModel AdminData,string RoleName)
+        {
+            if (ModelState.IsValid == true)
+            {
+                var UserDataFromRegisterForm = new ApplicationIdentityUser();
+                UserDataFromRegisterForm.UserName = AdminData.Name;
+                UserDataFromRegisterForm.PasswordHash = AdminData.Password;
+                UserDataFromRegisterForm.Email = AdminData.Email;
+                UserDataFromRegisterForm.Address = AdminData.Address;
+                UserDataFromRegisterForm.PhoneNumber = AdminData.Phone;
+                UserDataFromRegisterForm.FrontND = AdminData.FrontId;
+                UserDataFromRegisterForm.BackND = AdminData.BackId;
+
+                IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, UserDataFromRegisterForm.PasswordHash);
+                if (result.Succeeded)
+                {
+                   await usermanagr.AddToRoleAsync(UserDataFromRegisterForm, RoleName);
+                    await signinmanager.SignInAsync(UserDataFromRegisterForm, false);
+                   
+                    return RedirectToAction("Index", "Home");
+                }
+            }
+            ModelState.AddModelError("", "Error");
+            return View(AdminData);
+        
         }
     }
 }

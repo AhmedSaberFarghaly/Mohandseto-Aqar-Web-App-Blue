@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
 using Mohandseto.Repository.AqarUserRepository;
@@ -24,11 +25,6 @@ namespace Mohandseto.Controllers
             this.aqarUser = AqarUser;
         }
 
-        public IActionResult Index()
-        {
-            List<Aqar> Aqars = aqar.GetAll();
-            return View(Aqars);
-        }
         public IActionResult AqarSell()
         {
             List<Aqar> Aqars = aqar.GetAll();
@@ -40,28 +36,41 @@ namespace Mohandseto.Controllers
         }
         public IActionResult Details(int AqarId)
         {
-            var Usersname = aqarUser.GetTopOffers(AqarId);
-            List<UsersApplyToOffers> AllOffers = new List<UsersApplyToOffers>();
-            UsersApplyToOffers Applies = new UsersApplyToOffers();
+            //new get Top Offers
+            List<AqarUser> AllAqarOffers = aqarUser.GetTopOffers(AqarId);
 
+            // List to store the final results
+            List<UsersApplyToOffers> Applies = new List<UsersApplyToOffers>();
+
+            // Fetch all users from the database
             var AllUsers = userManager.Users.ToList();
-            foreach (var offer in AllUsers)
+            int serialNumber = 1;
+            // Iterate through each offer
+            foreach (var offer in AllAqarOffers)
             {
-                foreach (var item in Usersname)
+                // Iterate through each user
+                foreach (var item in AllUsers)
                 {
-                    if (item.UserId == offer.Id)
+                    // Check if the offer's UserId matches the user's Id
+                    if (offer.UserId == item.Id)
                     {
-                        Applies.Name = offer.UserName;
-                        Applies.Offers = item.PriceOffer;
-                        AllOffers.Add(Applies);
+                        // Create a new instance of UsersApplyToOffers for each match
+                        UsersApplyToOffers oneoffer = new UsersApplyToOffers
+                        {
+                            Id = serialNumber++,
+                            Name = item.UserName,
+                            Offers = offer.PriceOffer
+                        };
 
+                        // Add the new instance to the list
+                        Applies.Add(oneoffer);
                     }
                 }
-
             }
-            ViewData["AllOffers"] = AllOffers;
 
-            bool isAuthorized = User.Identity.IsAuthenticated; 
+            // Pass the result to the view
+            ViewData["AllOffers"] = Applies;
+            bool isAuthorized = User.Identity.IsAuthenticated;
             ViewBag.IsAuthorized = isAuthorized;
             Aqar AqarData = aqar.GetById(AqarId);
             return View(AqarData);
@@ -72,56 +81,108 @@ namespace Mohandseto.Controllers
             List<Aqar> AqarByArea = aqar.GetByArea(AqarArea);
             return View(AqarByArea);
         }
-        [Authorize]
+        //[Authorize]
+        //public IActionResult Applyoffer(int AqarId)
+        //{
+        //    ApplyOfferViewModel AqarOfferData = new ApplyOfferViewModel();
+
+        //    Aqar AqarData = aqar.GetById(AqarId);
+
+        //    AqarOfferData.Area = AqarData.Area;
+        //    AqarOfferData.NoOfAqar = AqarData.NoOfAqar;
+        //    AqarOfferData.Description = AqarData.Description;
+        //    AqarOfferData.EndDate = AqarData.EndDate;
+        //    AqarOfferData.Image1 = AqarData.Image1;
+        //    AqarOfferData.Image2 = AqarData.Image2;
+        //    AqarOfferData.Image3 = AqarData.Image3;
+        //    AqarOfferData.Image4 = AqarData.Image4;
+        //    AqarOfferData.PostDate = AqarData.PostDate;
+        //    AqarOfferData.Price = AqarData.Price;
+        //    AqarOfferData.Region = AqarData.Region;
+        //    AqarOfferData.State = AqarData.State;
+        //    AqarOfferData.Type = AqarData.Type;
+        //    return View(AqarOfferData);
+        //}
+        [HttpGet]
         public IActionResult Applyoffer(int AqarId)
         {
-            ApplyOfferViewModel AqarOfferData = new ApplyOfferViewModel();
-
-            Aqar AqarData = aqar.GetById(AqarId);
-
-            AqarOfferData.Area = AqarData.Area;
-            AqarOfferData.NoOfAqar = AqarData.NoOfAqar;
-            AqarOfferData.Description = AqarData.Description;
-            AqarOfferData.EndDate = AqarData.EndDate;
-            AqarOfferData.Image1 = AqarData.Image1;
-            AqarOfferData.Image2 = AqarData.Image2;
-            AqarOfferData.Image3 = AqarData.Image3;
-            AqarOfferData.Image4 = AqarData.Image4;
-            AqarOfferData.PostDate = AqarData.PostDate;
-            AqarOfferData.Price = AqarData.Price;
-            AqarOfferData.Region = AqarData.Region;
-            AqarOfferData.State = AqarData.State;
-            AqarOfferData.Type = AqarData.Type;
-            //AqarOfferData.AqarUsers = aqarUser.GetTopOffers(AqarData.Id);
-
-
-            //var Usersname = aqarUser.GetTopOffers(AqarId);
-
-            return View(AqarOfferData);
+            ViewData["AqarId"] = AqarId;
+            return View();
         }
         [HttpPost]
-        [Authorize]
-        [ValidateAntiForgeryToken]
-        public IActionResult Applyoffer(ApplyOfferViewModel UserOffer)
+        public IActionResult Applyoffer(ApplyOfferViewModel Offerdata)
         {
-            AqarUser offer = new AqarUser();
-            offer.UserId = userManager.GetUserId(User);
-            offer.AqarId = UserOffer.AqarId;
-            offer.Time= DateTime.Now;
-            offer.PriceOffer = UserOffer.PriceOffer;
-            aqarUser.Add(offer);
-            aqarUser.Save();
-            return RedirectToAction("Index");
-        }
+            if(ModelState.IsValid == true)
+            {
+                AqarUser offer = new AqarUser();
+                offer.UserId = userManager.GetUserId(User);
+                offer.AqarId = Offerdata.AqarNo;
+                offer.Time = DateTime.Now;
+                offer.PriceOffer = Offerdata.OfferNumber;
+                aqarUser.Add(offer);
+                aqarUser.Save();
+                return RedirectToAction("Aqarsell","Aqar");
+            }
 
-        //public List<AqarUser> GetAllOferrsToAqar(int AqarId)
-        //{
-        //    List<AqarUser> AllAqars = aqarUser.GetAllAqarOffers(AqarId);
-        //    return AllAqars;
-        //}
+            return View(Offerdata);
+        }
         public List<AqarUser> BestOffers(int AqarId)
         {
             return aqarUser.GetTopOffers(AqarId);
+        }
+        [HttpGet]
+        public IActionResult AddAqar()
+        {
+            return View();
+        }
+        [Authorize(Roles = "Admin,Moderator")]
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Add(Aqar AqarData)
+        {
+            aqar.Add(AqarData);
+            aqar.Save();
+            return RedirectToAction("Index");
+        }
+        [Authorize(Roles = "Admin,Moderator")]
+
+        public IActionResult AllAqars()
+        {
+            List<Aqar> AllAqars = aqar.GetAll();
+            return View(AllAqars);
+        }
+        [HttpGet]
+        public IActionResult UpdateAqar(int AqarId)
+        {
+            Aqar TargetAqar = aqar.GetById(AqarId);
+            return View(TargetAqar);
+        }
+        [Authorize(Roles = "Admin,Moderator")]
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateAqar(Aqar AqarData)
+        {
+            aqar.Update(AqarData);
+            aqar.Save();
+            return RedirectToAction("AllAqars");
+        }
+        [Authorize(Roles = "Admin,Moderator")]
+
+        [HttpGet]
+        public IActionResult ConfirmDelete(int AqarId)
+        {
+            Aqar GetAqar = aqar.GetById(AqarId);
+            return View("ConfirmDelete", GetAqar); 
+        }
+        [Authorize(Roles = "Admin,Moderator")]
+
+        public IActionResult Delete(int AqarId)
+        {
+            aqar.Delete(AqarId);
+            aqar.Save();
+            return RedirectToAction("AllAqars");
         }
     }
 }

@@ -15,6 +15,6 @@ namespace Mohandseto.Models
 
         [ForeignKey("Aqar")]
         public int? AqarId { get; set; }
-        public Aqar? Aqar { get; set; }
+        //public Aqar? Aqar { get; set; }
     }
 }
