@@ -104,15 +104,16 @@ namespace Mohandseto.Controllers
         //    return View(AqarOfferData);
         //}
         [HttpGet]
-        public IActionResult Applyoffer(int AqarId)
+        public IActionResult Applyoffer(int AqarId, int Minprice)
         {
+            ViewData["Minprice"] = Minprice;
             ViewData["AqarId"] = AqarId;
             return View();
         }
         [HttpPost]
         public IActionResult Applyoffer(ApplyOfferViewModel Offerdata)
         {
-            if(ModelState.IsValid == true)
+            if (Offerdata.OfferNumber > Offerdata.Minprice)
             {
                 AqarUser offer = new AqarUser();
                 offer.UserId = userManager.GetUserId(User);
@@ -121,9 +122,10 @@ namespace Mohandseto.Controllers
                 offer.PriceOffer = Offerdata.OfferNumber;
                 aqarUser.Add(offer);
                 aqarUser.Save();
-                return RedirectToAction("Aqarsell","Aqar");
+                return RedirectToAction("Aqarsell", "Aqar");
             }
-
+            ViewData["Minprice"] = Offerdata.Minprice;
+            //ModelState.AddModelError("", $"{Offerdata.Minprice}يجب أن يكون العرض المقدم أكبر من قيمة بداية المزايدة");
             return View(Offerdata);
         }
         public List<AqarUser> BestOffers(int AqarId)
@@ -174,7 +176,7 @@ namespace Mohandseto.Controllers
         public IActionResult ConfirmDelete(int AqarId)
         {
             Aqar GetAqar = aqar.GetById(AqarId);
-            return View("ConfirmDelete", GetAqar); 
+            return View("ConfirmDelete", GetAqar);
         }
         [Authorize(Roles = "Admin,Moderator")]
 
@@ -183,6 +185,44 @@ namespace Mohandseto.Controllers
             aqar.Delete(AqarId);
             aqar.Save();
             return RedirectToAction("AllAqars");
+        }
+
+        public IActionResult UserOrders()
+        {
+            string UserId = userManager.GetUserId(User);
+            List<AqarUser> AllUserData = aqarUser.GetAllUserOffers(UserId);
+            List< UserOrdersViewModel> AllUserOrders = new List<UserOrdersViewModel>();
+
+            foreach (var item in AllUserData)
+            {
+               Aqar AqarData = aqar.GetById(item.AqarId);
+                var ordersViewModel = new UserOrdersViewModel();
+                ordersViewModel.UserId = UserId;
+                ordersViewModel.UserOffer = item.PriceOffer;
+                ordersViewModel.AqarId = item.AqarId;
+                ordersViewModel.Type = AqarData.Type;
+                ordersViewModel.OfferType = AqarData.OfferType;
+                ordersViewModel.Target = AqarData.Target;
+                ordersViewModel.Area = AqarData.Area;
+                ordersViewModel.Region = AqarData.Region;
+                ordersViewModel.NoOfRooms = AqarData.NoOfRooms;
+                ordersViewModel.NOOfBaths = AqarData.NOOfBaths;
+                ordersViewModel.NoOfHalls = AqarData.NoOfHalls;
+                ordersViewModel.Description = AqarData.Description;
+                ordersViewModel.State = AqarData.State;
+                ordersViewModel.Image1 = AqarData.Image1;
+                ordersViewModel.Image2= AqarData.Image2;
+                ordersViewModel.Image3 = AqarData.Image3;
+                ordersViewModel.Image4 = AqarData.Image4;
+                ordersViewModel.Image5 = AqarData.Image5;
+                ordersViewModel.Record = AqarData.Record;
+                ordersViewModel.EndDate = AqarData.EndDate;
+                ordersViewModel.Price = AqarData.Price;
+
+                AllUserOrders.Add(ordersViewModel);
+            }
+
+            return View(AllUserOrders);
         }
     }
 }

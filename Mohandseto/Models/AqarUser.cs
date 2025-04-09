@@ -9,12 +9,12 @@ namespace Mohandseto.Models
         public int PriceOffer { get; set; }
 
         [ForeignKey("ApplicationIdentityUsers")]
-        public string? UserId { get; set; }
+        public string UserId { get; set; }
         public ApplicationIdentityUser? ApplicationIdentityUsers { get; set; }
 
 
         [ForeignKey("Aqar")]
-        public int? AqarId { get; set; }
+        public int AqarId { get; set; }
         //public Aqar? Aqar { get; set; }
     }
 }

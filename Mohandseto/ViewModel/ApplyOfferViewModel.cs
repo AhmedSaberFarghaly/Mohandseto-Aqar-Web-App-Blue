@@ -10,5 +10,7 @@ namespace Mohandseto.ViewModel
 
         public int AqarNo { get; set; }
 
+        public int Minprice {  get; set; }
+
     }
 }

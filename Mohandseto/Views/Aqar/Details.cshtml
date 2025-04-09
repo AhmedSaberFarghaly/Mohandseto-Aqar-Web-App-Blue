@@ -322,7 +322,7 @@
                                     <div id="authStatus" data-is-authorized="@ViewBag.IsAuthorized.ToString().ToLower()"></div>
                                     <div class="col-md-12">
                                         <!-- Apply Offer Button -->
-                                        <a type="submit" asp-action="Applyoffer" asp-route-AqarId=@Model.Id class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
+                                        <a type="submit" asp-action="Applyoffer" asp-route-AqarId=@Model.Id asp-route-Minprice=@Model.Price class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
 
                                         <!-- Updated Button (Initially Hidden) -->
                                         <button type="button" class="btn btn-a" id="UpdatedButton" style="display: none;">Updated</button>

@@ -1966,11 +1966,6 @@ footer .credits {
   .text-brand {
     font-size: 1.8rem;
   }
-
-  .section-t8 {
-    padding-top: 4rem;
-  }
-
   .section-t4 {
     padding-top: 2rem;
   }
@@ -1984,7 +1979,7 @@ footer .credits {
   }
 
   .intro-single {
-    padding-top: 9rem;
+    padding-top: 6rem;
   }
 
   .card-box-a,
