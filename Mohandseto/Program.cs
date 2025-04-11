@@ -4,6 +4,7 @@ using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
 using Mohandseto.Repository.AqarUserRepository;
 using Mohandseto.Repository.CategoriesRepository;
+using Mohandseto.Repository.EmailServiceRepository;
 using Mohandseto.Repository.ProductsRepository;
 using Mohandseto.Repository.ProductUserRepository;
 
@@ -26,6 +27,8 @@ namespace Mohandseto
             builder.Services.AddIdentity<ApplicationIdentityUser, IdentityRole>()
                             .AddEntityFrameworkStores<Context>()
                             .AddDefaultTokenProviders();
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddTransient<IEmailServiceRepository, EmailServiceRepository>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

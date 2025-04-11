@@ -21,7 +21,15 @@ namespace Mohandseto.ViewModel
         public string ConfirmPassword { get; set; }
         [RegularExpression("^01\\d{9}$", ErrorMessage = "Please Enter Valid Phone Number")]
         public string Phone { get; set; }
-        public string FrontId { get; set; }
-        public string BackId { get; set; }
+
+        [DataType(DataType.Upload)]
+        [Display(Name = "Front ID Image")]
+        [NotMapped] // Add this attribute
+        public IFormFile FrontId { get; set; }
+
+        [DataType(DataType.Upload)]
+        [Display(Name = "Back ID Image")]
+        [NotMapped] // Add this attribute
+        public IFormFile BackId { get; set; }
     }
 }

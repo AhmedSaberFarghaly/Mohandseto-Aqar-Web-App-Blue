@@ -29,19 +29,6 @@
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
-                @*   <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">
-                            <a href="index.html">Home</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a href="property-grid.html">Properties</a>
-                        </li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            304 Blaster Up
-                        </li>
-                    </ol>
-                </nav> *@
             </div>
         </div>
     </div>
@@ -208,8 +195,6 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 col-lg-4">
-                        @*  <img src="~/Templete/img/agent-4.jpg" alt="" class="img-fluid"> *@
-                        @* Table offers *@
                         <table class="table table-bordered table-striped table-hover text-center align-middle">
                             <thead class="table-success">
                                 <tr>
@@ -249,11 +234,6 @@
                     <div class="col-md-6 col-lg-4">
                         <div class="property-agent">
                             <h4 class="title-agent">Time <span class="text-success">Remaining</span></h4>
-                           @*  <p class="color-text-a">
-                                Nulla porttitor accumsan tincidunt. Vestibulum ac diam sit amet quam vehicula elementum sed sit amet
-                                dui. Quisque velit nisi, *@
-                                @* pretium ut lacinia in, elementum id enim. *@
-                          @*   </p> *@
                           @* Counter *@
                             <div class="text-success fs-6 align-content-center align-items-center font-weight-bold">
                             <div class="countdown" id="countdownTimer"></div>
@@ -263,10 +243,6 @@
                                     <strong>Phone:</strong>
                                     <span class="color-text-a">01028634171</span>
                                 </li>
-                             @*    <li class="d-flex justify-content-between">
-                                    <strong>Mobile:</strong>
-                                    <span class="color-text-a">777 287 378 737</span>
-                                </li> *@
                                 <li class="d-flex justify-content-between">
                                     <strong>Email:</strong>
                                     <span class="color-text-a">MohandsetoAqar@gmail.com</span>
@@ -312,10 +288,6 @@
                             <form class="form-a" method="post" asp-action="allaqars">
                                 <div class="row">
                                     <div class="col-md-12 mb-1">
-                                        <div class="form-group">
-                                            <input type="text" name="UserOffer" class="form-control form-control-lg form-control-a" id="inputName"
-                                                   placeholder="Enter Your Offer" required>
-                                        </div>
                                         <h3 style="font-size:18px;color:red;font-weight:bold;" id="warnning"></h3>
                                     </div>
                                     <input type="hidden" name="AqarId" value="@Model?.Id" />
@@ -345,7 +317,6 @@
 
         function startCountdown() {
             var countdownDisplay = document.getElementById("countdownTimer");
-            var InputField = document.getElementById("inputName");
             var warningMessage = document.getElementById("warnning");
             var ApplyofferButton = document.getElementById("ApplyofferButton");
             const isAuthorized = document.getElementById("authStatus").getAttribute("data-is-authorized");
@@ -355,14 +326,10 @@
             {
                 ApplyofferButton.classList.add("disabled"); // Add the disabled class
                 ApplyofferButton.setAttribute("data-disabled", "true");
-                InputField.setAttribute("disabled", "true");
                 warningMessage.textContent="يرجى انشاء حساب وتسجيل الدخول اولا قبل تقديم العرض";
 
             }
-                    // ApplyofferButton.addEventListener('click', function () {
-                    //       Disable the button
-                    //       this.disabled = true;
-                    //     });
+
             var interval = setInterval(function () {
                 var now = new Date();
                 var remainingTime = endTime - now;
@@ -371,7 +338,6 @@
                     clearInterval(interval);
                     countdownDisplay.textContent = "Time's up!";
                     countdownDisplay.style.color = "red";
-                    InputField.setAttribute("disabled", "true");
                     warningMessage.textContent="تم انتهاء المدة المحددة لتقديم العروض";
                     ApplyofferButton.classList.add("disabled"); 
                     ApplyofferButton.setAttribute("data-disabled", "true");

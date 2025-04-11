@@ -25,7 +25,7 @@
 
     <div class="login-container">
         <h2 class="text-center mb-4 text-success">Add Aqar</h2>
-        <form asp-action="Register" method="post">
+        <form asp-action="Add" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="All" class="text-danger"></div>
             <div class="mb-3">
                 <div class="form-group">
@@ -84,9 +84,9 @@
                 </div>
             </div><div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="NoOfAqar" class="control-label"></label>
-                    <input asp-for="NoOfAqar" class="form-control" />
-                    <span asp-validation-for="NoOfAqar" class="text-danger"></span>
+                <label asp-for="NoOfAqar" class="control-label"></label>
+                <input asp-for="NoOfAqar" class="form-control" />
+                <span asp-validation-for="NoOfAqar" class="text-danger"></span>
                 </div>
             </div><div class="mb-3">
                 <div class="form-group">
@@ -100,43 +100,43 @@
                     <input asp-for="State" class="form-control" />
                     <span asp-validation-for="State" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+            <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Image1" class="control-label"></label>
-                    <input asp-for="Image1" class="form-control" />
+                    <label asp-for="Image1" class="control-label">Choose Image1 :</label>
+                    <input asp-for="Image1" class="form-control" type="file" accept="image/*">
                     <span asp-validation-for="Image1" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+              <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Image2" class="control-label"></label>
-                    <input asp-for="Image2" class="form-control" />
+                <label asp-for="Image2" class="control-label">Choose Image2 :</label>
+                    <input asp-for="Image2" class="form-control" type="file" accept="image/*">
                     <span asp-validation-for="Image2" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+              <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Image3" class="control-label"></label>
-                    <input asp-for="Image3" class="form-control" />
+                <label asp-for="Image3" class="control-label">Choose Image3 :</label>
+                    <input asp-for="Image3" class="form-control" type="file" accept="image/*">
                     <span asp-validation-for="Image3" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+              <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Image4" class="control-label"></label>
-                    <input asp-for="Image4" class="form-control" />
+                <label asp-for="Image4" class="control-label">Choose Image4 :</label>
+                    <input asp-for="Image4" class="form-control" type="file" accept="image/*">
                     <span asp-validation-for="Image4" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+            <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Image5" class="control-label"></label>
-                    <input asp-for="Image5" class="form-control" />
+                <label asp-for="Image5" class="control-label">Choose Image5 :</label>
+                    <input asp-for="Image5" class="form-control" type="file" accept="image/*">
                     <span asp-validation-for="Image5" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Record" class="control-label"></label>
-                    <input asp-for="Record" class="form-control" />
-                    <span asp-validation-for="Record" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
+            </div>
+            <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Price" class="control-label"></label>
                     <input asp-for="Price" class="form-control" />

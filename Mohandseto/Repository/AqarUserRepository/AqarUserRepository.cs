@@ -29,7 +29,12 @@ namespace Mohandseto.Repository.AqarUserRepository
         }
         public void Update(AqarUser AqarUserData)
         {
-            context.AqarUsers.Update(AqarUserData);
+            context.Update(AqarUserData);
+        }
+        public AqarUser ReturnOldOffer(string UserId, int AqarId)
+        {
+            var oldoffer = context.AqarUsers.FirstOrDefault(a => a.AqarId == AqarId && a.UserId == UserId);
+            return oldoffer;
         }
         public void Add(AqarUser AqarOffer)
         {

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -14,15 +15,18 @@ namespace Mohandseto.Controllers
         private readonly UserManager<ApplicationIdentityUser> usermanagr;
         private readonly SignInManager<ApplicationIdentityUser> signinmanager;
         private readonly RoleManager<IdentityRole> roleManager;
+        private readonly IWebHostEnvironment webHostEnvironment;
 
         public AccountController(UserManager<ApplicationIdentityUser> usermanagr,
                                  SignInManager<ApplicationIdentityUser> signinmanager,
-                                 RoleManager<IdentityRole> _roleManager
+                                 RoleManager<IdentityRole> _roleManager,
+                                 IWebHostEnvironment _webHostEnvironment
                                 )
         {
             this.usermanagr = usermanagr;
             this.signinmanager = signinmanager;
             roleManager = _roleManager;
+            webHostEnvironment = _webHostEnvironment;
         }
 
         public IActionResult Register()
@@ -30,31 +34,84 @@ namespace Mohandseto.Controllers
             return View();
         }
 
+        //**************************Register From DeeepSeek ***************
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterAsync(RegisterViewModel UserData)
         {
-            if (ModelState.IsValid == true)
+            if (ModelState.IsValid)
             {
-                var UserDataFromRegisterForm = new ApplicationIdentityUser();
-                UserDataFromRegisterForm.UserName = UserData.Name;
-                UserDataFromRegisterForm.PasswordHash = UserData.Password;
-                UserDataFromRegisterForm.Email = UserData.Email;
-                UserDataFromRegisterForm.Address = UserData.Address;
-                UserDataFromRegisterForm.PhoneNumber = UserData.Phone;
-                UserDataFromRegisterForm.FrontND = UserData.FrontId;
-                UserDataFromRegisterForm.BackND = UserData.BackId;
+                // Handle file uploads
+                string frontImagePath = await SaveFile(UserData.FrontId, "photos/NID");
+                string backImagePath = await SaveFile(UserData.BackId, "photos/NID");
 
-                IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, UserDataFromRegisterForm.PasswordHash);
+                var UserDataFromRegisterForm = new ApplicationIdentityUser
+                {
+                    UserName = UserData.Name,
+                    PasswordHash = UserData.Password,
+                    Email = UserData.Email,
+                    Address = UserData.Address,
+                    PhoneNumber = UserData.Phone,
+                    FrontND = frontImagePath,
+                    BackND = backImagePath
+                };
+
+                IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, UserData.Password);
                 if (result.Succeeded)
                 {
                     await signinmanager.SignInAsync(UserDataFromRegisterForm, false);
                     return RedirectToAction("AqarSell", "Aqar");
                 }
+                else
+                {
+                    // Clean up uploaded files if user creation failed
+                    if (frontImagePath != null) DeleteFile(frontImagePath);
+                    if (backImagePath != null) DeleteFile(backImagePath);
+
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                }
             }
-            ModelState.AddModelError("", "Error");
             return View(UserData);
         }
+
+        private async Task<string> SaveFile(IFormFile file, string folderPath)
+        {
+            if (file == null || file.Length == 0)
+                return null;
+
+            string uploadsFolder = Path.Combine(webHostEnvironment.WebRootPath, folderPath);
+
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
+            string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(fileStream);
+            }
+
+            return "/" + Path.Combine(folderPath, uniqueFileName).Replace("\\", "/");
+        }
+
+        private void DeleteFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath)) return;
+
+            string fullPath = Path.Combine(webHostEnvironment.WebRootPath, filePath.TrimStart('/'));
+            if (System.IO.File.Exists(fullPath))
+            {
+                System.IO.File.Delete(fullPath);
+            }
+        }
+
 
         //***************** Login************************************
         public IActionResult Login()
@@ -142,8 +199,8 @@ namespace Mohandseto.Controllers
                 UserDataFromRegisterForm.Email = AdminData.Email;
                 UserDataFromRegisterForm.Address = AdminData.Address;
                 UserDataFromRegisterForm.PhoneNumber = AdminData.Phone;
-                UserDataFromRegisterForm.FrontND = AdminData.FrontId;
-                UserDataFromRegisterForm.BackND = AdminData.BackId;
+                //UserDataFromRegisterForm.FrontND = AdminData.FrontId;
+                //UserDataFromRegisterForm.BackND = AdminData.BackId;
 
                 IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, UserDataFromRegisterForm.PasswordHash);
                 if (result.Succeeded)

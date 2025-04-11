@@ -45,12 +45,6 @@
                         </div>
                         <div class="card-overlay">
                             <div class="card-overlay-a-content">
-                                @* <div class="card-header-a"> *@
-                                @*     <h5 class="text-success"> *@
-                                @*             Your Offer:@item.UserOffer *@
-                                @*     </h5> *@
-                                @*     <h5 class="text-success">offer Start :@item.Price</h5> *@
-                                @* </div> *@
                                 <div class="card-body-a">
                                     <div class="price-box d-flex">
                                         <span class="price-a text-success font-weight-bold">Your Offer | L.E @item.UserOffer</span>
@@ -58,9 +52,6 @@
                                     <div class="price-box d-flex">
                                         <span class="price-a text-danger font-weight-bold">offer Start | L.E @item.Price</span>
                                     </div>
-                                    @* <div class="price-box d-flex"> *@
-                                    @*     <span class="price-a">@item.OfferType | $ @item.Price</span> *@
-                                    @* </div> *@
                                     <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.AqarId" class="link-a">
                                         Click here to view
                                         <span class="ion-ios-arrow-forward"></span>

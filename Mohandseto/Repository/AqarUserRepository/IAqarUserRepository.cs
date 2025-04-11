@@ -12,5 +12,6 @@ namespace Mohandseto.Repository.AqarUserRepository
         List<AqarUser> GetTopOffers(int AqarId);
         void Save();
         void Update(AqarUser AqarUserData);
+        AqarUser ReturnOldOffer(string UserId, int AqarId);
     }
 }

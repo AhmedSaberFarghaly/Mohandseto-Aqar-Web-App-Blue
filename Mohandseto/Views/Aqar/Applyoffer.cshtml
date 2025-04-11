@@ -1,12 +1,14 @@
-﻿@model Mohandseto.ViewModel.ApplyOfferViewModel
+﻿
+@model Mohandseto.ViewModel.ApplyOfferViewModel
 
 @{
     ViewData["Title"] = "Applyoffer";
+    bool showApply = ViewData["ShowApply"] as bool? ?? true;
+    bool showUpdate = ViewData["ShowUpdate"] as bool? ?? false;
 }
-
 <style>
     body {
-        background-color: #d4edda; /* Light green background */
+        background-color: #d4edda;
     }
 
     .login-container {
@@ -19,62 +21,73 @@
     }
 
     .btn-success {
-        background-color: #28a745; /* Success color */
+        background-color: #28a745;
         border: none;
     }
 </style>
 
-
 <div style="margin-top:120px">
     <div class="login-container">
         <h2 class="text-center mb-4 text-success">Apply Offer</h2>
-        <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض أكبر من قيمة بدايو المزايدة</h6>
-        <h6 class="text-center text-danger">@ViewBag.Minprice</h6>
-       
-        <form asp-action="ApplyOffer" asp-controller="Aqar" id="applyOfferForm">
-            @* <div asp-validation-summary="All" class="text-danger"></div> *@
+        @* <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض أكبر من قيمة بداية المزايدة</h6> *@
+        @* <h6 class="text-center text-danger">@ViewBag.Minprice</h6> *@
+
+        <!-- Apply Offer Form -->
+        <form asp-action="ApplyOffer" asp-controller="Aqar" id="applyOfferForm" style="@(showApply ? "display:block" : "display:none")">
+            <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض أكبر من قيمة بداية المزايدة</h6>
+            <h6 class="text-center text-danger">@ViewBag.Minprice</h6>
+
+            <div asp-validation-summary="All" class="text-danger"></div>
             <div class="mb-3">
                 <div class="form-group">
+                    <label asp-for="OfferNumber" class="control-label">Offer Amount</label>
                     <input asp-for="OfferNumber" class="form-control" />
-                    @* <span asp-validation-for="OfferNumber" class="text-danger"></span> *@
+                    <span asp-validation-for="OfferNumber" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <input asp-for="AqarNo" value="@ViewBag.AqarId" style="display:none" class="form-control" />
+                    <input asp-for="AqarNo" value="@ViewBag.AqarId" type="hidden" class="form-control" />
                 </div>
             </div>
             <div class="form-group">
-                <input asp-for="Minprice" value="@ViewBag.Minprice" style="display:none" class="form-control" />
+                <input asp-for="Minprice" value="@ViewBag.Minprice" type="hidden" class="form-control" />
             </div>
-            <button type="submit" id="applyButton" class="btn btn-success w-100">Apply</button>
-            <button type="button" id="updateButton" class="btn btn-primary w-100 mt-2" style="display: none;">Update</button>
-            <div class="mt-3 text-center">
-                <a asp-controller="Aqar" asp-action="aqarsell" class="text-success">Back to List</a>
-            </div>
+            <button type="submit" class="btn btn-success w-100">Apply</button>
         </form>
+
+        <!-- Update Offer Form -->
+        <form asp-action="UpdateOffer" asp-controller="Aqar" id="updateOfferForm" style="@(showUpdate ? "display:block" : "display:none")">
+           
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض المقدم أكبر من القيمة القديمة </h6>
+
+            <div class="mb-3">
+                <div class="form-group">
+                    <label asp-for="OfferNumber" class="control-label">New Offer Amount</label>
+                    <input asp-for="OfferNumber" class="form-control" />
+                    <span asp-validation-for="OfferNumber" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="form-group">
+                    <input asp-for="AqarNo" value="@ViewBag.AqarId" type="hidden" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                <input asp-for="Minprice" value="@ViewBag.Minprice" type="hidden" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Update</button>
+        </form>
+
+        <div class="mt-3 text-center">
+            <a asp-controller="Aqar" asp-action="aqarsell" class="text-success">Back to List</a>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-        const applyButton = document.getElementById('applyButton');
-        const updateButton = document.getElementById('updateButton');
-        const form = document.getElementById('applyOfferForm');
-
-        // Add a submit event listener to the form
-        form.addEventListener('submit', function (event) {
-            // Prevent double-clicking by disabling the "Apply" button
-            applyButton.disabled = true;
-
-            // Show the "Update" button
-            updateButton.style.display = 'block';
-
-            // Optionally, display a success message or loading indicator
-            console.log('Offer applied successfully.');
-        });
-    });
-    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
