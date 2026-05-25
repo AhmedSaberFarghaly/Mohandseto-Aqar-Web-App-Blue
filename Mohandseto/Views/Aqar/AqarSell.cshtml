@@ -5,6 +5,59 @@
     Layout = "_AdvancedLayout";
 }
 @model List<Aqar>
+<style>
+    .position-relative {
+        position: relative;
+    }
+
+    .card-offer-label {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #e74c3c; /* أخضر نيون */
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 8px 12px;
+        border-radius: 5px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        z-index: 2;
+        text-transform: uppercase;
+        animation: pulse 2s infinite;
+    }
+
+    /* تأثير ضوئي خفيف */
+    @@keyframes pulse {
+        0%
+
+    {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+    }
+
+    /* بدائل للون والشكل */
+    .card-offer-label.new {
+        background-color: #ff7f50;
+    }
+
+    .card-offer-label.discount {
+        background-color: #e74c3c;
+    }
+
+    .card-offer-label.featured {
+        background-color: #f1c40f;
+    }
+</style>
+
 
 <!--/ Intro Single star /-->
 <section class="intro-single">
@@ -12,15 +65,15 @@
         <div class="row">
             <div class="col-md-12 col-lg-8">
                 <div class="title-single-box">
-                    <h1 class="title-single">Our Amazing Properties</h1>
-                    <span class="color-text-a">Grid Properties</span>
+                    <h1 class="title-single">العقارات المتاحة للمزايدة</h1>
+                    <span class="color-text-a">عقارات تسليم فورى</span>
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
                 <nav aria-label="breadcrumb" class="breadcrumb-box d-flex justify-content-lg-end">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item">
-                            <a asp-action="index" asp-controller="Home">Home</a>
+                            <a asp-action="index" asp-controller="Home">الرئيسية</a>
                         </li>
                         <li class="breadcrumb-item active" aria-current="page">
                             Properties Grid
@@ -36,61 +89,164 @@
 <section class="property-grid grid">
     <div class="container">
         <div class="row">
-            @foreach (Aqar item in Model) {
+            @foreach (Aqar item in Model)
+            {
                 <div class="col-md-4">
-                    <div class="card-box-a card-shadow">
-                    <div class="img-box-a">
-                        <img src="~/Templete/img/@item.Image1" alt="" class="img-a img-fluid">
-                    </div>
-                    <div class="card-overlay">
-                        <div class="card-overlay-a-content">
-                            <div class="card-header-a">
-                                <h2 class="card-title-a">
-                                    <a href="#">
-                                        204 Mount
-                                        <br /> Mohandset Aqar
-                                    </a>
-                                </h2>
+                    <div class="card-box-a card-shadow position-relative">
+
+                        <!-- Ribbon / Label -->
+                        @if (!string.IsNullOrEmpty(item.Benefit)) // افترض أن لديك حقل OfferText في النموذج
+                        {
+                            <div class="card-offer-label">
+                                @item.Benefit
                             </div>
-                            <div class="card-body-a">
-                                <div class="price-box d-flex">
-                                    <span class="price-a">@item.OfferType | $ @item.Price</span>
+                        }
+
+                        <div class="img-box-a" style="height:400px;width:100%;overflow:hidden;">
+                            <img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400">
+                        </div>
+
+                        <div class="card-overlay">
+                            <div class="card-overlay-a-content">
+                                <div class="card-header-a">
+                                    <h2 class="card-title-a">
+                                        <a href="#">
+                                            <span style="font-size:19px;color:#2ECA6A;font-weight:bold"> مدينة السادات</span>
+                                            <br /> Mohandset Aqar
+                                        </a>
+                                    </h2>
                                 </div>
-                                <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">
-                                    Click here to view
-                                    <span class="ion-ios-arrow-forward"></span>
-                                </a>
-                            </div>
-                            <div class="card-footer-a">
-                                <ul class="card-info d-flex justify-content-around">
-                                    <li>
-                                        <h4 class="card-info-title">Area</h4>
-                                        <span>
-                                            @item.Area m
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Rooms</h4>
-                                        <span>@item.NoOfRooms</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Baths</h4>
-                                        <span>@item.NOOfBaths</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Halls</h4>
-                                        <span>@item.NoOfHalls</span>
-                                    </li>
-                                </ul>
+                                <div class="card-body-a">
+                                    <div class="price-box d-flex">
+                                        <span class="price-a">@item.TypesOfAqar?.Name | L.E @item.MeterPrice</span>
+                                    </div>
+                                    <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">
+                                        مشاهدة التفاصيل
+                                        <span class="ion-ios-arrow-forward"></span>
+                                    </a>
+                                </div>
+                                <div class="card-footer-a">
+                                    <ul class="card-info d-flex justify-content-around">
+                                        <li>
+                                            <h4 class="card-info-title">المساحة</h4>
+                                            <span>
+                                                @item.Area m
+                                                <sup>2</sup>
+                                            </span>
+                                        </li>
+                                        <li>
+                                            <h4 class="card-info-title">عدد الغرف</h4>
+                                            <span>@item.NoOfRooms</span>
+                                        </li>
+                                        <li>
+                                            <h4 class="card-info-title">عدد الحمامات</h4>
+                                            <span>@item.NOOfBaths</span>
+                                        </li>
+                                        <li>
+                                            <h4 class="card-info-title">عدد الصالات</h4>
+                                            <span>@item.NoOfHalls</span>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
             }
-           
         </div>
+
+        <!-- Pagination Controls -->
+        @* <div class="row mt-4"> *@
+        @*     <div class="col-md-12 d-flex justify-content-center"> *@
+        @*         <nav aria-label="Page navigation"> *@
+        @*             <ul class="pagination"> *@
+        @*                 <!-- Previous Button --> *@
+        @*                 @if (ViewBag.CurrentPage > 1) *@
+        @*                 { *@
+        @*                     <li class="page-item"> *@
+        @*                         <a class="page-link" asp-action="AqarSell" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize"> *@
+        @*                             Previous *@
+        @*                         </a> *@
+        @*                     </li> *@
+        @*                 } *@
+
+        @*                 <!-- Page Numbers --> *@
+        @*                 @for (int i = 1; i <= ViewBag.TotalPages; i++) *@
+        @*                 { *@
+        @*                     <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")"> *@
+        @*                         <a class="page-link" asp-action="AqarSell" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize"> *@
+        @*                             @i *@
+        @*                         </a> *@
+        @*                     </li> *@
+        @*                 } *@
+
+        @*                 <!-- Next Button --> *@
+        @*                 @if (ViewBag.CurrentPage < ViewBag.TotalPages) *@
+        @*                 { *@
+        @*                     <li class="page-item"> *@
+        @*                         <a class="page-link" asp-action="AqarSell" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize"> *@
+        @*                             Next *@
+        @*                         </a> *@
+        @*                     </li> *@
+        @*                 } *@
+        @*             </ul> *@
+        @*         </nav> *@
+        @*     </div> *@
+        @* </div> *@
+
+        <!--  *************     End Pagination *******************-->
+
+        <!--New Pagination -->
+        <div class="row">
+            <div class="col-sm-12">
+                <nav class="pagination-a">
+                    <ul class="pagination justify-content-end">
+
+                        <!-- Previous Button -->
+                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="AqarSell"
+                               asp-route-page="@(ViewBag.CurrentPage - 1)"
+                               asp-route-pageSize="@ViewBag.PageSize"
+                               asp-route-offerType="@ViewBag.SelectedOfferType"
+                               asp-route-typeOfAqar="@ViewBag.SelectedTypeOfAqar"
+                               tabindex="-1">
+                                <span class="ion-ios-arrow-back"></span>
+                            </a>
+                        </li>
+
+                        <!-- Page Numbers -->
+                        @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="AqarSell"
+                                   asp-route-page="@i"
+                                   asp-route-pageSize="@ViewBag.PageSize"
+                                   asp-route-offerType="@ViewBag.SelectedOfferType"
+                                   asp-route-typeOfAqar="@ViewBag.SelectedTypeOfAqar">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Next Button -->
+                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="AqarSell"
+                               asp-route-page="@(ViewBag.CurrentPage + 1)"
+                               asp-route-pageSize="@ViewBag.PageSize"
+                               asp-route-offerType="@ViewBag.SelectedOfferType"
+                               asp-route-typeOfAqar="@ViewBag.SelectedTypeOfAqar">
+                                <span class="ion-ios-arrow-forward"></span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <!--End New Pagination-->
+
     </div>
 </section>
 <!--/ Property Grid End /-->

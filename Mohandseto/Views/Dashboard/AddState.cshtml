@@ -1,0 +1,50 @@
+﻿@{
+    Layout = "_DashboardLayout";
+}
+
+@model States
+
+<style>
+    body {
+        background-color: #d4edda; /* Light green background */
+    }
+
+    .login-container {
+        max-width: 400px;
+        margin: 90px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        background-color: white;
+    }
+
+    .btn-success {
+        background-color: #28a745; /* Success color */
+        border: none;
+    }
+</style>
+<div style="margin-top:160px">
+    <div class="login-container">
+        <h2 class="text-center mb-4 text-success">Add State Of Aqar</h2>
+        <form asp-action="AddState" asp-controller="Dashboard" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <div class="form-group">
+                    <label asp-for="Name" class="control-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Add</button>
+            <div class="mt-3 text-center">
+                <a asp-controller="Dashboard" asp-action="navigation" class="text-success">Back to DashBoard</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+

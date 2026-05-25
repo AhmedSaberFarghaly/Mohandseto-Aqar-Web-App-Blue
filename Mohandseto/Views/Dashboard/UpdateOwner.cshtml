@@ -1,0 +1,88 @@
+﻿ @model Mohandseto.Models.Owners 
+
+@{
+    ViewData["Title"] = "Update Owner";
+    Layout = "_DashboardLayout";
+}
+<style>
+    body {
+      background-color: #d4edda; /* Light green background */
+    }
+
+    .login-container {
+        max-width: 450px;
+        margin: 20px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        background-color: white;
+    }
+
+    .btn-success {
+        background-color: #28a745; /* Success color */
+        border: none;
+    }
+</style>
+
+<div class="login-container">
+    <h2 class="text-center mb-4 text-success">Update Owner</h2>
+    <form asp-action="Updateowner" asp-controller="Dashboard" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+         <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Name" class="control-label"></label> 
+                 <input asp-for="Name" value=@Model?.Name class="form-control" /> 
+                 <span asp-validation-for="Name" class="text-danger"></span> 
+             </div> 
+         </div> 
+           <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" value=@Model?.Title class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span> 
+             </div> 
+         </div> 
+
+         <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" value=@Model?.Email class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span> 
+             </div> 
+         </div> 
+
+         <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Phone" class="control-label"></label>
+                <input asp-for="Phone" value=@Model?.Phone class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span> 
+             </div> 
+         </div> 
+         <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" value=@Model?.Description class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span> 
+             </div> 
+         </div> 
+
+         <div class="mb-3"> 
+             <div class="form-group"> 
+                 <label asp-for="Photo" class="control-label">Choose Image1 :</label>
+                <input asp-for="Photo" value=@Model?.Photo class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Photo" class="text-danger"></span> 
+             </div>
+         </div> 
+
+        <button type="submit" class="btn btn-success w-100">Update</button>
+        <div class="mt-3 text-center">
+            <a asp-controller="Dashboard" asp-action="Allowners" class="text-success">Back to Home</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

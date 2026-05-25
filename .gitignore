@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local runtime files and uploaded user content
+dotnet-run-*.log
+Mohandseto/wwwroot/uploads/
+Mohandseto/wwwroot/photos/NID/
+Mohandseto/wwwroot/photos/AqarImages/*

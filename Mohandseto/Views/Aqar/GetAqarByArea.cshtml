@@ -1,27 +1,61 @@
-﻿@model List<Aqar>
-
-
-<h3>Aqars Are Avialble</h3>
-@foreach (Aqar item in Model)
-{
-    @* <div class="row">   <div class="col-4"> *@
-    <span class="card col-4">
-        <img class="card-img-top" src="/images/@item.Image1" alt="Card image">
-        <div class="card-body">
-            <h4 class="card-title">Type        : @item.Type</h4>
-            <h4 class="card-title">Area        : @item.Area </h4>
-            <h4 class="card-title">Price       :@item.Price</h4>
-            <h4 class="card-title">Region      :@item.Region</h4>
-            <h4 class="card-title">No Of Aqar  :@item.NoOfAqar</h4>
-            <h4 class="card-title">Date Post   :@item.PostDate</h4>
-            <h4 class="card-title">End Date    :@item.EndDate</h4>
-            <p class="card-text">Description   :@item.Description</p>
-
-            <a asp-action="index"  class="btn btn-primary">Home</a>
-        </div>
-    </span>
-
-    @* </span> *@
-
-
+@{
+    Layout = "_AdvancedLayout";
 }
+@model List<Aqar>
+
+<section class="property-grid grid py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Aqars Are Available</h3>
+            <span class="text-muted">Total: @ViewBag.TotalItems</span>
+        </div>
+
+        <div class="row">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="col-12">
+                    <div class="alert alert-info text-center">لا توجد عقارات بهذه المساحة.</div>
+                </div>
+            }
+            else
+            {
+                foreach (Aqar item in Model)
+                {
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <img class="card-img-top" src="@item.Image1" alt="صورة العقار" loading="lazy" decoding="async" width="350" height="240" style="height:240px;object-fit:cover">
+                            <div class="card-body">
+                                <h4 class="card-title">Type: @item.TypesOfAqar?.Name</h4>
+                                <h4 class="card-title">Area: @item.Area</h4>
+                                <h4 class="card-title">Price: @item.Price</h4>
+                                <h4 class="card-title">Region: @item.Region</h4>
+                                <p class="card-text">@item.Description</p>
+                                <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="btn btn-primary">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (ViewBag.TotalPages > 1)
+        {
+            <nav aria-label="Area pagination">
+                <ul class="pagination justify-content-center flex-wrap">
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="GetAqarbyArea" asp-route-AqarArea="@ViewBag.AqarArea" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                    </li>
+                    @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="GetAqarbyArea" asp-route-AqarArea="@ViewBag.AqarArea" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="GetAqarbyArea" asp-route-AqarArea="@ViewBag.AqarArea" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</section>

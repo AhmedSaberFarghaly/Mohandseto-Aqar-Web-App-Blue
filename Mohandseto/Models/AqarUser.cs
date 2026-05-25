@@ -5,7 +5,7 @@ namespace Mohandseto.Models
     public class AqarUser
     {
         public int Id { get; set; }
-        public DateTime? Time { get; set; }
+        public DateTime Time { get; set; }= DateTime.Now;
         public int PriceOffer { get; set; }
 
         [ForeignKey("ApplicationIdentityUsers")]

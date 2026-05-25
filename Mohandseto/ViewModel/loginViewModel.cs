@@ -4,12 +4,33 @@ namespace Mohandseto.ViewModel
 {
     public class loginViewModel
     {
-        public string Username { get; set; }
+        //[RegularExpression(@"^[\u0600-\u06FFa-zA-Z ]+$", ErrorMessage = "الاسم يحتوي على حروف ومسافات باللغه الانجليزية فقط")]
+        //[MaxLength(50, ErrorMessage = "أقصى عدد من الاحرف المسموح بها 50 حرف")]
+        //[Display(Name = "اسم المستخدم")]
+        //public string Username { get; set; }
 
-        [RegularExpression("^.{7,}$")]
-        [DataType(DataType.Password)]
-        public string Password { get; set; }
-        [Display(Name ="Remember Me")]
-        public bool Ispresisted { get; set; }
+
+        //[Display(Name = "الرقم السرى")]
+        //[RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)[a-zA-Z0-9\u0600-\u06FF !@#$%^&*()_+.,;:/\-]{6,}$",
+        // ErrorMessage = "يجب أن يحتوى الرقم السرى على حروف وارقام ورموز")]
+
+
+        //[DataType(DataType.Password)]
+        //public string Password { get; set; }
+        //[Display(Name ="تذكر البيانات")]
+        //public bool Ispresisted { get; set; }
+
+      
+            [Display(Prompt = "اسم المستخدم أو البريد الإلكتروني أو رقم الهاتف")]
+            public string Username { get; set; }
+
+            [Required]
+            [DataType(DataType.Password)]
+            public string Password { get; set; }
+
+            public bool RememberMe { get; set; }
+       
+
+
     }
 }

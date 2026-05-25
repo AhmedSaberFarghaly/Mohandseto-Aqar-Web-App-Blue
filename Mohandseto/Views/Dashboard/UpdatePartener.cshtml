@@ -1,0 +1,74 @@
+﻿ @model Mohandseto.Models.OurParteners
+
+@{
+    ViewData["Title"] = "Update Partener";
+    Layout = "_DashboardLayout";
+}
+<style>
+    body {
+        background-color: #d4edda; /* Light green background */
+    }
+
+    .login-container {
+        max-width: 450px;
+        margin: 20px auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        background-color: white;
+    }
+
+    .btn-success {
+        background-color: #28a745; /* Success color */
+        border: none;
+    }
+</style>
+
+<div class="login-container">
+    <h2 class="text-center mb-4 text-success">Update Partener</h2>
+    <form asp-action="UpdatePartener" asp-controller="Dashboard" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input asp-for="Id" hidden value=@Model?.Id class="form-control" />
+
+
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" value=@Model?.Name class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="CompanyName" class="control-label"></label>
+                <input asp-for="CompanyName" value=@Model?.CompanyName class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="CompanyDescription" class="control-label"></label>
+                <input asp-for="CompanyDescription" value=@Model?.CompanyDescription class="form-control" />
+                <span asp-validation-for="CompanyDescription" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Phone" class="control-label"></label>
+                <input asp-for="Phone" value=@Model?.Phone class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Update</button>
+        <div class="mt-3 text-center">
+            <a asp-controller="Dashboard" asp-action="AllPartners" class="text-success">Back to Partners</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

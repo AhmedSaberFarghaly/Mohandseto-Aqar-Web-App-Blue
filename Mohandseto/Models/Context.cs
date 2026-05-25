@@ -14,10 +14,25 @@ namespace Mohandseto.Models
         public virtual DbSet<Categories> Categories { get; set; }
         public virtual DbSet<AqarUser> AqarUsers { get; set; }
         public virtual DbSet<ProductUser> ProductUsers { get; set; }
+        public virtual DbSet<TypesOfAqar> TypesOfAqar { get; set; }
+        public virtual DbSet<OfferType> OfferType { get; set; }
+        public virtual DbSet<States> states { get; set; }
+        public virtual DbSet<Owners> owners { get; set; }
+        public virtual DbSet<OurParteners> Parteners { get; set; }
+        public virtual DbSet<Marketing> Marketing { get; set; }
+
+        public virtual DbSet<FeedBack> FeedBacks { get; set; }
+       
+
+
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer("Server=.;Database=MohandsetoAqarDB;Trusted_Connection=True;TrustServerCertificate=true;");
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlServer("Server=DESKTOP-388CMI0\\SQLEXPRESS;Database=MohandsetoAqarDB;Trusted_Connection=True;TrustServerCertificate=true;");
+            }
+
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +49,29 @@ namespace Mohandseto.Models
                 entity.Property(e => e.BackND).HasColumnName("BackND");
                 // Other customizations...
             });
+            modelBuilder.Entity<ApplicationIdentityUser>(entity =>
+            {
+                entity.Property(u => u.UserName).HasMaxLength(50); // Set DB column size
+            });
+
+            modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.PostDate, a.Id });
+
+            modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.OfferType, a.Type });
+
+            modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.Area });
+
+            modelBuilder.Entity<AqarUser>()
+                .HasIndex(offer => new { offer.AqarId, offer.PriceOffer });
+
+            modelBuilder.Entity<AqarUser>()
+                .HasIndex(offer => new { offer.UserId, offer.Time });
+
+            modelBuilder.Entity<Marketing>()
+                .HasIndex(item => new { item.softDelete, item.Id });
+
         }
         public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;
         public DbSet<Mohandseto.ViewModel.ApplyOfferViewModel> ApplyOfferViewModel { get; set; } = default!;

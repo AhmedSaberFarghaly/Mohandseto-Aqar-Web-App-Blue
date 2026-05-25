@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
@@ -12,9 +13,21 @@ using Mohandseto.Repository.EmailServiceRepository;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
+using Twilio;
+using Twilio.Rest.Api.V2010.Account;
+using Mohandseto.Repository.StateRepository;
+using Mohandseto.Repository.TypesofAqarRepository;
+using Mohandseto.Repository.OffertypeRepository;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Twilio.Types;
+using Mohandseto.Repository.OurPartenersRepository;
+using Mohandseto.Repository.MarketingRepository;
+
 
 namespace Mohandseto.Controllers
 {
+    [EnableRateLimiting("forms")]
     public class AqarController : Controller
     {
         private readonly IAqarRepository aqar;
@@ -23,13 +36,34 @@ namespace Mohandseto.Controllers
         private readonly IEmailServiceRepository emailService;
         private readonly ILogger<EmailServiceRepository> logger;
         private readonly IWebHostEnvironment webHostEnvironment;
+        private readonly IConfiguration config;
+        private readonly IStateRepository state;
+        private readonly ITypesOfAqarRepository types;
+        private readonly IOfferTypeRepository offertype;
+        private readonly WhatsAppService whatsAppService;
+        private readonly IOuPartenersRepository partners;
+        private readonly Context context;
+        private readonly IOfferTypeRepository offertypes;
+        private readonly ITypesOfAqarRepository typesoAqar;
+        private readonly IMarketingRepository marketing;
 
         public AqarController(IAqarRepository aqar,
                               UserManager<ApplicationIdentityUser> userManager,
                               IAqarUserRepository AqarUser,
                               IEmailServiceRepository emailService,
                               ILogger<EmailServiceRepository> logger,
-                              IWebHostEnvironment webHostEnvironment
+                              IWebHostEnvironment webHostEnvironment,
+                              IConfiguration config,
+                              IStateRepository state,
+                              ITypesOfAqarRepository types,
+                              IOfferTypeRepository offertype,
+                              WhatsAppService whatsAppService,
+                              IOuPartenersRepository partners,
+                              Context context,
+                              IOfferTypeRepository offertypes,
+                              ITypesOfAqarRepository typesoAqar,
+                              IMarketingRepository marketing
+
                               )
         {
             //this.context = context;
@@ -39,12 +73,88 @@ namespace Mohandseto.Controllers
             this.emailService = emailService;
             this.logger = logger;
             this.webHostEnvironment = webHostEnvironment;
+            this.config = config;
+            this.state = state;
+            this.types = types;
+            this.offertype = offertype;
+            this.whatsAppService = whatsAppService;
+            this.partners = partners;
+            this.context = context;
+            this.offertypes = offertypes;
+            this.typesoAqar = typesoAqar;
+            this.marketing = marketing;
         }
 
-        public IActionResult AqarSell()
+        //public IActionResult AqarSell()
+        //{
+        //    List<Aqar> Aqars = aqar.GetAll();
+        //    return View(Aqars);
+        //}
+        [HttpGet]
+        public IActionResult AqarSell(string offerType = "All", string typeOfAqar = "All", int page = 1, int pageSize = 6)
         {
-            List<Aqar> Aqars = aqar.GetAll();
-            return View(Aqars);
+            try
+            {
+                pageSize = Math.Clamp(pageSize, 1, 24);
+
+                var query = context.Aqars
+                    .AsNoTracking()
+                    .Include(a => a.state)
+                    .Include(a => a.offerType)
+                    .Include(a => a.TypesOfAqar)
+                    .Where(a => !a.SoftDelete)
+                    .AsQueryable();
+
+                if (offerType != "All")
+                {
+                    query = query.Where(a => a.offerType.Name == offerType);
+                }
+
+                if (typeOfAqar != "All")
+                {
+                    query = query.Where(a => a.TypesOfAqar.Name == typeOfAqar);
+                }
+
+                int totalItems = query.Count();
+                int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+
+                if (page < 1) page = 1;
+                if (page > totalPages) page = totalPages;
+                if (totalPages == 0) page = 1;
+
+                var paginatedAqars = query
+                    .OrderByDescending(a => a.PostDate)
+                    .ThenByDescending(a => a.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+                ViewBag.CurrentPage = page;
+                ViewBag.TotalPages = totalPages;
+                ViewBag.PageSize = pageSize;
+
+                var offerTypes = context.OfferType
+                    .AsNoTracking()
+                    .Select(o => o.Name)
+                    .ToList();
+                ViewBag.OfferTypes = new SelectList(offerTypes.Prepend("All"));
+
+                var typeOfAqars = context.TypesOfAqar
+                    .AsNoTracking()
+                    .Select(t => t.Name)
+                    .ToList();
+                ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Prepend("All"));
+
+                ViewBag.SelectedOfferType = offerType;
+                ViewBag.SelectedTypeOfAqar = typeOfAqar;
+
+                return View(paginatedAqars);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error in AqarSell");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Internal server error.");
+            }
         }
 
         public IActionResult AqarRent()
@@ -54,50 +164,114 @@ namespace Mohandseto.Controllers
 
         public IActionResult Details(int AqarId)
         {
-            //new get Top Offers
-            List<AqarUser> AllAqarOffers = aqarUser.GetTopOffers(AqarId);
-
-            // List to store the final results
-            List<UsersApplyToOffers> Applies = new List<UsersApplyToOffers>();
-
-            // Fetch all users from the database
-            var AllUsers = userManager.Users.ToList();
-            int serialNumber = 1;
-            // Iterate through each offer
-            foreach (var offer in AllAqarOffers)
+            try
             {
-                // Iterate through each user
-                foreach (var item in AllUsers)
+             
+                if (AqarId <= 0)
                 {
-                    // Check if the offer's UserId matches the user's Id
-                    if (offer.UserId == item.Id)
-                    {
-                        // Create a new instance of UsersApplyToOffers for each match
-                        UsersApplyToOffers oneoffer = new UsersApplyToOffers
-                        {
-                            Id = serialNumber++,
-                            Name = item.UserName,
-                            Offers = offer.PriceOffer
-                        };
-
-                        // Add the new instance to the list
-                        Applies.Add(oneoffer);
-                    }
+                    return BadRequest("Invalid property ID.");
                 }
+                Aqar AqarData = context.Aqars
+                    .AsNoTracking()
+                    .Include(a => a.state)
+                    .Include(a => a.offerType)
+                    .Include(a => a.TypesOfAqar)
+                    .FirstOrDefault(a => a.Id == AqarId && !a.SoftDelete);
+                if (AqarData == null || AqarData.SoftDelete)
+                {
+                    return NotFound("Property not found or has been deleted.");
+                }
+                var topOffers = context.AqarUsers
+                    .AsNoTracking()
+                    .Where(offer => offer.AqarId == AqarId)
+                    .OrderByDescending(offer => offer.PriceOffer)
+                    .Take(5)
+                    .Join(
+                        userManager.Users.AsNoTracking(),
+                        offer => offer.UserId,
+                        user => user.Id,
+                        (offer, user) => new { offer.PriceOffer, user.UserName })
+                    .ToList();
+
+                int serialNumber = 1;
+                List<UsersApplyToOffers> Applies = topOffers
+                    .Select(offer => new UsersApplyToOffers
+                    {
+                        Id = serialNumber++,
+                        Name = offer.UserName,
+                        Offers = offer.PriceOffer
+                    })
+                    .ToList();
+                ViewData["AllOffers"] = Applies ?? new List<UsersApplyToOffers>();
+                bool isAuthorized = User.Identity.IsAuthenticated;
+                ViewBag.IsAuthorized = isAuthorized;
+                return View(AqarData);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Exception in Details action");
+                return RedirectToAction("Error", "Home");
+            }
+        }
+        [HttpGet]
+        public IActionResult Marketing()
+        {
+            ViewBag.States = new SelectList(offertype.GetAll(), "Id", "Name");
+            //var actionList = new List<SelectListItem>
+            //{
+            //    new SelectListItem { Value = "قيد التنفيذ", Text = "قيد التنفيذ" },
+            //    new SelectListItem { Value = "تم التواصل", Text = "تم التواصل" },
+            //    new SelectListItem { Value = "تم الإعلان", Text = "تم الإعلان" },
+            //    new SelectListItem { Value = "لم يتم الاتفاق", Text = "لم يتم الاتفاق" }
+            //};
+
+            //ViewBag.ActionList = actionList;
+
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Marketing(Marketing marketingData)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.States = new SelectList(offertype.GetAll(), "Name", "Name");
+                return View(marketingData);
             }
 
-            // Pass the result to the view
-            ViewData["AllOffers"] = Applies;
-            bool isAuthorized = User.Identity.IsAuthenticated;
-            ViewBag.IsAuthorized = isAuthorized;
-            Aqar AqarData = aqar.GetById(AqarId);
-            return View(AqarData);
+            marketing.Add(marketingData);
+            marketing.save();
+            return RedirectToAction("Aqarsell");
         }
 
-        public IActionResult GetAqarbyArea(int AqarArea)
+        public IActionResult GetAqarbyArea(int AqarArea, int page = 1, int pageSize = 6)
         {
-            List<Aqar> AqarByArea = aqar.GetByArea(AqarArea);
-            return View(AqarByArea);
+            pageSize = Math.Clamp(pageSize, 1, 24);
+            var query = context.Aqars
+                .AsNoTracking()
+                .Include(a => a.state)
+                .Include(a => a.offerType)
+                .Include(a => a.TypesOfAqar)
+                .Where(a => a.Area == AqarArea && !a.SoftDelete)
+                .OrderByDescending(a => a.PostDate)
+                .ThenByDescending(a => a.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.AqarArea = AqarArea;
+
+            return View(query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList());
         }
 
         [HttpGet]
@@ -106,9 +280,11 @@ namespace Mohandseto.Controllers
             ViewData["Minprice"] = Minprice;
             ViewData["AqarId"] = AqarId;
 
-            // Check if user has already applied an offer for this Aqar
             var userId = userManager.GetUserId(User);
-            var existingOffer = aqarUser.GetAll().Any(o => o.UserId == userId && o.AqarId == AqarId);
+            var existingOffer = !string.IsNullOrEmpty(userId) &&
+                context.AqarUsers
+                    .AsNoTracking()
+                    .Any(o => o.UserId == userId && o.AqarId == AqarId);
 
             ViewData["ShowApply"] = !existingOffer;
             ViewData["ShowUpdate"] = existingOffer;
@@ -119,51 +295,136 @@ namespace Mohandseto.Controllers
         [HttpPost]
         public async Task<IActionResult> Applyoffer(ApplyOfferViewModel Offerdata)
         {
-            // pass for application mail :vmcf uivo opaq lwqo
-
-            if (Offerdata.OfferNumber > Offerdata.Minprice)
+            try
             {
-                AqarUser offer = new AqarUser();
-                offer.UserId = userManager.GetUserId(User);
-                offer.AqarId = Offerdata.AqarNo;
-                offer.Time = DateTime.Now;
-                offer.PriceOffer = Offerdata.OfferNumber;
-                aqarUser.Add(offer);
-                aqarUser.Save();
-
-                //string subject = $"New Offer For Aqar {Offerdata.AqarNo}";
-                string subject = $"مهندسيتو_عقار";
-
-                //string body = $@"
-                //                <h1>New Offer Notification</h1>
-                //                <p>A new offer has been submitted for Aqar #{Offerdata.AqarNo}.</p>
-                //                <p><strong>Offer Amount:</strong> {Offerdata.OfferNumber}</p>
-                //                <p><strong>Submitted At:</strong> {DateTime.Now}</p>";
-
-                string body = $@"
-                                <h1>لانك أحد أعضاء شركة مهندسيتو_عقار</h1>
-                                <p>نتمنى أن يكون يومك سعيد</p>
-                                <p>كما ندعوك الى التفائل من خلال العمل مع شركتنا</p>
-                                <p>حيث أننا نهدف الى راحة كل العاملين معنا ..نتمنى بذل مزيد من الجهد خلال الفتره القادمة لتحقيق أهداف الشركة</p>
-                                <p>مهندسيتو أحمد فرغلى</p>";
-                string toEmail = "mahmoudsamyelmeshad@gmail.com";
-                try
+                if (!ModelState.IsValid)
                 {
-                    await emailService.SendEmail(toEmail, subject, body);
-                    ViewBag.Message = "Email sent successfully!";
+                    // Flash model state errors back
+                    return View("ApplyOffer", Offerdata);
                 }
-                catch (Exception ex)
+                // pass for application mail :vmcf uivo opaq lwqo
+
+                if (Offerdata.OfferNumber >= Offerdata.Minprice)
                 {
-                    logger.LogError(ex, "Failed to send offer notification email");
-                    ViewBag.Message = $"Error: Failed to send email notification. Please try again later.";
-                    // Consider storing failed emails for retry
+                    AqarUser offer = new AqarUser();
+                    offer.UserId = userManager.GetUserId(User);
+                    offer.AqarId = Offerdata.AqarNo;
+                    offer.Time = DateTime.Now;
+                    offer.PriceOffer = Offerdata.OfferNumber;
+                    aqarUser.Add(offer);
+                    aqarUser.Save();
+
+                    string subject = "New Offer Added";
+                    string body = $@"
+
+                        <table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""max-width: 600px; background-color: #ffffff; margin-top: 30px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.1); font-size: 16px; color: #333333;"">
+                            <tr>
+                                <td align=""center"" bgcolor=""#007BFF"" style=""padding: 25px 20px; border-top-left-radius: 12px; border-top-right-radius: 12px;"">
+                                    <h1 style=""color: #ffffff; font-size: 24px; margin: 0;"">تم استلام عرض جديد</h1>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style=""padding: 30px 25px; text-align: right;"">
+                                    <p style=""margin-bottom: 20px; font-size: 18px; color: #333;"">مرحبًا،</p>
+                                    <p style=""margin-bottom: 20px; font-size: 16px; color: #555;"">
+                                        تم إضافة عرض جديد من قبل المستخدم:
+                                    </p>
+
+                                    <ul style=""text-align: right; padding-right: 20px; list-style: none;"">
+                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">الاسم:</strong> {User.Identity.Name}</li>
+                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">قيمة العرض:</strong> {Offerdata.OfferNumber}</li>
+                                    </ul>
+
+                                    <p style=""margin-top: 30px; font-size: 16px; color: #555;"">
+                                        تحياتي,<br><strong>مهندسيتو أحمد فرغلى</strong>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td bgcolor=""#f0f0f0"" style=""padding: 15px; text-align: center; font-size: 14px; color: #888888; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;"">
+                                    © 2025 مهندسيتو عقار. جميع الحقوق محفوظة.
+                                </td>
+                            </tr>
+                        </table>";
+
+                    string toEmail = config["AdminNotifications:Email"] ?? string.Empty;
+                    //await emailService.SendEmail(toEmail, subject, body);
+
+                    //Whats App Message
+                    var accountSid = config["Twilio:AccountSid"];
+                    var authToken = config["Twilio:AuthToken"];
+                    var fromNumber = config["Twilio:WhatsAppFromNumber"];
+                    WhatsAppMessage message = new WhatsAppMessage();
+                    message.Body = "تم بنجاح";
+                    message.To = config["AdminNotifications:WhatsAppToNumber"] ?? string.Empty;
+                    TwilioClient.Init(accountSid, authToken);
+
+                    var twilioMessage = MessageResource.Create(
+                        body: message.Body,
+                        from: new Twilio.Types.PhoneNumber(fromNumber),
+                        to: new Twilio.Types.PhoneNumber(message.To)
+                           );
+                    //End Whats App Message
+
+                    //Start Whats App Bussienes
+                    //    try
+                    //    {
+                    //        string recipientNumber = "201028634171"; // Format: "201234567890" (no +)
+                    //        string templateName = "order_confirmation"; // Pre-approved template name
+                    //        var templateVariables = new[]
+                    //        {
+                    //    new { type = "text", text = "Ahmed Farghaly" }, // Replace {{1}} in the template
+                    //    new { type = "text", text = "Mohandseto Aqar" } // Replace {{2}} in the template
+                    //};
+
+                    //        await whatsAppService.SendTemplateMessage(recipientNumber, templateName, templateVariables);
+                    //        //return View("Success");
+                    //    }
+                    //    catch (Exception ex)
+                    //    {
+                    //        return View("Error", ex.Message);
+                    //    }
+                    try
+                    {
+                        string recipientNumber = "201208887744"; // Recipient's phone number (without +)
+                        string templateName = "hello_world"; // Name of your approved template
+
+                        await whatsAppService.SendStaticTemplateMessage(recipientNumber, templateName);
+                        //return View("Success");
+                    }
+                    catch (Exception ex)
+                    {
+                        //return View("Error", ex.Message);
+                    }
+
+                    // End Whats App Busssines
+                    try
+                    {
+                        await emailService.SendEmail(toEmail, subject, body);
+                        ViewBag.Message = "Email sent successfully!";
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Failed to send offer notification email");
+                        ViewBag.Message = $"Error: Failed to send email notification. Please try again later.";
+                        // Consider storing failed emails for retry
+                    }
+                    return RedirectToAction("Details", new { AqarId = Offerdata.AqarNo });
                 }
-                return RedirectToAction("Details", new { AqarId = Offerdata.AqarNo });
+                return RedirectToAction("Applyoffer", new { AqarId = Offerdata.AqarNo, Minprice = Offerdata.Minprice });
             }
-            return RedirectToAction("Applyoffer", new { AqarId = Offerdata.AqarNo, Minprice = Offerdata.Minprice });
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error applying offer");
+                ModelState.AddModelError("", "Failed to submit offer. Please try again.");
+                return View("ApplyOffer", Offerdata);
+            }
         }
+
         [HttpPost]
-        public IActionResult UpdateOffer(ApplyOfferViewModel Offerdata)
+        public async Task<IActionResult> UpdateOfferAsync(ApplyOfferViewModel Offerdata)
         {
             string userId = userManager.GetUserId(User);
             AqarUser orgoffer = aqarUser.ReturnOldOffer(userId, Offerdata.AqarNo);
@@ -178,21 +439,64 @@ namespace Mohandseto.Controllers
                 aqarUser.Update(orgoffer);
                 aqarUser.Save();
 
+                string subject = " Offer Updated";
+                string body = $@"
+
+                        <table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""max-width: 600px; background-color: #ffffff; margin-top: 30px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.1); font-size: 16px; color: #333333;"">
+                            <tr>
+                                <td align=""center"" bgcolor=""#007BFF"" style=""padding: 25px 20px; border-top-left-radius: 12px; border-top-right-radius: 12px;"">
+                                    <h1 style=""color: #ffffff; font-size: 24px; margin: 0;"">تم تعديل عرض </h1>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style=""padding: 30px 25px; text-align: right;"">
+                                    <p style=""margin-bottom: 20px; font-size: 18px; color: #333;"">مرحبًا،</p>
+                                    <p style=""margin-bottom: 20px; font-size: 16px; color: #555;"">
+                                        تم تعديل عرض  من قبل المستخدم:
+                                    </p>
+
+                                    <ul style=""text-align: right; padding-right: 20px; list-style: none;"">
+                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Aqar No:</strong> ##{Offerdata.AqarNo}##</li>
+
+                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Name:</strong> ##{User.Identity.Name}##</li>
+                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Value:</strong> ##{Offerdata.OfferNumber}##</li>
+                                    </ul>
+
+                                    <p style=""margin-top: 30px; font-size: 16px; color: #555;"">
+                                        تحياتي,<br><strong>مهندسيتو أحمد فرغلى</strong>
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td bgcolor=""#f0f0f0"" style=""padding: 15px; text-align: center; font-size: 14px; color: #888888; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;"">
+                                    © 2025 مهندسيتو عقار. جميع الحقوق محفوظة.
+                                </td>
+                            </tr>
+                        </table>";
+
+                string toEmail = config["AdminNotifications:Email"] ?? string.Empty;
+                await emailService.SendEmail(toEmail, subject, body);
+
+
                 return RedirectToAction("Details", new { AqarId = Offerdata.AqarNo });
             }
             return RedirectToAction("Applyoffer", new { AqarId = Offerdata.AqarNo, Minprice = Offerdata.Minprice });
         }
+
         public List<AqarUser> BestOffers(int AqarId)
         {
             return aqarUser.GetTopOffers(AqarId);
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
         public IActionResult AddAqar()
         {
+            PopulateAqarLookups();
             return View();
         }
-
 
         [Authorize(Roles = "Admin,Moderator")]
         [HttpPost]
@@ -201,14 +505,15 @@ namespace Mohandseto.Controllers
         {
             if (!ModelState.IsValid)
             {
-                // Return to the view with validation errors instead of redirecting
-                return View(AqarData);
+                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId);
+                return View("AddAqar", AqarData);
             }
 
             // Initialize variables
-            string[] imagePaths = new string[5];
+            string[] savedImagePaths = new string[8];
             bool saveFailed = false;
             Aqar data = new Aqar();
+            string videoPath = null;
 
             try
             {
@@ -219,11 +524,35 @@ namespace Mohandseto.Controllers
                 if (AqarData.Image3 != null) saveTasks.Add(SaveFile(AqarData.Image3, "photos/AqarImages"));
                 if (AqarData.Image4 != null) saveTasks.Add(SaveFile(AqarData.Image4, "photos/AqarImages"));
                 if (AqarData.Image5 != null) saveTasks.Add(SaveFile(AqarData.Image5, "photos/AqarImages"));
+                if (AqarData.Image6 != null) saveTasks.Add(SaveFile(AqarData.Image6, "photos/AqarImages"));
+                if (AqarData.Image7 != null) saveTasks.Add(SaveFile(AqarData.Image7, "photos/AqarImages"));
+                if (AqarData.Image8 != null) saveTasks.Add(SaveFile(AqarData.Image8, "photos/AqarImages"));
 
                 // Wait for all file operations to complete
-                var savedImagePaths = await Task.WhenAll(saveTasks);
+                var savedImagePathsList = await Task.WhenAll(saveTasks);
 
-                // Map properties from ViewModel to Entity
+                // Assign saved image paths to the corresponding fields
+                for (int i = 0; i < savedImagePathsList.Length; i++)
+                {
+                    savedImagePaths[i] = savedImagePathsList[i];
+                }
+
+                // Save video file
+                if (AqarData.VideoFile != null && AqarData.VideoFile.Length > 0)
+                {
+                    ValidateVideoFile(AqarData.VideoFile);
+                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(AqarData.VideoFile.FileName);
+
+                    videoPath = Path.Combine("uploads/videos", uniqueFileName); // Relative path
+                    //videoPath = Path.Combine("/uploads/videos/", Guid.NewGuid().ToString() + "_" + AqarData.VideoFile.FileName);
+                    var fullPath = Path.Combine(webHostEnvironment.WebRootPath, videoPath);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)); // Ensure directory exists
+                    using (var stream = new FileStream(fullPath, FileMode.Create))
+                    {
+                        await AqarData.VideoFile.CopyToAsync(stream);
+                    }
+                }                // Map properties from ViewModel to Entity
                 data = new Aqar
                 {
                     Type = AqarData.Type,
@@ -234,40 +563,62 @@ namespace Mohandseto.Controllers
                     NoOfRooms = AqarData.NoOfRooms,
                     NOOfBaths = AqarData.NOOfBaths,
                     NoOfHalls = AqarData.NoOfHalls,
-                    NoOfAqar=AqarData.NoOfAqar,
+                    NoOfAqar = AqarData.NoOfAqar,
+                    MeterPrice=AqarData.MeterPrice,
+                    Benefit = AqarData.Benefit,
                     Description = AqarData.Description,
                     State = AqarData.State,
-                    Record = AqarData.Record,
                     EndDate = AqarData.EndDate,
                     Price = AqarData.Price,
-                    PostDate = DateTime.Now,  // Added timestamp
-                    Image1 = savedImagePaths.Length > 0 ? savedImagePaths[0] : null,
-                    Image2 = savedImagePaths.Length > 1 ? savedImagePaths[1] : null,
-                    Image3 = savedImagePaths.Length > 2 ? savedImagePaths[2] : null,
-                    Image4 = savedImagePaths.Length > 3 ? savedImagePaths[3] : null,
-                    Image5 = savedImagePaths.Length > 4 ? savedImagePaths[4] : null
+                    PartnerId = AqarData.PartnerId,
+                    VideoFile = videoPath, // Save the relative path of the video
+                    PostDate = DateTime.Now, // Added timestamp
+                    Image1 = savedImagePaths[0],
+                    Image2 = savedImagePaths[1],
+                    Image3 = savedImagePaths[2],
+                    Image4 = savedImagePaths[3],
+                    Image5 = savedImagePaths[4],
+                    Image6 = savedImagePaths[5],
+                    Image7 = savedImagePaths[6],
+                    Image8 = savedImagePaths[7]
                 };
 
                 // Save Aqar data
                 aqar.Add(data);
                 aqar.Save(); // Changed to async version
-                return RedirectToAction("Index","Dashboard");
+
+                return RedirectToAction("Index", "Dashboard");
             }
             catch (Exception ex)
             {
-                saveFailed = true;
-                // Clean up any saved files if there was an error
-                await CleanupFiles(imagePaths);
+                logger.LogError(ex, "Error adding Aqar");
+                foreach (var path in savedImagePaths)
+                {
+                    if (!string.IsNullOrEmpty(path)) DeleteFile(path);
+                }
 
-                // Log the error (assuming you have ILogger injected)
-                logger.LogError(ex, "Error adding new Aqar");
+                if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
 
-                // Add error to model state and return to form
-                ModelState.AddModelError("", "An error occurred while saving. Please try again.");
-                return View(AqarData);
+                ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
+                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId);
+                return View("AddAqar", AqarData);
             }
+        }
 
-            return RedirectToAction("Index", "Dashboard");
+        private void PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null)
+        {
+            ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
+            ViewBag.types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
+            ViewBag.offertype = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
+            ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
+        }
+
+        private void PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null)
+        {
+            ViewBag.Types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
+            ViewBag.OfferTypes = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
+            ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
+            ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
         }
 
         private async Task CleanupFiles(string[] filePaths)
@@ -290,21 +641,51 @@ namespace Mohandseto.Controllers
             if (file == null || file.Length == 0)
                 return null;
 
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".jpg", ".jpeg", ".png", ".gif", ".webp"
+            };
+            string extension = Path.GetExtension(file.FileName);
+            if (!allowedExtensions.Contains(extension))
+            {
+                throw new ArgumentException("Invalid image file type.");
+            }
+            if (file.Length > 15 * 1024 * 1024)
+            {
+                throw new ArgumentException("Image file is too large.");
+            }
+
             string uploadsFolder = Path.Combine(webHostEnvironment.WebRootPath, folderPath);
 
-            // Create directory if it doesn't exist (race condition is handled by .NET)
+            // Create directory if it doesn't exist
             Directory.CreateDirectory(uploadsFolder);
 
             string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
             string filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-            using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None,
-                   bufferSize: 4096, useAsync: true))
+            using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 4096, useAsync: true))
             {
                 await file.CopyToAsync(fileStream);
             }
 
             return "/" + Path.Combine(folderPath, uniqueFileName).Replace("\\", "/");
+        }
+
+        private static void ValidateVideoFile(IFormFile file)
+        {
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".mp4", ".mov", ".avi", ".webm"
+            };
+            string extension = Path.GetExtension(file.FileName);
+            if (!allowedExtensions.Contains(extension))
+            {
+                throw new ArgumentException("Invalid video file type.");
+            }
+            if (file.Length > 500 * 1024 * 1024)
+            {
+                throw new ArgumentException("Video file is too large.");
+            }
         }
 
         private void DeleteFile(string filePath)
@@ -326,80 +707,309 @@ namespace Mohandseto.Controllers
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllAqars()
+        public IActionResult AllAqars(int page = 1, int pageSize = 10)
         {
-            List<Aqar> AllAqars = aqar.GetAll();
+            pageSize = Math.Clamp(pageSize, 5, 50);
+
+            var query = context.Aqars
+                .AsNoTracking()
+                .Include(a => a.state)
+                .Include(a => a.offerType)
+                .Include(a => a.TypesOfAqar)
+                .Where(a => !a.SoftDelete)
+                .OrderByDescending(a => a.PostDate)
+                .ThenByDescending(a => a.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            List<Aqar> AllAqars = query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+
             return View(AllAqars);
-        }
-
-        [HttpGet]
-        public IActionResult UpdateAqar(int AqarId)
-        {
-            Aqar TargetAqar = aqar.GetById(AqarId);
-            return View(TargetAqar);
-        }
-
-        [Authorize(Roles = "Admin,Moderator")]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult UpdateAqar(Aqar AqarData)
-        {
-            aqar.Update(AqarData);
-            aqar.Save();
-            return RedirectToAction("AllAqars");
         }
 
         [Authorize(Roles = "Admin,Moderator")]
         [HttpGet]
         public IActionResult ConfirmDelete(int AqarId)
         {
-            Aqar GetAqar = aqar.GetById(AqarId);
-            return View("ConfirmDelete", GetAqar);
+            var aqarToDelete = aqar.GetById(AqarId);
+            if (aqarToDelete == null) return NotFound();
+
+            return View("ConfirmDelete", aqarToDelete);
         }
 
         [Authorize(Roles = "Admin,Moderator")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Delete(int AqarId)
         {
-            aqar.Delete(AqarId);
-            aqar.Save();
-            return RedirectToAction("AllAqars");
+            try
+            {
+                aqar.Delete(AqarId);
+                aqar.Save();
+                return RedirectToAction("AllAqars");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error deleting Aqar");
+                return RedirectToAction("Error", "Home");
+            }
         }
 
+        [Authorize(Roles = "Admin")]
+        public IActionResult ConfirmHardDelete(int AqarId)
+        {
+            var aqarToDelete = aqar.GetById(AqarId);
+            if (aqarToDelete == null) return NotFound();
+
+            return View("ConfirmHardDelete", aqarToDelete);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult HardDelete(int AqarId)
+        {
+            try
+            {
+                aqar.HardDelete(AqarId);
+                aqar.Save();
+                return RedirectToAction("AllAqars");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error deleting Aqar");
+                return RedirectToAction("Error", "Home");
+            }
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
         public IActionResult UserOrders()
         {
-            string UserId = userManager.GetUserId(User);
-            List<AqarUser> AllUserData = aqarUser.GetAllUserOffers(UserId);
-            List<UserOrdersViewModel> AllUserOrders = new List<UserOrdersViewModel>();
-
-            foreach (var item in AllUserData)
+            string userId = userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
             {
-                Aqar AqarData = aqar.GetById(item.AqarId);
-                var ordersViewModel = new UserOrdersViewModel();
-                ordersViewModel.UserId = UserId;
-                ordersViewModel.UserOffer = item.PriceOffer;
-                ordersViewModel.AqarId = item.AqarId;
-                ordersViewModel.Type = AqarData.Type;
-                ordersViewModel.OfferType = AqarData.OfferType;
-                ordersViewModel.Target = AqarData.Target;
-                ordersViewModel.Area = AqarData.Area;
-                ordersViewModel.Region = AqarData.Region;
-                ordersViewModel.NoOfRooms = AqarData.NoOfRooms;
-                ordersViewModel.NOOfBaths = AqarData.NOOfBaths;
-                ordersViewModel.NoOfHalls = AqarData.NoOfHalls;
-                ordersViewModel.Description = AqarData.Description;
-                ordersViewModel.State = AqarData.State;
-                ordersViewModel.Image1 = AqarData.Image1;
-                ordersViewModel.Image2 = AqarData.Image2;
-                ordersViewModel.Image3 = AqarData.Image3;
-                ordersViewModel.Image4 = AqarData.Image4;
-                ordersViewModel.Image5 = AqarData.Image5;
-                ordersViewModel.Record = AqarData.Record;
-                ordersViewModel.EndDate = AqarData.EndDate;
-                ordersViewModel.Price = AqarData.Price;
-                AllUserOrders.Add(ordersViewModel);
+                return Unauthorized();
             }
 
-            return View(AllUserOrders);
+            List<UserOrdersViewModel> allUserOrders = context.AqarUsers
+                .AsNoTracking()
+                .Where(offer => offer.UserId == userId)
+                .OrderByDescending(offer => offer.Time)
+                .Join(
+                    context.Aqars.AsNoTracking().Where(aqarData => !aqarData.SoftDelete),
+                    offer => offer.AqarId,
+                    aqarData => aqarData.Id,
+                    (offer, aqarData) => new UserOrdersViewModel
+                    {
+                        UserId = userId,
+                        UserOffer = offer.PriceOffer,
+                        AqarId = offer.AqarId,
+                        Target = aqarData.Target,
+                        Area = aqarData.Area,
+                        Region = aqarData.Region,
+                        NoOfRooms = aqarData.NoOfRooms,
+                        NOOfBaths = aqarData.NOOfBaths,
+                        NoOfHalls = aqarData.NoOfHalls,
+                        Description = aqarData.Description,
+                        Image1 = aqarData.Image1,
+                        Image2 = aqarData.Image2,
+                        Image3 = aqarData.Image3,
+                        Image4 = aqarData.Image4,
+                        Image5 = aqarData.Image5,
+                        EndDate = aqarData.EndDate,
+                        Price = aqarData.Price
+                    })
+                .Take(10)
+                .ToList();
+
+            // 💬 If no orders found
+            if (!allUserOrders.Any())
+            {
+                ViewBag.ShowEmptyMessage = true;
+            }
+
+            return View(allUserOrders);
+        }
+
+        //*********************************************************************************
+        [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult UpdateAqar(int AqarId)
+        {
+            var aqarEntity = aqar.GetById(AqarId);
+            if (aqarEntity == null || aqarEntity.SoftDelete)
+            {
+                return NotFound("العقار غير موجود أو تم حذفه");
+            }
+
+            try
+            {
+                PopulateUpdateAqarLookups(aqarEntity.Type, aqarEntity.OfferType, aqarEntity.State, aqarEntity.PartnerId);
+
+                var viewModel = new UpdateAqarViewModel
+                {
+                    Id = aqarEntity.Id,
+                    Type = aqarEntity.Type,
+                    OfferType = aqarEntity.OfferType,
+                    PartnerId = aqarEntity.PartnerId,
+                    Target = aqarEntity.Target,
+                    Area = aqarEntity.Area,
+                    Region = aqarEntity.Region,
+                    NoOfRooms = aqarEntity.NoOfRooms,
+                    NOOfBaths = aqarEntity.NOOfBaths,
+                    NoOfHalls = aqarEntity.NoOfHalls,
+                    Description = aqarEntity.Description,
+                    State = aqarEntity.State,
+                    EndDate = aqarEntity.EndDate,
+                    Price = aqarEntity.Price,
+
+                    //Image1 = aqarEntity.Image1,
+                    //Image2 = aqarEntity.Image2,
+                    //Image3 = aqarEntity.Image3,
+                    //Image4= aqarEntity.Image4,
+                    //Image5 = aqarEntity.Image5,
+                    //Image6 = aqarEntity.Image6,
+                    //Image7 = aqarEntity.Image7,
+                    //Image8 = aqarEntity.Image8,
+                    //VideoFile= aqarEntity.VideoFile
+                };
+
+                return View(viewModel);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error loading update form for AqarId: {AqarId}", AqarId);
+                ModelState.AddModelError("", "حدث خطأ أثناء تحميل بيانات العقار");
+                return RedirectToAction("AllAqars");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> UpdateAqar(UpdateAqarViewModel model)
+        {
+            string[] savedImagePaths = new string[8];
+            string videoPath = null;
+
+            if (!ModelState.IsValid)
+            {
+                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId);
+                return View(model);
+            }
+
+            bool saveFailed = false;
+            Aqar data = new Aqar();
+
+            try
+            {
+                // Process images in parallel (only for non-null images)
+                var saveTasks = new List<Task<string>>();
+                if (model.Image1 != null) saveTasks.Add(SaveFile(model.Image1, "photos/AqarImages"));
+                if (model.Image2 != null) saveTasks.Add(SaveFile(model.Image2, "photos/AqarImages"));
+                if (model.Image3 != null) saveTasks.Add(SaveFile(model.Image3, "photos/AqarImages"));
+                if (model.Image4 != null) saveTasks.Add(SaveFile(model.Image4, "photos/AqarImages"));
+                if (model.Image5 != null) saveTasks.Add(SaveFile(model.Image5, "photos/AqarImages"));
+                if (model.Image6 != null) saveTasks.Add(SaveFile(model.Image6, "photos/AqarImages"));
+                if (model.Image7 != null) saveTasks.Add(SaveFile(model.Image7, "photos/AqarImages"));
+                if (model.Image8 != null) saveTasks.Add(SaveFile(model.Image8, "photos/AqarImages"));
+
+                // Wait for all file operations to complete
+                var savedImagePathsList = await Task.WhenAll(saveTasks);
+
+                // Assign saved image paths to the corresponding fields
+                for (int i = 0; i < savedImagePathsList.Length; i++)
+                {
+                    savedImagePaths[i] = savedImagePathsList[i];
+                }
+
+                // Save video file
+                if (model.VideoFile != null && model.VideoFile.Length > 0)
+                {
+                    ValidateVideoFile(model.VideoFile);
+                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(model.VideoFile.FileName);
+
+                    videoPath = Path.Combine("uploads/videos", uniqueFileName); // Relative path
+                                                                                //videoPath = Path.Combine("/uploads/videos/", Guid.NewGuid().ToString() + "_" + AqarData.VideoFile.FileName);
+                    var fullPath = Path.Combine(webHostEnvironment.WebRootPath, videoPath);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)); // Ensure directory exists
+                    using (var stream = new FileStream(fullPath, FileMode.Create))
+                    {
+                        await model.VideoFile.CopyToAsync(stream);
+                    }
+                }
+
+                var entity = aqar.GetById(model.Id);
+                if (entity == null)
+                {
+                    return NotFound("العقار غير موجود.");
+                }
+
+                // Map selected Integers to the entity
+                entity.Type = model.Type;           // ✅ This is now int → int
+                entity.OfferType = model.OfferType; // ✅ Same
+                entity.State = model.State;
+                entity.PartnerId = model.PartnerId;
+
+                entity.Target = model.Target;
+                entity.Area = model.Area;
+                entity.Region = model.Region;
+                entity.NoOfRooms = model.NoOfRooms;
+                entity.NOOfBaths = model.NOOfBaths;
+                entity.NoOfHalls = model.NoOfHalls;
+                entity.Description = model.Description;
+                entity.EndDate = model.EndDate;
+                entity.Price = model.Price;
+                entity.EndDate = entity.EndDate;
+                entity.PostDate = entity.PostDate;
+                if (!string.IsNullOrEmpty(videoPath))
+                {
+                    entity.VideoFile = videoPath;
+                }
+                                              // Added timestamp
+                if (!string.IsNullOrEmpty(savedImagePaths[0])) entity.Image1 = savedImagePaths[0];
+                if (!string.IsNullOrEmpty(savedImagePaths[1])) entity.Image2 = savedImagePaths[1];
+                if (!string.IsNullOrEmpty(savedImagePaths[2])) entity.Image3 = savedImagePaths[2];
+                if (!string.IsNullOrEmpty(savedImagePaths[3])) entity.Image4 = savedImagePaths[3];
+                if (!string.IsNullOrEmpty(savedImagePaths[4])) entity.Image5 = savedImagePaths[4];
+                if (!string.IsNullOrEmpty(savedImagePaths[5])) entity.Image6 = savedImagePaths[5];
+                if (!string.IsNullOrEmpty(savedImagePaths[6])) entity.Image7 = savedImagePaths[6];
+                if (!string.IsNullOrEmpty(savedImagePaths[7])) entity.Image8 = savedImagePaths[7];
+
+                // Save changes
+                aqar.Update(entity);
+                aqar.Save();
+
+                return RedirectToAction("AllAqars");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error updating Aqar with ID {AqarId}", model.Id);
+                ModelState.AddModelError("", "فشل في تحديث العقار. من فضلك حاول مجددًا.");
+
+                foreach (var path in savedImagePaths)
+                {
+                    if (!string.IsNullOrEmpty(path)) DeleteFile(path);
+                }
+
+                if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
+
+                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId);
+                return View(model);
+            }
         }
     }
 }

@@ -1,17 +1,15 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model Mohandseto.ViewModel.UpdateAqarViewModel
 @{
+    Layout = "_AdvancedLayout";
 }
-@model Aqar
 <style>
     body {
         background-color: #d4edda; /* Light green background */
     }
 
     .login-container {
-        max-width: 400px;
-        margin: 90px auto;
+        max-width: 450px;
+        margin: 20px auto;
         padding: 30px;
         border-radius: 10px;
         box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
@@ -23,136 +21,181 @@
         border: none;
     }
 </style>
-<div style="margin-top:130px">
-    <div class="login-container">
-        <h2 class="text-center mb-4 text-success">Update Aqar</h2>
-        <form asp-action="UpdatAqar" method="post">
-            @* <div asp-validation-summary="All" class="text-danger"></div> *@
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Type" class="control-label"></label>
-                    <input asp-for="Type" class="form-control" value=@Model?.Type />
-                    <span asp-validation-for="Type" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="OfferType" class="control-label"></label>
-                    <input asp-for="OfferType" class="form-control" Value=@Model?.OfferType />
-                    <span asp-validation-for="OfferType" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Target" class="control-label"></label>
-                    <input asp-for="Target" class="form-control" value=@Model?.Target />
-                    <span asp-validation-for="Target" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Area" class="control-label"></label>
-                    <input asp-for="Area" class="form-control" value=@Model?.Area />
-                    <span asp-validation-for="Area" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Region" class="control-label"></label>
-                    <input asp-for="Region" class="form-control" value=@Model?.Region />
-                    <span asp-validation-for="Region" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="NoOfRooms" class="control-label"></label>
-                    <input asp-for="NoOfRooms" class="form-control" value=@Model?.NoOfRooms />
-                    <span asp-validation-for="NoOfRooms" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="NOOfBaths" class="control-label"></label>
-                    <input asp-for="NOOfBaths" class="form-control" value=@Model?.NOOfBaths />
-                    <span asp-validation-for="NOOfBaths" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="NoOfHalls" class="control-label"></label>
-                    <input asp-for="NoOfHalls" class="form-control" value=@Model?.NoOfHalls />
-                    <span asp-validation-for="NoOfHalls" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="NoOfAqar" class="control-label"></label>
-                    <input asp-for="NoOfAqar" class="form-control" value=@Model?.NoOfAqar />
-                    <span asp-validation-for="NoOfAqar" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Description" class="control-label"></label>
-                    <input asp-for="Description" class="form-control" value="@Model?.Description" />
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="State" class="control-label"></label>
-                    <input asp-for="State" class="form-control" value="@Model?.State" />
-                    <span asp-validation-for="State" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Image1" class="control-label"></label>
-                    <input asp-for="Image1" class="form-control" value="@Model?.Image1" />
-                    <span asp-validation-for="Image1" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Image2" class="control-label"></label>
-                    <input asp-for="Image2" class="form-control" value="@Model?.Image2" />
-                    <span asp-validation-for="Image2" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Image3" class="control-label"></label>
-                    <input asp-for="Image3" class="form-control" value="@Model?.Image3" />
-                    <span asp-validation-for="Image3" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Image4" class="control-label"></label>
-                    <input asp-for="Image4" class="form-control" value="@Model?.Image4" />
-                    <span asp-validation-for="Image4" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Image5" class="control-label"></label>
-                    <input asp-for="Image5" class="form-control" value="@Model?.Image5" />
-                    <span asp-validation-for="Image5" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Record" class="control-label"></label>
-                    <input asp-for="Record" class="form-control" value="@Model?.Record" />
-                    <span asp-validation-for="Record" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Price" class="control-label"></label>
-                    <input asp-for="Price" class="form-control" value="@Model?.Price" />
-                    <span asp-validation-for="Price" class="text-danger"></span>
-                </div>
-            </div>
 
-            <button type="submit" class="btn btn-success w-100">Update</button>
-            <div class="mt-3 text-center">
-                <a asp-controller="Home" asp-action="Index" class="text-success">Back to Home</a>
+
+<div class="login-container">
+    <h2 class="text-center text-success mb-4">تحديث العقار</h2>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <strong>من فضلك أصلح الأخطاء:</strong>
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form asp-action="UpdateAqar" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Property Type -->
+        <div class="mb-3">
+            <label asp-for="Type" class="form-label">نوع العقار</label>
+            <select asp-for="Type" class="form-control form-select" asp-items="ViewBag.Types as SelectList">
+                <option value="">-- اختر نوع العقار --</option>
+            </select>
+            <span asp-validation-for="Type" class="text-danger"></span>
+        </div>
+
+        <!-- Offer Type -->
+        <div class="mb-3">
+            <label asp-for="OfferType" class="form-label">نوع العرض</label>
+            <select asp-for="OfferType" class="form-control form-select" asp-items="ViewBag.OfferTypes as SelectList">
+                <option value="">-- اختر نوع العرض --</option>
+            </select>
+            <span asp-validation-for="OfferType" class="text-danger"></span>
+        </div>
+
+        <!-- Region -->
+        <div class="mb-3">
+            <label asp-for="Region" class="form-label">المنطقة</label>
+            <input asp-for="Region" class="form-control" />
+            <span asp-validation-for="Region" class="text-danger"></span>
+        </div>
+
+        <!-- Target -->
+        <div class="mb-3">
+            <label asp-for="Target" class="form-label">الهدف</label>
+            <input asp-for="Target" class="form-control" />
+            <span asp-validation-for="Target" class="text-danger"></span>
+        </div>
+
+        <!-- Area -->
+        <div class="mb-3">
+            <label asp-for="Area" class="form-label">المساحة</label>
+            <input asp-for="Area" class="form-control" />
+            <span asp-validation-for="Area" class="text-danger"></span>
+        </div>
+           <div class="mb-3">
+            <label asp-for="Price" class="form-label">المساحة</label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+
+        <!-- Number of Rooms -->
+        <div class="mb-3">
+            <label asp-for="NoOfRooms" class="form-label">عدد الغرف</label>
+            <input asp-for="NoOfRooms" class="form-control" />
+            <span asp-validation-for="NoOfRooms" class="text-danger"></span>
+        </div>
+        <!-- Number of Halls -->
+        <div class="mb-3">
+            <label asp-for="NoOfHalls" class="form-label">عدد الصالات</label>
+            <input asp-for="NoOfHalls" class="form-control" />
+            <span asp-validation-for="NoOfHalls" class="text-danger"></span>
+        </div>
+
+        <!-- Number of Bathrooms -->
+        <div class="mb-3">
+            <label asp-for="NOOfBaths" class="form-label">عدد الحمامات</label>
+            <input asp-for="NOOfBaths" class="form-control" />
+            <span asp-validation-for="NOOfBaths" class="text-danger"></span>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">وصف العقار</label>
+            <textarea asp-for="Description" rows="3" class="form-control">@Model.Description</textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image1" class="control-label">Choose Image1 :</label>
+                <input asp-for="Image1" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image1" class="text-danger"></span>
             </div>
-        </form>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image2" class="control-label">Choose Image2 :</label>
+                <input asp-for="Image2" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image2" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image3" class="control-label">Choose Image3 :</label>
+                <input asp-for="Image3" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image3" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image4" class="control-label">Choose Image4 :</label>
+                <input asp-for="Image4" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image4" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image5" class="control-label">Choose Image5 :</label>
+                <input asp-for="Image5" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image5" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image6" class="control-label">Choose Image6 :</label>
+                <input asp-for="Image6" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image6" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image7" class="control-label">Choose Image7 :</label>
+                <input asp-for="Image7" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image7" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image8" class="control-label">Choose Image8 :</label>
+                <input asp-for="Image8" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image8" class="text-danger"></span>
+            </div>
+        </div>
+        <!-- Video Upload -->
+        <div class="mb-3">
+            <label asp-for="VideoFile" class="form-label">رفع فيديو</label>
+            <input asp-for="VideoFile" type="file" class="form-control" accept="video/mp4,video/webm" />
+            <span asp-validation-for="VideoFile" class="text-danger"></span>
+         </div>
+
+        <!-- Submit Button -->
+        <div data-upload-progress class="mt-3" hidden>
+            <div class="progress" style="height: 24px;">
+                <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+            </div>
+            <div data-upload-status class="alert alert-info mt-3 upload-status" hidden></div>
+        </div>
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-success">تحديث العقار</button>
+        </div>
+    </form>
+
+    <div class="mt-3 text-center">
+        <a asp-controller="Aqar" asp-action="AllAqars" class="text-success">العودة إلى قائمة العقارات</a>
     </div>
 </div>
+
 @section Scripts {
+    <script src="~/Templete/js/upload-progress.js"></script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

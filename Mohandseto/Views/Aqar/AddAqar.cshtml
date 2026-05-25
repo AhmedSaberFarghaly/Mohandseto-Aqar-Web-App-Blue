@@ -2,7 +2,7 @@
 @{
     Layout = "_DashboardLayout";
 }
-@model Aqar
+@model AddAqarViewModel
 <style>
     body {
       background-color: #d4edda; /* Light green background */
@@ -25,22 +25,42 @@
 
     <div class="login-container">
         <h2 class="text-center mb-4 text-success">Add Aqar</h2>
-        <form asp-action="Add" method="post" enctype="multipart/form-data">
+        <form asp-action="Add" asp-controller="Aqar" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
             <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+            <label asp-for="offerType" class="control-label"></label>
+            <select asp-for="offerType" class="form-control" asp-items="ViewBag.offerType">
+                 <option value="">-- Select offerType --</option> 
+            </select>
+            <span asp-validation-for="offerType" class="text-danger"></span>
+                @* </div> *@
+
+            </div>
+            <div class="mb-3">
+                <label asp-for="state" class="control-label"></label>
+            <select asp-for="state" class="form-control" asp-items="ViewBag.States">
+                    <option value="">-- Select State --</option> 
+                </select>
+                <span asp-validation-for="state" class="text-danger"></span>
+            </div>
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Type" class="control-label"></label>
-                    <input asp-for="Type" class="form-control" />
+                    <select asp-for="Type" class="form-control" asp-items="ViewBag.types">
+                         <option value="">-- Select Type --</option> 
+                    </select>
                     <span asp-validation-for="Type" class="text-danger"></span>
                 </div>
             </div>
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="OfferType" class="control-label"></label>
-                    <input asp-for="OfferType" class="form-control" />
-                    <span asp-validation-for="OfferType" class="text-danger"></span>
-                </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Type" class="control-label"></label>
+                <select asp-for="Type" class="form-control" asp-items="ViewBag.Parteners">
+                    <option value="">-- Select Partener --</option>
+                </select>
+                <span asp-validation-for="Type" class="text-danger"></span>
             </div>
+        </div>
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Target" class="control-label"></label>
@@ -48,6 +68,7 @@
                     <span asp-validation-for="Target" class="text-danger"></span>
                 </div>
             </div>
+       
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Area" class="control-label"></label>
@@ -55,6 +76,7 @@
                     <span asp-validation-for="Area" class="text-danger"></span>
                 </div>
             </div>
+       
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Region" class="control-label"></label>
@@ -82,25 +104,33 @@
                     <input asp-for="NoOfHalls" class="form-control" />
                     <span asp-validation-for="NoOfHalls" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
+            </div>
+            <div class="mb-3">
+                <div class="form-group">
+                    <label asp-for="MeterPrice" class="control-label"></label>
+                <input asp-for="MeterPrice" class="form-control" />
+                <span asp-validation-for="MeterPrice" class="text-danger"></span>
+                </div>
+            </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Benefit" class="control-label"></label>
+                <input asp-for="Benefit" class="form-control" />
+                <span asp-validation-for="Benefit" class="text-danger"></span>
+            </div>
+        </div>
+            <div class="mb-3">
                 <div class="form-group">
                 <label asp-for="NoOfAqar" class="control-label"></label>
                 <input asp-for="NoOfAqar" class="form-control" />
                 <span asp-validation-for="NoOfAqar" class="text-danger"></span>
                 </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="Description" class="control-label"></label>
-                    <input asp-for="Description" class="form-control" />
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
-            </div><div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="State" class="control-label"></label>
-                    <input asp-for="State" class="form-control" />
-                    <span asp-validation-for="State" class="text-danger"></span>
-                </div>
             </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">وصف العقار</label>
+            <textarea asp-for="Description" id="descriptionEditor" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Image1" class="control-label">Choose Image1 :</label>
@@ -136,6 +166,34 @@
                     <span asp-validation-for="Image5" class="text-danger"></span>
                 </div>
             </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image6" class="control-label">Choose Image6 :</label>
+                <input asp-for="Image6" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image6" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image7" class="control-label">Choose Image7 :</label>
+                <input asp-for="Image7" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image7" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="Image8" class="control-label">Choose Image8 :</label>
+                <input asp-for="Image8" class="form-control" type="file" accept="image/*">
+                <span asp-validation-for="Image8" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div class="form-group">
+                <label asp-for="VideoFile" class="control-label">Choose Video :</label>
+                <input asp-for="VideoFile" class="form-control" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-msvideo">
+                <span asp-validation-for="VideoFile" class="text-danger"></span>
+            </div>
+        </div>
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Price" class="control-label"></label>
@@ -143,7 +201,12 @@
                     <span asp-validation-for="Price" class="text-danger"></span>
                 </div>
             </div>
-
+            <div data-upload-progress class="mt-3" hidden>
+                <div class="progress" style="height: 24px;">
+                    <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+                </div>
+                <div data-upload-status class="alert alert-info mt-3 upload-status" hidden></div>
+            </div>
             <button type="submit" class="btn btn-success w-100">Add</button>
             <div class="mt-3 text-center">
                 <a asp-controller="Home" asp-action="Index" class="text-success">Back to Home</a>
@@ -151,7 +214,18 @@
         </form>
     </div>
 @section Scripts {
+    <!-- Trumbowyg CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/ui/trumbowyg.min.css ">
+
+    <!-- Trumbowyg JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.27.3/trumbowyg.min.js "></script>
+    <script>
+        $('#descriptionEditor').trumbowyg();
+    </script>
+    <script src="~/Templete/js/upload-progress.js"></script>
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    
     }
 }

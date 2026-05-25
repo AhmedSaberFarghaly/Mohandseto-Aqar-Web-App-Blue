@@ -1,24 +1,66 @@
-﻿@model List<Products>
+@model List<Products>
 
-    <h3> All Products Avsailable In Store</h3>
-<table class="table table-bordered">
-    <tr>
-        <th>#</th>
-        <th>Name</th>
-        <th>State</th>
-        <th>Description</th>
-        <th>Price</th>
+<div class="container py-4">
+    <h3>All Products Available In Store</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted">Total: @ViewBag.TotalItems</span>
+        <span class="text-muted">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+    </div>
 
-    </tr>
-    @foreach (var item in Model)
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>State</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No products found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Name</td>
+                            <td>@item.State</td>
+                            <td>@item.Description</td>
+                            <td>@item.Price</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
     {
-        <tr>
-            <td>@item.Id</td>
-            <td>@item.Name</td>
-            <td>@item.State</td>
-            <td>@item.Description</td>
-            <td>@item.Price</td>
-        </tr>
+        <nav aria-label="Products pagination">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                </li>
+                @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                    </li>
+                }
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                </li>
+            </ul>
+        </nav>
     }
-</table>
-<a asp-action="Index" asp-controller="Home">Back To Home</a>
+
+    <a asp-action="Index" asp-controller="Home">Back To Home</a>
+</div>

@@ -3,7 +3,41 @@
     Layout = "_AdvancedLayout";
 }
 @* <h1>Hello In Mohandseto Web Site</h1> *@
+<style>
+    /* Card Box Enhancement */
+    .card-box-c {
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background-color: #ffffff;
+        border-left: 5px solid #2eca6a;
+    }
 
+        .card-box-c:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .hover-zoom img {
+        transition: transform 0.3s ease;
+    }
+
+    .hover-zoom:hover img {
+        transform: scale(1.1);
+    }
+
+    .title-c {
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .content-c {
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+
+    /* Rounded header styles are already applied via Bootstrap classes like .rounded-top */
+</style>
 <!--/ Carousel Star /-->
 <div class="intro intro-carousel">
     <div id="carousel" class="owl-carousel owl-theme">
@@ -19,15 +53,15 @@
                             <div class="col-lg-8">
                                 <div class="intro-body">
                                     <p class="intro-title-top">
-                                        Doral, Florida
-                                        <br> 78345
+                                       مدينة السادات , المنوفية
+                                        <br> 600
                                     </p>
                                     <h1 class="intro-title mb-4">
-                                        <span class="color-b">204 </span> Mount
-                                        <br> Mohandseto
+                                        <span class="color-b">Sale </span> 
+                                        <br> Mohandseto Aqar
                                     </h1>
                                     <p class="intro-subtitle intro-price">
-                                        <a href="#"><span class="price-a">rent | $ 12.000</span></a>
+                                        <a href="#"><span class="price-a">  بيع | عقارات</span></a>
                                     </p>
                                 </div>
                             </div>
@@ -36,55 +70,26 @@
                 </div>
             </div>
         </div>
-        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-2.jpg")');>
+        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-2.jpg")');">
             @* <img style="background-image" src="/Templete/img/slide-2.jpg" /> *@
             <div class="overlay overlay-a"></div>
-            <div class="intro-content display-table">
-                <div class="table-cell">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-8">
-                                <div class="intro-body">
-                                    <p class="intro-title-top">
-                                        Doral, Florida
-                                        <br> 78345
-                                    </p>
-                                    <h1 class="intro-title mb-4">
-                                        <span class="color-b">205 </span> Rino
-                                        <br> Mohandseto Aqar
-                                    </h1>
-                                    <p class="intro-subtitle intro-price">
-                                        <a href="#"><span class="price-a">rent | $ 12.000</span></a>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @* style="background-image: url(~/wwwroot/Templete/img/slide-1.jpg) *@
-        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-3.jpg")');>
-            @* <img style="background-image" src="/Templete/img/slide-3.jpg" /> *@
-            <div class="overlay overlay-a"></div>
-            <div class="intro-content display-table">
-                <div class="table-cell">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-8">
-                                <div class="intro-body">
-                                    <p class="intro-title-top">
-                                        Doral, Florida
-                                        <br> 78345
-                                    </p>
-                                    <h1 class="intro-title mb-4">
-                                        <span class="color-b">206 </span> Alira
-                                        <br> Mohandseto Aqar
-                                    </h1>
-                                    <p class="intro-subtitle intro-price">
-                                        <a href="#"><span class="price-a">rent | $ 12.000</span></a>
-                                    </p>
-                                </div>
+        <div class="intro-content display-table">
+            <div class="table-cell">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="intro-body">
+                                <p class="intro-title-top">
+                                        مدينة السادات, المنوفية
+                                    <br> 625
+                                </p>
+                                <h1 class="intro-title mb-4">
+                                    <span class="color-b">Rent </span> 
+                                    <br> Mohandseto Aqar
+                                </h1>
+                                <p class="intro-subtitle intro-price">
+                                    <a href="#"><span class="price-a">  ايجار | عقارات</span></a>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -92,16 +97,45 @@
             </div>
         </div>
     </div>
+    @* style="background-image: url(~/wwwroot/Templete/img/slide-1.jpg) *@
+    <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-3.jpg")');">
+            @* <img style="background-image" src="/Templete/img/slide-3.jpg" /> *@
+            <div class="overlay overlay-a"></div>
+    <div class="intro-content display-table">
+        <div class="table-cell">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="intro-body">
+                            <p class="intro-title-top">
+                                        مدينة السادات , المنوفية
+                                <br> 78345
+                            </p>
+                            <h1 class="intro-title mb-4">
+                                        <span class="color-b">Marketing </span>
+                                <br> Mohandseto Aqar
+                            </h1>
+                            <p class="intro-subtitle intro-price">
+                                <a href="#"><span class="price-a"> تسويق | عقارات</span></a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
 </div>
 <!--/ Carousel end /-->
 <!--/ Services Star /-->
-<section class="section-services section-t8" style="padding-top: 4rem">
+<!--<section class="section-services section-t8" style="padding-top: 2rem">
     <div class="container">
         <div class="row">
             <div class="col-md-12">
                 <div class="title-wrap d-flex justify-content-between">
                     <div class="title-box">
-                        <h2 class="title-a">Our Services</h2>
+                        <h2 class="title-a">خدماتنا</h2>
                     </div>
                 </div>
             </div>
@@ -114,21 +148,15 @@
                             <span class="fa fa-gamepad"></span>
                         </div>
                         <div class="card-title-c align-self-center">
-                            <h2 class="title-c">Lifestyle</h2>
+                            <h2 class="title-c">تسويق</h2>
                         </div>
                     </div>
                     <div class="card-body-c">
                         <p class="content-c">
-                            Sed porttitor lectus nibh. Cras ultricies ligula sed magna dictum porta. Praesent sapien massa,
-                            convallis a pellentesque
-                            nec, egestas non nisi.
+                            ** شركة مهندسيتو عقار **
+                            <br>
+                          نحن في شركتنا للتسويق العقاري نقدم استراتيجيات مبتكرة وفعالة لتعزيز مبيعات العقارات. من خلال استخدام أحدث التقنيات وأدوات التسويق الرقمي، نساعدك في الوصول إلى أكبر عدد من العملاء المحتملين. اترك لنا مهمة تسويق عقارك، وسنضمن لك أفضل النتائج بأسرع وقت ممكن.
                         </p>
-                    </div>
-                    <div class="card-footer-c">
-                        <a href="#" class="link-c link-icon">
-                            Read more
-                            <span class="ion-ios-arrow-forward"></span>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -139,21 +167,15 @@
                             <span class="fa fa-usd"></span>
                         </div>
                         <div class="card-title-c align-self-center">
-                            <h2 class="title-c">Loan</h2>
+                            <h2 class="title-c">ايجار</h2>
                         </div>
                     </div>
                     <div class="card-body-c">
                         <p class="content-c">
-                            Nulla porttitor accumsan tincidunt. Curabitur aliquet quam id dui posuere blandit. Mauris blandit
-                            aliquet elit, eget tincidunt
-                            nibh pulvinar a.
+                            ** شركة مهندسيتو عقار **
+                            <br>
+                            تقدم شركتنا خدمات تسويق عقاري متميزة لمساعدتك في العثور على أفضل خيارات الإيجار. نعمل على توفير مجموعة متنوعة من العقارات التي تناسب جميع احتياجاتك، بدءًا من الشقق الفاخرة إلى المكاتب التجارية. تواصل معنا اليوم لتجد المكان المثالي الذي يلبي تطلعاتك ويحقق لك الراحة.
                         </p>
-                    </div>
-                    <div class="card-footer-c">
-                        <a href="#" class="link-c link-icon">
-                            Read more
-                            <span class="ion-ios-arrow-forward"></span>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -164,40 +186,125 @@
                             <span class="fa fa-home"></span>
                         </div>
                         <div class="card-title-c align-self-center">
-                            <h2 class="title-c">Sell</h2>
+                            <h2 class="title-c">بيع</h2>
                         </div>
                     </div>
                     <div class="card-body-c">
                         <p class="content-c">
-                            Sed porttitor lectus nibh. Cras ultricies ligula sed magna dictum porta. Praesent sapien massa,
-                            convallis a pellentesque
-                            nec, egestas non nisi.
+                            ** شركة مهندسيتو عقار **
+                            <br>
+                            نسهم في تسريع عمليات البيع عبر تفاوض محترف وإبرام الصفقات بأسعار عادلة، مع مراعاة مصالح جميع الأطراف.
+                            نتميز بخدماتنا الشاملة: من التقييم والتسعير حتى الترويج والمتابعة، مع ضمان أعلى معايير الشفافية والمهنية.
+                            نهدف إلى تحقيق أعلى العوائد للعملاء عبر حلول مُخصصة تعكس متطلبات السوق المُتغيرة وتُحقق الرضا في كل صفقة.
                         </p>
                     </div>
-                    <div class="card-footer-c">
-                        <a href="#" class="link-c link-icon">
-                            Read more
-                            <span class="ion-ios-arrow-forward"></span>
-                        </a>
+              
+                </div>
+            </div>
+        </div>
+    </div>
+</section> -->
+
+
+<!--***********************************************************-->
+<!-- Services Section - Fantastic Style -->
+<section class="section-services section-t8" style="padding-top: 4rem; background-color: #f9f9f9;">
+    <div class="container">
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8 text-center">
+                <h2 class="title-a display-4">خدماتنا</h2>
+                <p class="lead text-muted">نقدم خدمات عقارية شاملة بجودة واحترافية عالية</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Service Item 1 -->
+            <div class="col-md-4">
+                <div class="card-box-c shadow-sm hover-zoom">
+                    <div class="card-header-c d-flex align-items-center  text-white py-3 px-4 rounded-top">
+                        <div class="card-box-ico me-3">
+                            <span class="fa fa-gamepad fa-lg"></span>
+                        </div>
+                        <div class="card-title-c">
+                            <h3 class="title-c mb-0">تسويق</h3>
+                        </div>
+                    </div>
+                    <div class="card-body-c p-4">
+                        <p class="content-c text-dark">
+                            <strong>شركة مهندسيتو عقار</strong><br>
+                            نحن في شركتنا للتسويق العقاري نقدم استراتيجيات مبتكرة وفعالة لتعزيز مبيعات العقارات.
+                            من خلال استخدام أحدث التقنيات وأدوات التسويق الرقمي، نساعدك في الوصول إلى أكبر عدد من العملاء المحتملين.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Item 2 -->
+            <div class="col-md-4">
+                <div class="card-box-c shadow-sm hover-zoom">
+                    <div class="card-header-c d-flex align-items-center  text-white py-3 px-4 rounded-top">
+                        <div class="card-box-ico me-3">
+                            <span class="fa fa-usd fa-lg"></span>
+                        </div>
+                        <div class="card-title-c">
+                            <h3 class="title-c  mb-0">ايجار</h3>
+                        </div>
+                    </div>
+                    <div class="card-body-c p-4">
+                        <p class="content-c text-dark">
+                            <strong>شركة مهندسيتو عقار</strong><br>
+                            تقدم شركتنا خدمات تسويق عقاري متميزة لمساعدتك في العثور على أفضل خيارات الإيجار.
+                            نعمل على توفير مجموعة متنوعة من العقارات التي تناسب جميع احتياجاتك، بدءًا من الشقق الفاخرة إلى المكاتب التجارية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Item 3 -->
+            <div class="col-md-4">
+                <div class="card-box-c shadow-sm hover-zoom">
+                    <div class="card-header-c d-flex align-items-center text-white py-3 px-4 rounded-top">
+                        <div class="card-box-ico me-3">
+                            <span class="fa fa-home fa-lg"></span>
+                        </div>
+                        <div class="card-title-c">
+                            <h3 class="title-c  mb-0">بيع</h3>
+                        </div>
+                    </div>
+                    <div class="card-body-c p-4">
+                        <p class="content-c text-dark">
+                            <strong>شركة مهندسيتو عقار</strong><br>
+                            نسهم في تسريع عمليات البيع عبر تفاوض محترف وإبرام الصفقات بأسعار عادلة، مع مراعاة مصالح جميع الأطراف.
+                            نتميز بخدماتنا الشاملة: من التقييم والتسعير حتى الترويج والمتابعة، مع ضمان أعلى معايير الشفافية والمهنية.
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+
+
+
+
+
+
+
+
 <!--/ Services End /-->
 <!--/ Property Star /-->
-<section class="section-property section-t8" style="padding-top: 4rem">
+<section class="section-property section-t8" style="padding-top: 2rem">
     <div class="container">
         <div class="row">
             <div class="col-md-12">
                 <div class="title-wrap d-flex justify-content-between">
                     <div class="title-box">
-                        <h2 class="title-a">Latest Properties</h2>
+                        <h2 class="title-a">أفضل العقارات</h2>
                     </div>
                     <div class="title-link">
                         <a asp-action="Aqarsell" asp-controller="Aqar">
-                            All Property
+                            جميع العقارات
                             <span class="ion-ios-arrow-forward"></span>
                         </a>
                     </div>
@@ -205,10 +312,12 @@
             </div>
         </div>
         <div id="property-carousel" class="owl-carousel owl-theme">
-            <div class="carousel-item-b">
-                <div class="card-box-a card-shadow">
-                    <div class="img-box-a">
-                        <img src="~/Templete/img/property-6.jpg" alt="" class="img-a img-fluid">
+            @foreach (Aqar item in ViewBag.Aqars)
+            {
+                <div class="carousel-item-b">
+                    <div class="card-box-a card-shadow">
+                    <div class="img-box-a" style="height:400px;width:100%;overflow:hidden;">
+                            <img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400">
                     </div>
                     <div class="card-overlay">
                         <div class="card-overlay-a-content">
@@ -216,39 +325,39 @@
                                 <h2 class="card-title-a">
                                     <a href="property-single.html">
                                         206 Mount
-                                        <br /> Olive Road Two
+                                        <br /> MOhandseto Aqar
                                     </a>
                                 </h2>
                             </div>
                             <div class="card-body-a">
                                 <div class="price-box d-flex">
-                                    <span class="price-a">rent | $ 12.000</span>
+                                        <span class="price-a">@item.offerType.Name | L.E @item.MeterPrice</span>
                                 </div>
-                                <a asp-action="Details" asp-controller="Aqar" class="link-a">
-                                    Click here to view
+                                    <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">
+                                        مشاهدة التفاصيل
                                     <span class="ion-ios-arrow-forward"></span>
                                 </a>
                             </div>
                             <div class="card-footer-a">
                                 <ul class="card-info d-flex justify-content-around">
                                     <li>
-                                        <h4 class="card-info-title">Area</h4>
+                                        <h4 class="card-info-title">المساحة</h4>
                                         <span>
-                                            340m
+                                            @item.Area m
                                             <sup>2</sup>
                                         </span>
                                     </li>
                                     <li>
-                                        <h4 class="card-info-title">Beds</h4>
-                                        <span>2</span>
+                                        <h4 class="card-info-title">عدد الغرف</h4>
+                                            <span>@item.NoOfRooms</span>
                                     </li>
                                     <li>
-                                        <h4 class="card-info-title">Baths</h4>
-                                        <span>4</span>
+                                        <h4 class="card-info-title">عدد الحمامات</h4>
+                                            <span>@item.NOOfBaths</span>
                                     </li>
                                     <li>
-                                        <h4 class="card-info-title">Garages</h4>
-                                        <span>1</span>
+                                        <h4 class="card-info-title">عدد الصالات</h4>
+                                            <span>@item.NoOfHalls</span>
                                     </li>
                                 </ul>
                             </div>
@@ -256,160 +365,8 @@
                     </div>
                 </div>
             </div>
-            <div class="carousel-item-b">
-                <div class="card-box-a card-shadow">
-                    <div class="img-box-a">
-                        <img src="~/Templete/img/property-3.jpg" alt="" class="img-a img-fluid">
-                    </div>
-                    <div class="card-overlay">
-                        <div class="card-overlay-a-content">
-                            <div class="card-header-a">
-                                <h2 class="card-title-a">
-                                    <a href="property-single.html">
-                                        157 West
-                                        <br /> Central Park
-                                    </a>
-                                </h2>
-                            </div>
-                            <div class="card-body-a">
-                                <div class="price-box d-flex">
-                                    <span class="price-a">rent | $ 12.000</span>
-                                </div>
-                                <a asp-action="Details" asp-controller="Aqar" class="link-a">
-                                    Click here to view
-                                    <span class="ion-ios-arrow-forward"></span>
-                                </a>
-                            </div>
-                            <div class="card-footer-a">
-                                <ul class="card-info d-flex justify-content-around">
-                                    <li>
-                                        <h4 class="card-info-title">Area</h4>
-                                        <span>
-                                            340m
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Beds</h4>
-                                        <span>2</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Baths</h4>
-                                        <span>4</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Garages</h4>
-                                        <span>1</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-item-b">
-                <div class="card-box-a card-shadow">
-                    <div class="img-box-a">
-                        <img src="~/Templete/img/property-7.jpg" alt="" class="img-a img-fluid">
-                    </div>
-                    <div class="card-overlay">
-                        <div class="card-overlay-a-content">
-                            <div class="card-header-a">
-                                <h2 class="card-title-a">
-                                    <a href="property-single.html">
-                                        245 Azabu
-                                        <br /> Nishi Park let
-                                    </a>
-                                </h2>
-                            </div>
-                            <div class="card-body-a">
-                                <div class="price-box d-flex">
-                                    <span class="price-a">rent | $ 12.000</span>
-                                </div>
-                                <a asp-action="Details" asp-controller="Aqar" class="link-a">
-                                    Click here to view
-                                    <span class="ion-ios-arrow-forward"></span>
-                                </a>
-                            </div>
-                            <div class="card-footer-a">
-                                <ul class="card-info d-flex justify-content-around">
-                                    <li>
-                                        <h4 class="card-info-title">Area</h4>
-                                        <span>
-                                            340m
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Beds</h4>
-                                        <span>2</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Baths</h4>
-                                        <span>4</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Garages</h4>
-                                        <span>1</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-item-b">
-                <div class="card-box-a card-shadow">
-                    <div class="img-box-a">
-                        <img src="~/Templete/img/property-10.jpg" alt="" class="img-a img-fluid">
-                    </div>
-                    <div class="card-overlay">
-                        <div class="card-overlay-a-content">
-                            <div class="card-header-a">
-                                <h2 class="card-title-a">
-                                    <a href="property-single.html">
-                                        204 Montal
-                                        <br /> South Bela Two
-                                    </a>
-                                </h2>
-                            </div>
-                            <div class="card-body-a">
-                                <div class="price-box d-flex">
-                                    <span class="price-a">rent | $ 12.000</span>
-                                </div>
-                                <a asp-action="Details" asp-controller="Aqar" class="link-a">
-                                    Click here to view
-                                    <span class="ion-ios-arrow-forward"></span>
-                                </a>
-                            </div>
-                            <div class="card-footer-a">
-                                <ul class="card-info d-flex justify-content-around">
-                                    <li>
-                                        <h4 class="card-info-title">Area</h4>
-                                        <span>
-                                            340m
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Beds</h4>
-                                        <span>2</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Baths</h4>
-                                        <span>4</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">Garages</h4>
-                                        <span>1</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            }
+         </div> 
     </div>
 </section>
 <!--/ Property End /-->
@@ -420,11 +377,11 @@
             <div class="col-md-12">
                 <div class="title-wrap d-flex justify-content-between">
                     <div class="title-box">
-                        <h2 class="title-a">Best Agents</h2>
+                        <h2 class="title-a">مؤسسي الشركة</h2>
                     </div>
                     <div class="title-link">
-                        <a href="agents-grid.html">
-                            All Agents
+                        <a href="#">
+                            الجميع
                             <span class="ion-ios-arrow-forward"></span>
                         </a>
                     </div>
@@ -435,29 +392,92 @@
             <div class="col-md-4">
                 <div class="card-box-d">
                     <div class="card-img-d">
-                        <img src="~/Templete/img/agent-4.jpg" alt="" class="img-d img-fluid">
+                        <img src="~/Templete/img/AhmedFarghaly.jpg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
                     </div>
                     <div class="card-overlay card-overlay-hover">
                         <div class="card-header-d">
                             <div class="card-title-d align-self-center">
                                 <h3 class="title-d">
                                     <a href="agent-single.html" class="link-two">
-                                        Margaret Sotillo
-                                        <br> Escala
+                                        Ahmed Farghaly
+                                        <br> Mohandseto
                                     </a>
                                 </h3>
                             </div>
                         </div>
                         <div class="card-body-d">
                             <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
+                                Co-Founder 
                             </p>
                             <div class="info-agents color-a">
                                 <p>
-                                    <strong>Phone: </strong> +54 356 945234
+                                    <strong>Phone: </strong> 01028634171
                                 </p>
                                 <p>
-                                    <strong>Email: </strong> agents@example.com
+                                    <strong>Email: </strong> AhmedFarghaly010@gmail.com
+                                </p>
+                            </div>
+                        </div>
+                        <div class="card-footer-d">
+                            <div class="socials-footer d-flex justify-content-center">
+                                <ul class="list-inline">
+                                    <li class="list-inline-item">
+                                        <a href="https://www.facebook.com/ahmed.farghaly.5015983" class="link-one">
+                                            <i class="fa fa-facebook" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <a href="#" class="link-one">
+                                            <i class="fa fa-twitter" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <a href="#" class="link-one">
+                                            <i class="fa fa-instagram" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <a href="#" class="link-one">
+                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <a href="#" class="link-one">
+                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-box-d">
+                    <div class="card-img-d">
+                        <img src="~/Templete/img/MohamedSamy.jpg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
+                    </div>
+                    <div class="card-overlay card-overlay-hover">
+                        <div class="card-header-d">
+                            <div class="card-title-d align-self-center">
+                                <h3 class="title-d">
+                                    <a href="agent-single.html" class="link-two">
+                                        Mohamed Samy
+                                        <br> Elmeshad
+                                    </a>
+                                </h3>
+                            </div>
+                        </div>
+                        <div class="card-body-d">
+                            <p class="content-d color-text-a">
+                                Co-Founder 
+                            </p>
+                            <div class="info-agents color-a">
+                                <p>
+                                    <strong>Phone: </strong> 010 000 46918
+                                </p>
+                                <p>
+                                    <strong>Email: </strong> MohamedSamyElmeshad@gmail.com
                                 </p>
                             </div>
                         </div>
@@ -498,92 +518,29 @@
             <div class="col-md-4">
                 <div class="card-box-d">
                     <div class="card-img-d">
-                        <img src="~/Templete/img/agent-1.jpg" alt="" class="img-d img-fluid">
+                        <img src="~/Templete/img/Mahmoudsamy.jpeg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
                     </div>
                     <div class="card-overlay card-overlay-hover">
                         <div class="card-header-d">
                             <div class="card-title-d align-self-center">
                                 <h3 class="title-d">
                                     <a href="agent-single.html" class="link-two">
-                                        Stiven Spilver
-                                        <br> Darw
+                                        Mahmoud Samy
+                                        <br> Elmeshad
                                     </a>
                                 </h3>
                             </div>
                         </div>
                         <div class="card-body-d">
                             <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
+                                Co-Founder
                             </p>
                             <div class="info-agents color-a">
                                 <p>
-                                    <strong>Phone: </strong> +54 356 945234
+                                    <strong>Phone: </strong> 0100 222 8299
                                 </p>
                                 <p>
-                                    <strong>Email: </strong> agents@example.com
-                                </p>
-                            </div>
-                        </div>
-                        <div class="card-footer-d">
-                            <div class="socials-footer d-flex justify-content-center">
-                                <ul class="list-inline">
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-twitter" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-box-d">
-                    <div class="card-img-d">
-                        <img src="~/Templete/img/agent-5.jpg" alt="" class="img-d img-fluid">
-                    </div>
-                    <div class="card-overlay card-overlay-hover">
-                        <div class="card-header-d">
-                            <div class="card-title-d align-self-center">
-                                <h3 class="title-d">
-                                    <a href="agent-single.html" class="link-two">
-                                        Emma Toledo
-                                        <br> Cascada
-                                    </a>
-                                </h3>
-                            </div>
-                        </div>
-                        <div class="card-body-d">
-                            <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
-                            </p>
-                            <div class="info-agents color-a">
-                                <p>
-                                    <strong>Phone: </strong> +54 356 945234
-                                </p>
-                                <p>
-                                    <strong>Email: </strong> agents@example.com
+                                    <strong>Email: </strong> MahmoudSamyElmeshad@gmail.com
                                 </p>
                             </div>
                         </div>
@@ -624,6 +581,7 @@
         </div>
     </div>
 </section>
+<!-- **************************************************************************** -->
 <!--/ Agents End /-->
 <!--/ Testimonials Star /-->
 <section class="section-testimonials section-t8 nav-arrow-a" style="padding-top: 4rem">
@@ -632,7 +590,7 @@
             <div class="col-md-12">
                 <div class="title-wrap d-flex justify-content-between">
                     <div class="title-box">
-                        <h2 class="title-a">Testimonials</h2>
+                        <h2 class="title-a">أراء عملائنا</h2>
                     </div>
                 </div>
             </div>
@@ -643,7 +601,7 @@
                     <div class="row">
                         <div class="col-sm-12 col-md-6">
                             <div class="testimonial-img">
-                                <img src="~/Templete/img/testimonial-1.jpg" alt="" class="img-fluid">
+                                <img src="~/Templete/img/AhmedElgendy.jpg" alt="" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-6">
@@ -652,14 +610,15 @@
                             </div>
                             <div class="testimonials-content">
                                 <p class="testimonial-text">
-                                    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Omnis, cupiditate ea nam praesentium
-                                    debitis hic ber quibusdam
-                                    voluptatibus officia expedita corpori.
+                                     شباب أمين جدااا والتعامل معاهم أكيد مكسب  
+                                    ناس معروفين بالنسبة للكل وسمعتهم معروفة 
+                                    والاهم عندهم المصداقية ومصلحة العميل قبل أي حاجة  <a href="#"></a>
+                                    ربنا يوفقكم دايما يا رب
                                 </p>
                             </div>
                             <div class="testimonial-author-box">
-                                <img src="~/Templete/img/mini-testimonial-1.jpg" alt="" class="testimonial-avatar">
-                                <h5 class="testimonial-author">Albert & Erika</h5>
+                                <img src="~/Templete/img/AhmedElgendy.jpg" alt="" class="testimonial-avatar" loading="lazy" decoding="async">
+                                <h5 class="testimonial-author">Ahmed Elgendy</h5>
                             </div>
                         </div>
                     </div>
@@ -670,7 +629,7 @@
                     <div class="row">
                         <div class="col-sm-12 col-md-6">
                             <div class="testimonial-img">
-                                <img src="~/Templete/img/testimonial-2.jpg" alt="" class="img-fluid">
+                                <img src="~/Templete/img/MahmoudSaber.jpg" alt="" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-6">
@@ -679,14 +638,14 @@
                             </div>
                             <div class="testimonials-content">
                                 <p class="testimonial-text">
-                                    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Omnis, cupiditate ea nam praesentium
-                                    debitis hic ber quibusdam
-                                    voluptatibus officia expedita corpori.
+                                    المصداقية والامانة شعار الناس دي تتميز بيه عن أي حد تاني 
+                                    مشوفتش غير شباب بيخاف ربنا 
+                                    التعامل معاهم شرف لينا والله 
                                 </p>
                             </div>
                             <div class="testimonial-author-box">
-                                <img src="~/Templete/img/mini-testimonial-2.jpg" alt="" class="testimonial-avatar">
-                                <h5 class="testimonial-author">Pablo & Emma</h5>
+                                <img src="~/Templete/img/MahmoudSaber.jpg" alt="" class="testimonial-avatar" loading="lazy" decoding="async">
+                                <h5 class="testimonial-author">Mahmoud Saber</h5>
                             </div>
                         </div>
                     </div>

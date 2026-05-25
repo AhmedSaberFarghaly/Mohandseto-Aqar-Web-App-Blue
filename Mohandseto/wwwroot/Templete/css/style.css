@@ -1964,8 +1964,29 @@ footer .credits {
 
 @media (max-width: 767px) {
   .text-brand {
-    font-size: 1.8rem;
+    font-size: 1.2rem;
   }
+  .title-a {
+        font-size: 2rem;
+        font-weight: 600;
+  }
+  p.copyright.color-text-a {
+        font-size: 14px;
+  }
+    ul#con {
+        font-size: 35px;
+    }
+
+    .title-c {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-left: -40px;
+    }
+    .card-box-ico span {
+        font-size: 2rem;
+        
+    }
+ 
   .section-t4 {
     padding-top: 2rem;
   }
@@ -2037,4 +2058,126 @@ footer .credits {
 .btn-success {
     background-color: #28a745; /* Success color */
     border: none;
+}
+
+/* Responsive hardening keeps template visuals intact while preventing mobile overflow. */
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+.card-box-a,
+.card-box-b,
+.card-box-c,
+.card-box-d {
+  max-width: 100%;
+}
+
+.img-box-a {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.img-box-a img.img-a {
+  max-width: 100%;
+  object-fit: cover;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+@media (max-width: 991.98px) {
+  .box-collapse {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .nav-footer .list-inline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem .75rem;
+  }
+
+  .section-footer img {
+    height: auto !important;
+    max-width: 150px;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .img-box-a {
+    min-width: 0 !important;
+  }
+
+  .img-box-a img.img-a {
+    width: 100% !important;
+    height: 340px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .navbar .container,
+  .intro .container,
+  .section-property .container,
+  .section-footer .container,
+  footer .container {
+    max-width: 100%;
+  }
+
+  .intro .intro-title {
+    font-size: 2.2rem;
+    line-height: 1.2;
+  }
+
+  .intro .intro-title-top {
+    font-size: .95rem;
+  }
+
+  .title-a {
+    font-size: 1.8rem;
+  }
+
+  .img-box-a {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 280px !important;
+  }
+
+  .img-box-a img.img-a {
+    width: 100% !important;
+    height: 280px !important;
+  }
+
+  .card-overlay-a-content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .card-info .card-info-title,
+  .card-info li span {
+    font-size: .85rem;
+  }
+
+  .countdown {
+    height: auto !important;
+    min-height: 72px;
+    padding: .75rem .5rem;
+    font-size: 1.05rem !important;
+  }
+
+  .property-single .title-d {
+    font-size: 1.35rem;
+  }
 }

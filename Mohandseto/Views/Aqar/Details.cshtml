@@ -5,27 +5,109 @@
 }
 <style>
     .countdown {
-        font-size: 2.3rem;
-        font-weight: bold;
-        background-color: #f8f9fa;
-        color:forestgreen;
-        height:100px;
-        text-align:center;
-        align-items:center;
-        align-content:center;
-        margin:auto;
+    font-size: 1.8rem;
+    font-weight: bold;
+    background-color: #f8f9fa;
+    color:forestgreen;
+    height:100px;
+    text-align:center;
+    align-items:center;
+    align-content:center;
+    margin:auto;
+    }
+
+    .apply-button-container {
+    margin-top: 1rem;
+    }
+
+    .custom-carousel-img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover; /* Ensures image fills area without stretching */
+    display: block;
+    }
+
+    .owl-carousel .owl-stage-outer {
+    overflow: hidden;
+    width: 100%;
+    }
+
+    .owl-carousel .owl-stage {
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    }
+
+    .carousel-item-b {
+    width: 100%;
+    height: 400px;
+    background-size: cover;
+    background-position: center;
+    }
+    @@media (max-width: 768px) {
+    .apply-button-container .btn {
+    width: 100%;
+    font-size: 16px;
+    }
+    }
+
+    .carousel-item-b {
+        width: 100%;
+        height: auto;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .img-carousel {
+        width: 100%;
+        height: auto;
+        max-height: 680px; /* يمكنك تعديل القيمة حسب الحاجة */
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .aqar-description {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+        /* For rich text content */
+        .aqar-description p {
+            margin-bottom: 1rem;
+        }
+
+    .property-video-placeholder {
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        padding: 1.25rem;
+        background: #f8f9fa;
+        text-align: center;
     }
 </style>
 
 @model Aqar
+@{
+    var galleryImages = new[]
+    {
+        Model.Image1,
+        Model.Image2,
+        Model.Image3,
+        Model.Image4,
+        Model.Image5,
+        Model.Image6,
+        Model.Image7,
+        Model.Image8
+    }.Where(image => !string.IsNullOrWhiteSpace(image)).ToList();
+}
 <!--/ Intro Single star /-->
 <section class="intro-single">
     <div class="container">
         <div class="row">
             <div class="col-md-12 col-lg-8">
                 <div class="title-single-box">
-                    <h1 class="title-single">304 Blaster Up</h1>
-                    <span class="color-text-a">Chicago, IL 606543</span>
+                    <h1 class="title-single">المنوفية</h1>
+                    <span class="color-text-a">مدينة السادات</span>
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
@@ -35,30 +117,126 @@
 </section>
 <!--/ Intro Single End /-->
 <!--/ Property Single Star /-->
-<section class="property-single nav-arrow-b">
+<section class="property-single nav-arrow-b" >
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div id="property-single-carousel" class="owl-carousel owl-arrow gallery-property">
-                    <div class="carousel-item-b">
-                        <img src="~/Templete/img/@Model.Image3" alt="">
-                    </div>
-                    <div class="carousel-item-b">
-                        <img src="~/Templete/img/@Model.Image2" alt="">
-                    </div>
-                    <div class="carousel-item-b">
-                        <img src="~/Templete/img/@Model.Image3" alt="">
-                    </div>
-                </div>
+                <div id="property-single-carousel" class="owl-carousel owl-arrow gallery-property" > 
+                    @for (var i = 0; i < galleryImages.Count; i++)
+                    {
+                        var image = galleryImages[i];
+                        <div class="carousel-item-b">
+                            @if (i == 0)
+                            {
+                                <img src="@image" class="img-fluid img-carousel" alt="صورة العقار" fetchpriority="high" decoding="async" width="1200" height="760">
+                            }
+                            else
+                            {
+                                <img data-src="@image" class="img-fluid img-carousel owl-lazy" alt="صورة العقار" loading="lazy" decoding="async" width="1200" height="760">
+                            }
+                        </div>
+                    }
+                 </div>
+                <!--*****************************************************************************-->
+                <!-- style="height:400px;width:1110px" -->
+                @* <div id="property-single-carousel" class="owl-carousel owl-arrow gallery-property"> *@
+                @*     @if (!string.IsNullOrEmpty(Model.Image1)) *@
+                @*     { *@
+                @*         <div class="carousel-item-b" style="background-image: url('@Model.Image1');"> *@
+                @*         <div class="carousel-item-b"> *@
+                @*             <img src="@Model.Image1" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*         </div> *@
+                @*         </div> *@
+                @*     } *@
+                @*     <div class="carousel-item-b"> *@
+                @*                 <div class="carousel-item-b" style="background-image: url('@Model.Image2');"> *@
+                @*         <img src="@Model.Image2" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*     </div> *@
+                @*             </div> *@
+                @*     <div class="carousel-item-b"> *@
+                @*                     <div class="carousel-item-b" style="background-image: url('@Model.Image3');"> *@
+                @*         <img src="@Model.Image3" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*     </div> *@
+                @*                 </div> *@
+                @*     <div class="carousel-item-b"> *@
+                @*                         <div class="carousel-item-b" style="background-image: url('@Model.Image4');"> *@
+                @*         <img src="@Model.Image4" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*     </div> *@
+                @*                     </div> *@
+                @*     <div class="carousel-item-b"> *@
+                @*                             <div class="carousel-item-b" style="background-image: url('@Model.Image5');"> *@
+                @*         <img src="@Model?.Image5" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*     </div> *@
+                @*                         </div> *@
+                @*     @if (!string.IsNullOrEmpty(Model.Image6)) *@
+                @*     { *@
+                @*         <div class="carousel-item-b"> *@
+                @*                                     <div class="carousel-item-b" style="background-image: url('@Model.Image6');"> *@
+                @*             <img src="@Model?.Image6" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*         </div> *@
+                @*                                 </div> *@
+                @*     } *@
+                @*     @if (!string.IsNullOrEmpty(Model.Image7)) *@
+                @*     { *@
+                @*         <div class="carousel-item-b"> *@
+                @*                                             <div class="carousel-item-b" style="background-image: url('@Model.Image1');"> *@
+                @*             <img src="@Model?.Image7" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*         </div> *@
+                @*                                         </div> *@
+                @*     } *@
+                @*     @if (!string.IsNullOrEmpty(Model.Image8)) *@
+                @*     { *@
+                @*         <div class="carousel-item-b"> *@
+                @*             <img src="@Model?.Image8" alt="Property Image" class="img-fluid custom-carousel-img"> *@
+                @*         </div> *@
+                @*     } *@
+                @* </div> *@
+
+
+
+
+
+
+                @* <div class="col-sm-12"> *@
+                @*     <div id="property-single-carousel" class="owl-carousel owl-arrow gallery-property"> *@
+                @*         @if (!string.IsNullOrEmpty(Model.Image1)) *@
+                @*         { *@
+                @*             <div class="carousel-item-b"> *@
+                @*                 <img src="@Model?.Image1" alt=""> *@
+                @*             </div> *@
+                @*         } *@
+                @*         @if (!string.IsNullOrEmpty(Model.Image2)) *@
+                @*         { *@
+                @*             <div class="carousel-item-b"> *@
+                @*                 <img src="@Model?.Image2" alt=""> *@
+                @*             </div> *@
+                @*         } *@
+                @*         @if (!string.IsNullOrEmpty(Model.Image3)) *@
+                @*         { *@
+                @*             <div class="carousel-item-b"> *@
+                @*                 <img src="@Model?.Image3" alt=""> *@
+                @*             </div> *@
+                @*         } *@
+              
+                @*     </div> *@
+
+
+
+
+
+
+
+           
+                <!--********************************************************************************-->
                 <div class="row justify-content-between">
                     <div class="col-md-5 col-lg-4">
                         <div class="property-price d-flex justify-content-center foo">
                             <div class="card-header-c d-flex">
                                 <div class="card-box-ico">
-                                    <span class="ion-money">$</span>
+                                    <span class="ion-money">L.E</span>
                                 </div>
                                 <div class="card-title-c align-self-center">
-                                    <h5 class="title-c">@Model.Price</h5>
+                                    <h5 class="title-c">@Model.MeterPrice</h5>
                                 </div>
                             </div>
                         </div>
@@ -66,93 +244,104 @@
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div class="title-box-d section-t4">
-                                        <h3 class="title-d">Quick Summary</h3>
+                                        <h3 class="title-d">نظرة عامة للتفاصيل</h3>
                                     </div>
                                 </div>
                             </div>
-                            <div class="summary-list">
+                            <div class="summary-list" dir="rtl">
                                 <ul class="list">
                                     <li class="d-flex justify-content-between">
-                                        <strong>Property ID:</strong>
+                                        <strong>رقم العقار:</strong>
                                         <span>@Model.Id</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Location:</strong>
-                                        <span>Chicago, IL 606543</span>
+                                        <strong>الموقع:</strong>
+                                        <span>مدينة السادات, المنوفية</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Property Type:</strong>
-                                        <span>@Model.Type</span>
+                                        <strong>المنطقة:</strong>
+                                        <span>@Model.Region</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Status:</strong>
-                                        <span>@Model.OfferType</span>
+                                        <strong>نوع العقار:</strong>
+                                        <span>@Model.TypesOfAqar.Name</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Area:</strong>
+                                        <strong>الحالة:</strong>
+                                        <span>@Model.state.Name</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between">
+                                        <strong>النوع:</strong>
+                                        <span>@Model.offerType.Name</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between">
+                                        <strong>المساحة:</strong>
                                         <span>
-                                            @Model.Area m
+                                            @Model.Area م
                                             <sup>2</sup>
                                         </span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Rooms:</strong>
+                                        <strong>عدد الغرف:</strong>
                                         <span>@Model.NoOfRooms</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Baths:</strong>
+                                        <strong>عدد الحمامات:</strong>
                                         <span>@Model.NOOfBaths</span>
                                     </li>
                                     <li class="d-flex justify-content-between">
-                                        <strong>Halls:</strong>
+                                        <strong>عدد الصالات:</strong>
                                         <span>@Model.NoOfHalls</span>
                                     </li>
                                 </ul>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-7 col-lg-7 section-md-t3">
-                        <div class="row">
+                    <div class="col-md-7 col-lg-7 section-md-t3" dir="rtl">
+                        <div class="row" >
                             <div class="col-sm-12">
                                 <div class="title-box-d">
-                                    <h3 class="title-d">Aqar Description</h3>
+                                    <h3 class="title-d">تفاصيل العقار</h3>
                                 </div>
                             </div>
                         </div>
                         <div class="property-description">
-                            <p class="description color-text-a">
-                                Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Donec velit
-                                neque, auctor sit amet
-                                aliquam vel, ullamcorper sit amet ligula. Cras ultricies ligula sed magna dictum porta.
-                                Curabitur aliquet quam id dui posuere blandit. Mauris blandit aliquet elit, eget tincidunt
-                                nibh pulvinar quam id dui posuere blandit.
-                            </p>
-                            <p class="description color-text-a no-margin">
-                                Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem. Donec rutrum congue leo eget
-                                malesuada. Quisque velit nisi,
-                                pretium ut lacinia in, elementum id enim. Donec sollicitudin molestie malesuada.
-                            </p>
-                        </div>
-                        <div class="row section-t3">
-                            <div class="col-sm-12">
-                                <div class="title-box-d">
-                                    <h3 class="title-d">Amenities</h3>
+                            @* <p class="description color-text-a"> *@
+                                @* Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Donec velit *@
+                                @* neque, auctor sit amet *@
+                                @* aliquam vel, ullamcorper sit amet ligula. Cras ultricies ligula sed magna dictum porta. *@
+                                @* Curabitur aliquet quam id dui posuere blandit. Mauris blandit aliquet elit, eget tincidunt *@
+                                @* nibh pulvinar quam id dui posuere blandit. *@
+                                <div class="form-control bg-light p-3" style="height:auto;">
+                                    @Html.Raw(Model.Description)
                                 </div>
-                            </div>
+                            @* </p> *@
+                            <p class="description color-text-a no-margin">
+                                @* Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem. Donec rutrum congue leo eget *@
+                                @* malesuada. Quisque velit nisi, *@
+                                @* pretium ut lacinia in, elementum id enim. Donec sollicitudin molestie malesuada. *@
+                            </p>
                         </div>
-                        <div class="amenities-list color-text-a">
-                            <ul class="list-a no-margin">
-                                <li>Balcony</li>
-                                <li>Outdoor Kitchen</li>
-                                <li>Cable Tv</li>
-                                <li>Deck</li>
-                                <li>Tennis Courts</li>
-                                <li>Internet</li>
-                                <li>Parking</li>
-                                <li>Sun Room</li>
-                                <li>Concrete Flooring</li>
-                            </ul>
-                        </div>
+                        @* <div class="row section-t3"> *@
+                        @*     <div class="col-sm-12"> *@
+                        @*         <div class="title-box-d"> *@
+                        @*             <h3 class="title-d">المميزات</h3> *@
+                        @*         </div> *@
+                        @*     </div> *@
+                        @* </div> *@
+                        @* <div class="amenities-list color-text-a"> *@
+                        @*     <ul class="list-a no-margin"> *@
+                        @*         <li>Balcony</li> *@
+                        @*         <li>Outdoor Kitchen</li> *@
+                        @*         <li>Cable Tv</li> *@
+                        @*         <li>Deck</li> *@
+                        @*         <li>Tennis Courts</li> *@
+                        @*         <li>Internet</li> *@
+                        @*         <li>Parking</li> *@
+                        @*         <li>Sun Room</li> *@
+                        @*         <li>Concrete Flooring</li> *@
+                        @*     </ul> *@
+                        @* </div> *@
                     </div>
                 </div>
             </div>
@@ -162,86 +351,129 @@
                         <a class="nav-link active" id="pills-video-tab" data-toggle="pill" href="#pills-video" role="tab"
                         aria-controls="pills-video" aria-selected="true">Video</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-plans-tab" data-toggle="pill" href="#pills-plans" role="tab" aria-controls="pills-plans"
-                        aria-selected="false">Floor Plans</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-map-tab" data-toggle="pill" href="#pills-map" role="tab" aria-controls="pills-map"
-                        aria-selected="false">Ubication</a>
-                    </li>
+                    @* <li class="nav-item"> *@
+                    @*     <a class="nav-link" id="pills-plans-tab" data-toggle="pill" href="#pills-plans" role="tab" aria-controls="pills-plans" *@
+                    @*     aria-selected="false">Floor Plans</a> *@
+                    @* </li> *@
+                    @* <li class="nav-item"> *@
+                    @*     <a class="nav-link" id="pills-map-tab" data-toggle="pill" href="#pills-map" role="tab" aria-controls="pills-map" *@
+                    @*     aria-selected="false">Ubication</a> *@
+                    @* </li> *@
                 </ul>
                 <div class="tab-content" id="pills-tabContent">
                     <div class="tab-pane fade show active" id="pills-video" role="tabpanel" aria-labelledby="pills-video-tab">
-                        <iframe src="https://player.vimeo.com/video/73221098" width="100%" height="460" frameborder="0"
-                        webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
+                        @* <iframe src="https://player.vimeo.com/video/73221098" width="100%" height="460" frameborder="0" *@
+                        @* webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe> *@
+                        @* <video width="400" controls> *@
+                        @*     <source src="@Url.Content( @Model.VideoFile)" type="video/mp4"> *@
+                        @*     Your browser does not support the video tag. *@
+                        @* </video> *@
+                        <div class="tab-pane fade show active" id="pills-video" role="tabpanel" aria-labelledby="pills-video-tab">
+                            @* @if (!string.IsNullOrEmpty(Model.VideoFile)) *@
+                            @* { *@
+                            @*     <video width="100%" controls> *@
+                            @*         <source src="@Url.Content(Model.VideoFile)" type="video/mp4"> *@
+                            @*         Your browser does not support the video tag. *@
+                            @*     </video> *@
+                            @* } *@
+                            @* else *@
+                            @* { *@
+                            @*     <p>No video available</p> *@
+                            @* } *@
+                            @if (!string.IsNullOrEmpty(Model.VideoFile))
+                            {
+                                <div class="property-video-placeholder" data-video-wrapper>
+                                    <p class="mb-3">الفيديو لا يتم تحميله تلقائيًا لتسريع صفحة التفاصيل.</p>
+                                    <button type="button" class="btn btn-a" data-video-load>تحميل الفيديو</button>
+                                    <video width="100%" controls preload="none" class="mt-3" hidden data-video-player>
+                                        <source data-src="@Url.Content("~/" + Model.VideoFile)" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                            }
+                            else
+                            {
+                                <p>No video available</p>
+                            }
+                        </div>
                     </div>
                     <div class="tab-pane fade" id="pills-plans" role="tabpanel" aria-labelledby="pills-plans-tab">
-                        <img src="~/Templete/img/plan2.jpg" alt="" class="img-fluid">
+                        <img src="~/Templete/img/plan2.jpg" alt="" class="img-fluid" loading="lazy" decoding="async" width="1200" height="760">
                     </div>
                     <div class="tab-pane fade" id="pills-map" role="tabpanel" aria-labelledby="pills-map-tab">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes+Square!5e0!3m2!1ses-419!2sve!4v1510329142834"
-                        width="100%" height="460" frameborder="0" style="border:0" allowfullscreen></iframe>
+                        width="100%" height="460" frameborder="0" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
+            <div class="container mt-4">
                 <div class="row section-t3">
-                    <div class="col-sm-12">
+                    <div class="col-12">
                         <div class="title-box-d">
-                            <h3 class="title-d">Contact Agent</h3>
+                            <h3 class="title-d">العروض المقدمة</h3>
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-md-6 col-lg-4">
-                        <table class="table table-bordered table-striped table-hover text-center align-middle">
-                            <thead class="table-success">
-                                <tr>
-                                    <th scope="col">#</th>
-                                    <th scope="col">Name</th>
-                                    <th scope="col">Top Offers</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @{
-                                    var AllOffers = ViewData["AllOffers"] as List
-                                    <Mohandseto.ViewModel.UsersApplyToOffers>
-                                    ;
-                                    if (AllOffers != null)
-                                    {
-                                        @foreach (var item in AllOffers)
-                                         {
-                                       
-                                            <tr>
-                                                <td>@item?.Id</td>
-                                                <td>@item?.Name</td>
-                                                <td><span class="badge bg-success">@item?.Offers</span></td>
-                                            </tr>
-                                         }
-                                    }else
-                                    {
-                                            <tr>
-                                                <td colspan="3">No data available</td>
-                                            </tr>
-                                    }
-                                }
 
-                            </tbody>
-                        </table>
+                <div class="row align-items-stretch gx-4 gy-4 section-t3">
+                    <!-- **********         العروض المقدمة   *******************-->
+                   
+              
+                    <div class="col-lg-5 col-md-6 col-sm-12" style="font-size:.75rem">
+                        <div class="col-md-7 col-lg-12">
+                            <table class="table table-bordered table-striped table-hover text-center align-middle">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">الاسم</th>
+                                        <th scope="col">السعر المقدم</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        var AllOffers = ViewData["AllOffers"] as List<Mohandseto.ViewModel.UsersApplyToOffers>;
+                                        if (AllOffers != null && AllOffers.Count > 0)
+                                        {
+                                            foreach (var item in AllOffers)
+                                            {
+                                                <tr>
+                                                    <td>@item?.Id</td>
+                                                    <td>@item?.Name.ToString().Split(' ')[0]</td>
+                                                    <td class="price-box">
+                                                        <span class="price-a text-success formatted-price">@item?.Offers.ToString()</span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-muted">لا توجد عروض متاحة حاليًا</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                            @* <div class="price-box d-flex"> *@
+                            @*     <span class="price-a">@item.OfferType | $ @item.Price</span> *@
+                            @* </div> *@
 
                     </div>
-                    <div class="col-md-6 col-lg-4">
+               
+                <!-- **********        الوقت المتبقى  *******************-->
+
+                <div class="col-12 col-md-6 col-lg-5">
                         <div class="property-agent">
                             <h4 class="title-agent">Time <span class="text-success">Remaining</span></h4>
                           @* Counter *@
                             <div class="text-success fs-6 align-content-center align-items-center font-weight-bold">
-                            <div class="countdown" id="countdownTimer"></div>
+                                <div class="countdown" style="font-size:1.7rem" id="countdownTimer"></div>
                             </div>
                             <ul class="list-unstyled">
                                 <li class="d-flex justify-content-between">
                                     <strong>Phone:</strong>
-                                    <span class="color-text-a">01028634171</span>
+                                    <span class="color-text-a">01208887744</span>
                                 </li>
                                 <li class="d-flex justify-content-between">
                                     <strong>Email:</strong>
@@ -253,37 +485,40 @@
                                 </li>
                             </ul>
                             <div class="socials-a">
-                                <ul class="list-inline">
-                                    <li class="list-inline-item">
-                                        <a href="#">
-                                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#">
-                                            <i class="fa fa-twitter" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#">
-                                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#">
-                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#">
-                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                </ul>
+                                @* <ul class="list-inline"> *@
+                                @*     <li class="list-inline-item"> *@
+                                @*         <a href="#"> *@
+                                @*             <i class="fa fa-facebook" aria-hidden="true"></i> *@
+                                @*         </a> *@
+                                @*     </li> *@
+                                @*     <li class="list-inline-item"> *@
+                                @*         <a href="#"> *@
+                                @*             <i class="fa fa-twitter" aria-hidden="true"></i> *@
+                                @*         </a> *@
+                                @*     </li> *@
+                                @*     <li class="list-inline-item"> *@
+                                @*         <a href="#"> *@
+                                @*             <i class="fa fa-instagram" aria-hidden="true"></i> *@
+                                @*         </a> *@
+                                @*     </li> *@
+                                @*     <li class="list-inline-item"> *@
+                                @*         <a href="#"> *@
+                                @*             <i class="fa fa-pinterest-p" aria-hidden="true"></i> *@
+                                @*         </a> *@
+                                @*     </li> *@
+                                @*     <li class="list-inline-item"> *@
+                                @*         <a href="#"> *@
+                                @*             <i class="fa fa-dribbble" aria-hidden="true"></i> *@
+                                @*         </a> *@
+                                @*     </li> *@
+                                @* </ul> *@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-12 col-lg-4">
+
+                <!-- **********         زرار التقديم   *******************-->
+
+                <div class="col-md-12 col-lg-2">
                         <div class="property-contact">
                             <form class="form-a" method="post" asp-action="allaqars">
                                 <div class="row">
@@ -294,10 +529,10 @@
                                     <div id="authStatus" data-is-authorized="@ViewBag.IsAuthorized.ToString().ToLower()"></div>
                                     <div class="col-md-12">
                                         <!-- Apply Offer Button -->
-                                        <a type="submit" asp-action="Applyoffer" asp-route-AqarId=@Model.Id asp-route-Minprice=@Model.Price class="btn btn-a" id="ApplyofferButton">Apply Offer</a>
+                                        <a type="submit" asp-action="Applyoffer" asp-route-AqarId=@Model.Id asp-route-Minprice=@Model.Price class="btn btn-a w-100" id="ApplyofferButton">تقديم عرض</a>
 
                                         <!-- Updated Button (Initially Hidden) -->
-                                        <button type="button" class="btn btn-a" id="UpdatedButton" style="display: none;">Updated</button>
+                                        <button type="button" class="btn btn-a" id="UpdatedButton" style="display: none;">تعديل العرض المقدم</button>
                                     </div>
                                 </div>
                             </form>
@@ -308,9 +543,15 @@
         </div>
     </div>
 </section>
+
+<!--***************************************************************************-->
+
+
+
 <!--/ Property Single End /-->
 @section Scripts {
     <script>
+
         // Get the end time from the model
         var endTime = new Date('@Model.EndDate?.ToString("o")'); // ISO format for JavaScript
         
@@ -336,7 +577,7 @@
 
                 if (remainingTime <= 0) {
                     clearInterval(interval);
-                    countdownDisplay.textContent = "Time's up!";
+                    countdownDisplay.textContent = "تم انتهاء المدة المحددة للعروض!";
                     countdownDisplay.style.color = "red";
                     warningMessage.textContent="تم انتهاء المدة المحددة لتقديم العروض";
                     ApplyofferButton.classList.add("disabled"); 
@@ -355,8 +596,32 @@
         window.onload = function () {
             startCountdown();
         };
-    </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+                // JavaScript
+        document.querySelectorAll('.formatted-price').forEach(element => {
+          const amount = parseFloat(element.textContent);
+          element.textContent = amount.toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'EGY'
+          });
+        });
+
+        document.querySelectorAll('[data-video-load]').forEach(button => {
+            button.addEventListener('click', function () {
+                const wrapper = button.closest('[data-video-wrapper]');
+                const video = wrapper.querySelector('[data-video-player]');
+                const source = video.querySelector('source[data-src]');
+
+                if (source && !source.src) {
+                    source.src = source.dataset.src;
+                    video.load();
+                }
+
+                video.hidden = false;
+                button.hidden = true;
+                video.play().catch(() => {});
+            });
+        });
+    </script>
 
 }

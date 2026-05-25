@@ -24,38 +24,58 @@
     }
 </style>
 <div style="margin-top:160px">
+
+
+
 <div class="login-container">
-    <h2 class="text-center mb-4 text-success">Login</h2>
-    <form asp-action="login">
-        <div asp-validation-summary="All" class="text-danger"></div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Username" class="control-label"></label>
-                <input asp-for="Username" class="form-control" />
-                <span asp-validation-for="Username" class="text-danger"></span>
+    <h2 class="text-center text-success mb-4">تسجيل الدخول</h2>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <strong>من فضلك أصلح الأخطاء التالية:</strong>
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form asp-action="Login" method="post" class="form-a">
+        <div class="form-group">
+            <label asp-for="Username" class="form-label">البريد الإلكتروني أو رقم الهاتف</label>
+            <input asp-for="Username" class="form-control form-control-lg form-control-a"
+                   placeholder="ادخل البريد الإلكتروني أو رقم الهاتف" />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mt-3">
+            <label asp-for="Password" class="form-label">كلمة المرور</label>
+            <input asp-for="Password" type="password" class="form-control form-control-lg form-control-a"
+                   placeholder="كلمة المرور" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mt-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
+        </div>
+
+            <button type="submit" class="btn btn-success w-100">دخول</button>
+            <div class="mt-3 text-center">
+                <a asp-controller="Account" asp-action="ForgotPassword" class="text-success">هل نسيت الرقم السرى؟</a>
             </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Password" class="control-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Ispresisted" /> @Html.DisplayNameFor(model => model.Ispresisted)
-                </label>
-        </div>
-        </div>
-        <button type="submit" class="btn btn-success w-100">Login</button>
+
         <div class="mt-3 text-center">
-            <a asp-controller="Home" asp-action="Index" class="text-success">Back to List</a>
+            <a asp-controller="Account" asp-action="Register" class="text-success">إنشاء حساب جديد</a>
         </div>
     </form>
 </div>
 </div>
+
+
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");

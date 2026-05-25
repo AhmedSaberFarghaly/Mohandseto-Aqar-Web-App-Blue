@@ -13,31 +13,67 @@ namespace Mohandseto.Repository.AqarRepository
         }
         public List<Aqar> GetAll()
         {
-            return context.Aqars.ToList();
+            return context.Aqars.
+                            AsNoTracking().
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
+                            Where(A => A.SoftDelete == false).
+                            ToList();
+
         }
+        public List<Aqar> GetAllWithDeletedAqar()
+        {
+            return context.Aqars.
+                            AsNoTracking().
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
+                            ToList();
+
+        }
+        public List<Aqar> GetAqartoHome()
+        {
+            return context.Aqars.
+                            AsNoTracking().
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
+                            Where(A => A.SoftDelete == false).
+                            Take(5).
+                            ToList();
+        }
+
+
         public Aqar GetById(int AqarId)
         {
-            return context.Aqars.FirstOrDefault(A => A.Id == AqarId);
+            return context.Aqars.
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
+                            Where(A => A.SoftDelete == false).
+                            FirstOrDefault(A => A.Id == AqarId);
         }
         public List<Aqar> GetByArea(int Area)
         {
-            return context.Aqars.Where(A => A.Area == Area).ToList();
+            return context.Aqars.AsNoTracking().Where(A => A.Area == Area && A.SoftDelete == false).ToList();
         }
         public List<Aqar> GetByRegion(string Region)
         {
-            return context.Aqars.Where(A => A.Region == Region).ToList();
+            return context.Aqars.AsNoTracking().Where(A => A.Region == Region && A.SoftDelete == false).ToList();
         }
-        public List<Aqar> GetByState(string State)
+        public void GetByState(string State)
         {
-            return context.Aqars.Where(A => A.State == State).ToList();
+            //return context.Aqars.Where(A => A.State == State).ToList();
+           
         }
         public List<Aqar> GetByPostDate(DateTime time)
         {
-            return context.Aqars.Where(A => A.PostDate == time).ToList();
+            return context.Aqars.AsNoTracking().Where(A => A.PostDate == time && A.SoftDelete == false).ToList();
         }
         public List<Aqar> GetByPrice(int price)
         {
-            return context.Aqars.Where(A => A.Price <= price).ToList();
+            return context.Aqars.AsNoTracking().Where(A => A.Price <= price && A.SoftDelete == false).ToList();
         }
         public void Add(Aqar AqarNewData)
         {
@@ -50,7 +86,20 @@ namespace Mohandseto.Repository.AqarRepository
         public void Delete(int Id)
         {
             Aqar orgAqar = context.Aqars.FirstOrDefault(a => a.Id == Id);
-            context.Remove(orgAqar);
+            if (orgAqar != null)
+            {
+                orgAqar.SoftDelete = true;
+
+                context.Update(orgAqar);
+            }
+        }
+        public void HardDelete(int Id)
+        {
+            Aqar orgAqar = context.Aqars.FirstOrDefault(a => a.Id == Id);
+            if (orgAqar != null)
+            {
+               context.Remove(orgAqar);
+            }
         }
         public void Save()
         {

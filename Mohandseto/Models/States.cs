@@ -1,0 +1,10 @@
+﻿namespace Mohandseto.Models
+{
+    public class States
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+
+        public List<Aqar>? Aqars { get; set; }=new List<Aqar>();
+    }
+}

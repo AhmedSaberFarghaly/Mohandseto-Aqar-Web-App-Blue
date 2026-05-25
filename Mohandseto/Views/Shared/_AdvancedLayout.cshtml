@@ -1,18 +1,25 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Mohandseto Aqar</title>
+   
+        <title>بيع وايجار وتسويق عقارات في مدينة السادات | مهندسيتو عقار</title>
+        <meta name="description" content="تصفح أفضل العقارات المعروضة للبيع والإيجار في مدينة السادات مع مهندسيتو عقار. خدمة موثوقة وعروض حصرية كل يوم.">
+  
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
-    <meta content="" name="description">
 
     <!-- Favicons -->
-    <link href="~/Templete/img/favicon.png" rel="icon">
-    <link href="~/Templete/img/apple-touch-icon.png" rel="apple-touch-icon">
+    <link href="~/Templete/img/Mohandseto Aqar Logo.png" rel="icon">
+    <link href="~/Templete/img/Mohandseto Aqar Logo.png" rel="apple-touch-icon">
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap CSS File -->
     <link href="~/Templete/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -25,6 +32,7 @@
 
     <!-- Main Stylesheet File -->
     <link href="~/Templete/css/style.css" rel="stylesheet">
+    @* <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> *@
 
     <!-- =======================================================
     Theme Name: EstateAgency
@@ -32,8 +40,41 @@
     Author: BootstrapMade.com
     License: https://bootstrapmade.com/license/
     ======================================================= -->
-
     <!-- Dashboard -->
+    <style>
+        /* Active state styling */
+        .nav-link.active {
+        color: #2eca6a !important;
+        position: relative;
+        }
+
+        .nav-link.active::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: #2eca6a;
+        bottom: -5px;
+        left: 0;
+        }
+
+        /* Dropdown hover effects */
+        .dropdown-item:hover {
+        color: #2eca6a !important;
+        background-color: #f8f9fa;
+        text-decoration: none;
+        }
+
+        .dropdown-item:hover::after {
+        content: '';
+        position: absolute;
+        width: 80%;
+        height: 2px;
+        background: #2eca6a;
+        bottom: 0;
+        right: 10%;
+        }
+    </style>
 
 </head>
 <body>
@@ -46,80 +87,41 @@
         </div>
         <span class="close-box-collapse right-boxed ion-ios-close"></span>
         <div class="box-collapse-wrap form">
-            <form class="form-a">
+            <form asp-action="AqarSell" asp-controller="Aqar" method="get" class="form-a">
                 <div class="row">
-                    <div class="col-md-12 mb-2">
-                        <div class="form-group">
-                            <label for="Type">Keyword</label>
-                            <input type="text" class="form-control form-control-lg form-control-a" placeholder="Keyword">
-                        </div>
-                    </div>
+                    @* <div class="col-md-12 mb-2"> *@
+                    @*     <div class="form-group"> *@
+                    @*         <label for="Type">Keyword</label> *@
+                    @*         <input type="text" class="form-control form-control-lg form-control-a" placeholder="Keyword"> *@
+                    @*     </div> *@
+                    @* </div> *@
+                    <!-- Offer Type -->
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
-                            <label for="Type">Type</label>
-                            <select class="form-control form-control-lg form-control-a" id="Type">
-                                <option>All Type</option>
-                                <option>For Rent</option>
-                                <option>For Sale</option>
-                                <option>Open House</option>
+                            <label for="OfferType">Offer Type</label>
+                            <select name="offerType" class="form-control form-control-lg form-control-a">
+                                @if (ViewBag.OfferTypes != null)
+                                {
+                                    foreach (var item in ViewBag.OfferTypes)
+                                    {
+                                        <option value="@item.Text">@item.Text</option>
+                                    }
+                                }
                             </select>
                         </div>
                     </div>
+                    <!-- Type of Aqar -->
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
-                            <label for="city">City</label>
-                            <select class="form-control form-control-lg form-control-a" id="city">
-                                <option>All City</option>
-                                <option>Alabama</option>
-                                <option>Arizona</option>
-                                <option>California</option>
-                                <option>Colorado</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="bedrooms">Bedrooms</label>
-                            <select class="form-control form-control-lg form-control-a" id="bedrooms">
-                                <option>Any</option>
-                                <option>01</option>
-                                <option>02</option>
-                                <option>03</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="garages">Garages</label>
-                            <select class="form-control form-control-lg form-control-a" id="garages">
-                                <option>Any</option>
-                                <option>01</option>
-                                <option>02</option>
-                                <option>03</option>
-                                <option>04</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="bathrooms">Bathrooms</label>
-                            <select class="form-control form-control-lg form-control-a" id="bathrooms">
-                                <option>Any</option>
-                                <option>01</option>
-                                <option>02</option>
-                                <option>03</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="price">Min Price</label>
-                            <select class="form-control form-control-lg form-control-a" id="price">
-                                <option>Unlimite</option>
-                                <option>$50,000</option>
-                                <option>$100,000</option>
-                                <option>$150,000</option>
-                                <option>$200,000</option>
+                            <label for="TypeOfAqar">Type of Aqar</label>
+                            <select name="typeOfAqar" class="form-control form-control-lg form-control-a">
+                                @if (ViewBag.TypeOfAqars != null)
+                                {
+                                    foreach (var item in ViewBag.TypeOfAqars)
+                                    {
+                                        <option value="@item.Text">@item.Text</option>
+                                    }
+                                }
                             </select>
                         </div>
                     </div>
@@ -132,7 +134,7 @@
     </div>
     <!--/ Form Search End /-->
     <!--/ Nav Star /-->
-    <nav style="padding-top:13px;padding-bottom:13px" class="navbar navbar-default navbar-trans navbar-expand-lg fixed-top">
+    <nav style="padding-top:13px;padding-bottom:13px" dir="rtl" class="navbar navbar-default navbar-trans navbar-expand-lg fixed-top">
         <div class="container">
             <button class="navbar-toggler collapsed" type="button" data-toggle="collapse" data-target="#navbarDefault"
             aria-controls="navbarDefault" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,74 +142,124 @@
                 <span></span>
                 <span></span>
             </button>
-            <a class="navbar-brand text-brand" asp-action="Index" asp-controller="Dashboard">MohandSeto<span class="color-b">Aqar</span></a>
-          @*   <button type="button" class="btn btn-link nav-search navbar-toggle-box-collapse d-md-none" data-toggle="collapse"
+            <a class="navbar-brand text-brand" href="#">MohandSeto<span class="color-b">Aqar</span></a>
+            <button type="button" class="btn btn-link nav-search navbar-toggle-box-collapse d-md-none" data-toggle="collapse"
             data-target="#navbarTogglerDemo01" aria-expanded="false">
                 <span class="fa fa-search" aria-hidden="true"></span>
-            </button> *@
+            </button>
             <div class="navbar-collapse collapse justify-content-center" id="navbarDefault">
                 <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link active" asp-action="Index" asp-controller="Home" >Home</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="AqarSell" asp-controller="Aqar">Sell</a>
-                    </li>
-                    @* <li class="nav-item"> *@
-                    @*     <a class="nav-link" asp-action="AqarRent" asp-controller="Aqar">Rent</a> *@
-                    @* </li> *@
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="About" asp-controller="Home">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="Contact" asp-controller="Home">Contact</a>
-                    </li>
-                    @if (!User.Identity.IsAuthenticated)
+                    @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="Register" asp-controller="Account">Register</a>
+                            <a class="nav-link" asp-action="Index" asp-controller="Dashboard">Dashboard</a>
                         </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link" asp-action="Index" asp-controller="Home">الصفحة الرئيسية</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-action="AqarSell" asp-controller="Aqar">عقارات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-action="Marketing" asp-controller="Aqar">طلب تسويق</a>
+                    </li>
+
+
+                  
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                      
+                        <li>
+                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-md-block" data-toggle="collapse"
+                            data-target="#navbarTogglerDemo01" aria-expanded="false"> 
+                                <span class="fa fa-search" aria-hidden="true"></span> 
+                            </button>
+                        </li>
+                    }
+                    @* @if (!User.Identity.IsAuthenticated) *@
+                    @* { *@
+                    @*     <li class="nav-item d-lg-none"> *@
+                    @*         <a class="nav-link" asp-action="Register" asp-controller="Account">حساب جديد</a> *@
+                    @*     </li> *@
+                    @*     <li class="nav-item d-lg-none"> *@
+                    @*         <a class="nav-link" asp-action="Login" asp-controller="Account">تسجيل دخول</a> *@
+                    @*     </li> *@
+                    @* } *@
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <!-- Show Register and Login Only When User Is NOT Logged In -->
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="Login" asp-controller="Account">Login</a>
+                            <a class="nav-link" asp-action="Register" asp-controller="Account">حساب جديد</a>
+                        </li>
+                        <li class="nav-item" >
+                            <a class="nav-link" asp-action="Login" asp-controller="Account">تسجيل دخول</a>
+                        </li>
+                        <li>
+                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-md-block" data-toggle="collapse"
+                                    data-target="#navbarTogglerDemo01" aria-expanded="false">
+                                <span class="fa fa-search" aria-hidden="true"></span>
+                            </button>
                         </li>
                     }
                     else
                     {
-                        <li class="nav-item" style="font-size:14px;"> 
-                             <a class="nav-link" href="#" style="font-size:14px;">@User.Identity.Name</a> 
-                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-action="UserOrders" asp-controller="Aqar">My Orders</a>
-                        </li>
-                         <li class="nav-item"> 
-                             <a class="nav-link" asp-action="Logout" asp-controller="Account">Logout</a> 
-                         </li>
+                        <!-- Desktop Dropdown -->
+                        <li class="nav-item dropdown d-none d-lg-block">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown"
+                               style="color: #2eca6a; padding: 10px 15px;">
+                                Hi @User.Identity.Name
+                            </a>
+                            <div class="dropdown-menu" style="background-color: #fff; border: 1px solid rgba(0,0,0,.15);
+                                    border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.175); min-width: 160px;
+                                    position: absolute; right: 0; left: auto; text-align: right;">
+                                @* <li class="nav-item"> *@
+                                @*     <a class="nav-link" asp-action="Contact" asp-controller="Home">تواصل معنا</a> *@
+                                @* </li> *@
+                                <a class="dropdown-item" asp-action="Contact" asp-controller="Home"
+                                    style="color: #333; padding: 8px 20px;">
+                                     تواصل معنا
+                                </a>
                        
-                        //Header from Dashboard
-                        @* <li> *@
-                        @*     <a class="dropdown-toggle profile-pic" *@
-                        @*        data-bs-toggle="dropdown" *@
-                        @*        href="#" *@
-                        @*        aria-expanded="false"> *@
-                        @*         <div class="avatar-sm"> *@
-                        @*             <img src="~/templete/Dashboard/assets/img/profile.jpg" *@
-                        @*                  alt="..." *@
-                        @*                  class="avatar-img rounded-circle" /> *@
-                        @*         </div> *@
-                        @*         <span class="profile-username"> *@
-                        @*             <span class="op-7">Hi,</span> *@
-                        @*             <span class="fw-bold">@User.Identity.Name</span> *@
-                        @*         </span> *@
-                        @*     </a> *@
-                        @* </li> *@
-                        //End Header from Dashboard
-                    }  
+                                <a class="dropdown-item" asp-action="About" asp-controller="Home"
+                                   style="color: #333; padding: 8px 20px;">
+                                    نبذة عنا
+                                 </a>
+                       
+                                <a class="dropdown-item" asp-action="UserOrders" asp-controller="Aqar"
+                                   style="color: #333; padding: 8px 20px;">
+                                    مزايداتى
+                                </a>
+                                <a class="dropdown-item" asp-action="Logout" asp-controller="Account"
+                                   style="color: #333; padding: 8px 20px;">
+                                    تسجيل خروج
+                                </a>
+                            </div>
+                        </li>
+
+                        <!-- Mobile Items -->
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" asp-action="About" asp-controller="Home">نبذة عنا</a>
+                        </li>
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" asp-action="UserOrders" asp-controller="Aqar">مزايداتى</a>
+                        </li>
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" style="color: #2eca6a;">@User.Identity.Name</a>
+                        </li>
+                      
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" asp-action="Logout" asp-controller="Account">تسجيل خروج</a>
+                        </li>
+                    }
                 </ul>
             </div>
-          
         </div>
     </nav>
+    <!--/ Nav End /-->
+
+ 
+
     <!--/ Nav End /-->
 
    
@@ -228,49 +280,54 @@
                             <h6 class="w-text-a color-text-a">
                                مهندسيتو عقار شركة متخصصه فى بيع وتسويق العقارات
                               <br />
-                               (بيع - ايجار)
+                               ( تسويق - بيع - ايجار)
                             <br />
-                              لتحقيق اعلى عائد من خلال عرض القطعة للبيع وامكانية تقديم العروض واختيار أفضل العروض المقدمة
+                               (لدينا(قطع سكنية- شقق- مصانع- محلات تجارية- مكاتب ادارية
                            </h6>
                         </div>
-                        <div class="w-footer-a">
-                            <ul class="list-unstyled">
-                                <li class="color-a">
-                                    <span class="color-text-a">Phone .</span> 01028634171
-                                </li>
-                                <li class="color-a">
-                                    <span class="color-text-a">Email .</span> MohandsetAqar@gmail.com
-                                </li>
-                            </ul>
-                        </div>
+                        <div class="w-footer-a" dir="rtl" style="direction:rtl"> 
+                             <ul class="list-unstyled"> 
+                                 <li class="color-a"> 
+                                     <span class="color-text-a">location</span>
+                                     <br />
+                                    بيت الوطن , بجوار مول بيراميدز , مدينة السادات    
+                                 </li> 
+                                 <li class="color-a"> 
+                                     <span class="color-text-a">Phone .</span> 01208887744 
+                                 </li> 
+                                 <li class="color-a"> 
+                                     <span class="color-text-a">Email .</span> MohandsetAqar@gmail.com 
+                                 </li> 
+                             </ul> 
+                         </div>
+                    
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-4 section-md-t3">
                     <div class="widget-a">
                         <div class="w-header-a">
-                            <h3 class="w-title-a text-brand">The Company</h3>
+                            <h3 class="w-title-a text-brand">تواصل معنا من خلال</h3>
                         </div>
                         <div class="w-body-a">
                             <div class="w-body-a">
                                 <ul class="list-unstyled">
                                     <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Site Map</a>
+                                        <i class="fa fa-angle-right"></i> <a href="https://wa.me/201208887744" aria-label="تواصل معنا عبر واتساب" alt="واتساب" target="_blank" rel="noopener noreferrer">   <i class="fa fa-whatsapp" aria-hidden="true"></i> واتس اب</a>
                                     </li>
                                     <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Legal</a>
+                                        
+                                        <i class="fa fa-angle-right"></i> <a href="https://www.facebook.com/profile.php?id=61575262206694" target="_blank" rel="noopener noreferrer"> <i class="fa fa-facebook" aria-hidden="true"></i>  فيس بوك</a>
                                     </li>
                                     <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Agent Admin</a>
+                                        <i class="fa fa-angle-right"></i> <a href="https://www.instagram.com/mohandsetoaqar?igsh=NDhxMDN1cXZoaGhs" target="_blank" rel="noopener noreferrer">  <i class="fa fa-instagram" aria-hidden="true"></i> انستجرام</a>
                                     </li>
-                                    <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Careers</a>
-                                    </li>
-                                    <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Affiliate</a>
-                                    </li>
-                                    <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="#">Privacy Policy</a>
-                                    </li>
+                                    
+                                    @* <li class="item-list-a"> *@
+                                    @*     <i class="fa fa-angle-right"></i> <a href="#">Affiliate</a> *@
+                                    @* </li> *@
+                                    @* <li class="item-list-a"> *@
+                                    @*     <i class="fa fa-angle-right"></i> <a href="#">Privacy Policy</a> *@
+                                    @* </li> *@
                                 </ul>
                             </div>
                         </div>
@@ -278,30 +335,11 @@
                 </div>
                 <div class="col-sm-12 col-md-4 section-md-t3">
                     <div class="widget-a">
-                        <div class="w-header-a">
-                            <h3 class="w-title-a text-brand">International sites</h3>
-                        </div>
+                        @* <div class="w-header-a">  *@
+                        @*     <h3 class="w-title-a text-brand">Logo</h3>  *@
+                        @*  </div> *@
                         <div class="w-body-a">
-                            <ul class="list-unstyled">
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Venezuela</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">China</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Hong Kong</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Argentina</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Singapore</a>
-                                </li>
-                                <li class="item-list-a">
-                                    <i class="fa fa-angle-right"></i> <a href="#">Philippines</a>
-                                </li>
-                            </ul>
+                          <img style="width:150px;height:150px" src="~/images/Mohandseto Aqar Logo.png" loading="lazy" decoding="async"/>
                         </div>
                     </div>
                 </div>
@@ -315,51 +353,51 @@
                     <nav class="nav-footer">
                         <ul class="list-inline">
                             <li class="list-inline-item">
-                                <a href="#">Home</a>
+                                <a href="#">الرئيسية</a>
                             </li>
                             <li class="list-inline-item">
-                                <a href="#">About</a>
+                                <a  asp-action="About" asp-controller="Home">نبذه عنا</a>
                             </li>
                             <li class="list-inline-item">
-                                <a href="#">Property</a>
+                                <a  asp-action="Aqarsell" asp-controller="Aqar">عقارات</a>
                             </li>
+                            @* <li class="list-inline-item"> *@
+                            @*     <a href="#">Blog</a> *@
+                            @* </li> *@
                             <li class="list-inline-item">
-                                <a href="#">Blog</a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a href="#">Contact</a>
+                                <a asp-action="Contact" asp-controller="Home">تواصل معنا</a>
                             </li>
                         </ul>
                     </nav>
-                    <div class="socials-a">
-                        <ul class="list-inline">
-                            <li class="list-inline-item">
-                                <a href="#">
-                                    <i class="fa fa-facebook" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a href="#">
-                                    <i class="fa fa-twitter" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a href="#">
-                                    <i class="fa fa-instagram" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a href="#">
-                                    <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a href="#">
-                                    <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    @* <div class="socials-a"> *@
+                    @*     <ul class="list-inline"> *@
+                    @*         <li class="list-inline-item"> *@
+                    @*             <a href="#"> *@
+                    @*                 <i class="fa fa-facebook" aria-hidden="true"></i> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="list-inline-item"> *@
+                    @*             <a href="#"> *@
+                    @*                 <i class="fa fa-twitter" aria-hidden="true"></i> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="list-inline-item"> *@
+                    @*             <a href="#"> *@
+                    @*                 <i class="fa fa-instagram" aria-hidden="true"></i> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="list-inline-item"> *@
+                    @*             <a href="#"> *@
+                    @*                 <i class="fa fa-pinterest-p" aria-hidden="true"></i> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="list-inline-item"> *@
+                    @*             <a href="#"> *@
+                    @*                 <i class="fa fa-dribbble" aria-hidden="true"></i> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*     </ul> *@
+                    @* </div> *@
                     <div class="copyright-footer">
                         <p class="copyright color-text-a">
                             &copy; Copyright
@@ -373,7 +411,7 @@
                           Licensing information: https://bootstrapmade.com/license/
                           Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/buy/?theme=EstateAgency
                         -->
-                        Designed by <a href="https://bootstrapmade.com/">Eng Ahmed Farghaly</a>
+                        Designed by <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/ahmed.farghaly.5015983/">Eng Ahmed Farghaly</a>
                     </div>
                 </div>
             </div>
@@ -386,15 +424,11 @@
 
     <!-- JavaScript Libraries -->
     <script src="~/Templete/lib/jquery/jquery.min.js"></script>
-    <script src="~/Templete/lib/jquery/jquery-migrate.min.js"></script>
     <script src="~/Templete/lib/popper/popper.min.js"></script>
     <script src="~/Templete/lib/bootstrap/js/bootstrap.min.js"></script>
     <script src="~/Templete/lib/easing/easing.min.js"></script>
     <script src="~/Templete/lib/owlcarousel/owl.carousel.min.js"></script>
     <script src="~/Templete/lib/scrollreveal/scrollreveal.min.js"></script>
-    <!-- Contact Form JavaScript File -->
-    <script src="contactform/contactform.js"></script>
-
     <!-- Template Main Javascript File -->
     <script src="~/Templete/js/main.js"></script>
     <script>

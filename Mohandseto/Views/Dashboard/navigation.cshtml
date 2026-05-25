@@ -1,0 +1,124 @@
+@{
+    Layout = "_DashboardLayout";
+}
+
+<div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+            <h3 class="fw-bold mb-3">Dashboard Lists</h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h4 class="card-title mb-0">All Aqar Types</h4>
+                    <a asp-action="AddType" asp-controller="DashBoard" class="btn btn-primary btn-sm">Add Type</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.Types)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td>@item.Name</td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateType" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="TypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h4 class="card-title mb-0">All Offer Types</h4>
+                    <a asp-action="AddOfferType" class="btn btn-primary btn-sm">Add Offer</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.offerTypes)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td>@item.Name</td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateOfferType" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="OfferTypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h4 class="card-title mb-0">All States</h4>
+                    <a asp-action="AddState" class="btn btn-primary btn-sm">Add State</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.States)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td>@item.Name</td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateState" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="StateConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

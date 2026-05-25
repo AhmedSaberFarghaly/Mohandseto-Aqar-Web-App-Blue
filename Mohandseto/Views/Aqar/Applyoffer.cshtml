@@ -33,7 +33,7 @@
         @* <h6 class="text-center text-danger">@ViewBag.Minprice</h6> *@
 
         <!-- Apply Offer Form -->
-        <form asp-action="ApplyOffer" asp-controller="Aqar" id="applyOfferForm" style="@(showApply ? "display:block" : "display:none")">
+        <form asp-action="ApplyOffer" asp-controller="Aqar" method="post" id="applyOfferForm" style="@(showApply ? "display:block" : "display:none")">
             <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض أكبر من قيمة بداية المزايدة</h6>
             <h6 class="text-center text-danger">@ViewBag.Minprice</h6>
 
@@ -57,7 +57,7 @@
         </form>
 
         <!-- Update Offer Form -->
-        <form asp-action="UpdateOffer" asp-controller="Aqar" id="updateOfferForm" style="@(showUpdate ? "display:block" : "display:none")">
+        <form asp-action="UpdateOffer" asp-controller="Aqar" method="post" id="updateOfferForm" style="@(showUpdate ? "display:block" : "display:none")">
            
             <div asp-validation-summary="All" class="text-danger"></div>
             <h6 class="text-center mb-1 text-danger">تنبيه!! يجب أن يكون العرض المقدم أكبر من القيمة القديمة </h6>

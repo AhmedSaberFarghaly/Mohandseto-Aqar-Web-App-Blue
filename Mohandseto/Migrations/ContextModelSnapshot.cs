@@ -17,7 +17,7 @@ namespace Mohandseto.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.14")
+                .HasAnnotation("ProductVersion", "8.0.27")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -168,7 +168,8 @@ namespace Mohandseto.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BackND")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("BackND");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -181,8 +182,12 @@ namespace Mohandseto.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("FeedbackId")
+                        .HasColumnType("int");
+
                     b.Property<string>("FrontND")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("FrontND");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -202,6 +207,7 @@ namespace Mohandseto.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
@@ -214,10 +220,12 @@ namespace Mohandseto.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FeedbackId");
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
@@ -241,26 +249,49 @@ namespace Mohandseto.Migrations
                     b.Property<int>("Area")
                         .HasColumnType("int");
 
+                    b.Property<string>("Benefit")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("EndPrice")
+                        .HasColumnType("int");
+
                     b.Property<string>("Image1")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Image2")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Image3")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Image4")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Image5")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image6")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image7")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image8")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MeterPrice")
+                        .HasColumnType("int");
 
                     b.Property<int>("NOOfBaths")
                         .HasColumnType("int");
@@ -274,9 +305,11 @@ namespace Mohandseto.Migrations
                     b.Property<int>("NoOfRooms")
                         .HasColumnType("int");
 
-                    b.Property<string>("OfferType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("OfferType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PartnerId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("PostDate")
                         .HasColumnType("datetime2");
@@ -284,25 +317,42 @@ namespace Mohandseto.Migrations
                     b.Property<int>("Price")
                         .HasColumnType("int");
 
-                    b.Property<string>("Record")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Region")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("State")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("SoftDelete")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("State")
+                        .HasColumnType("int");
 
                     b.Property<string>("Target")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Type")
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VideoFile")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OfferType");
+
+                    b.HasIndex("PartnerId");
+
+                    b.HasIndex("State");
+
+                    b.HasIndex("Type");
+
+                    b.HasIndex("SoftDelete", "Area");
+
+                    b.HasIndex("SoftDelete", "OfferType", "Type");
+
+                    b.HasIndex("SoftDelete", "PostDate", "Id");
 
                     b.ToTable("Aqars");
                 });
@@ -315,23 +365,24 @@ namespace Mohandseto.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("AqarId")
+                    b.Property<int>("AqarId")
                         .HasColumnType("int");
 
                     b.Property<int>("PriceOffer")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("Time")
+                    b.Property<DateTime>("Time")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AqarId");
+                    b.HasIndex("AqarId", "PriceOffer");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Time");
 
                     b.ToTable("AqarUsers");
                 });
@@ -355,6 +406,173 @@ namespace Mohandseto.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.FeedBack", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FeedBacks");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.Marketing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("AqarNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Area")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("softDelete")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("states")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("softDelete", "Id");
+
+                    b.ToTable("Marketing");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.OfferType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OfferType");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.OurParteners", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("BeginingContract")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompanyDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndingContract")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Phone")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("delete")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Parteners");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.Owners", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Phone")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Photo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("delete")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("owners");
                 });
 
             modelBuilder.Entity("Mohandseto.Models.ProductUser", b =>
@@ -418,6 +636,40 @@ namespace Mohandseto.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("Mohandseto.Models.States", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("states");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.TypesOfAqar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TypesOfAqar");
+                });
+
             modelBuilder.Entity("Mohandseto.ViewModel.ApplyOfferViewModel", b =>
                 {
                     b.Property<int>("Id")
@@ -426,69 +678,14 @@ namespace Mohandseto.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AqarId")
+                    b.Property<int>("AqarNo")
                         .HasColumnType("int");
 
-                    b.Property<int>("Area")
+                    b.Property<int>("Minprice")
                         .HasColumnType("int");
 
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("EndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Image1")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image2")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image3")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image4")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image5")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("NoOfAqar")
+                    b.Property<int>("OfferNumber")
                         .HasColumnType("int");
-
-                    b.Property<DateTime?>("PostDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Price")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PriceOffer")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Record")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Region")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("State")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Target")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -505,11 +702,8 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Address")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("BackId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ConfirmPassword")
                         .IsRequired()
@@ -519,13 +713,10 @@ namespace Mohandseto.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FrontId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -591,19 +782,66 @@ namespace Mohandseto.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Mohandseto.Models.ApplicationIdentityUser", b =>
+                {
+                    b.HasOne("Mohandseto.Models.FeedBack", "feedBack")
+                        .WithMany()
+                        .HasForeignKey("FeedbackId");
+
+                    b.Navigation("feedBack");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.Aqar", b =>
+                {
+                    b.HasOne("Mohandseto.Models.OfferType", "offerType")
+                        .WithMany("Aqars")
+                        .HasForeignKey("OfferType");
+
+                    b.HasOne("Mohandseto.Models.OurParteners", "partners")
+                        .WithMany("Aqars")
+                        .HasForeignKey("PartnerId");
+
+                    b.HasOne("Mohandseto.Models.States", "state")
+                        .WithMany("Aqars")
+                        .HasForeignKey("State");
+
+                    b.HasOne("Mohandseto.Models.TypesOfAqar", "TypesOfAqar")
+                        .WithMany("Aqars")
+                        .HasForeignKey("Type");
+
+                    b.Navigation("TypesOfAqar");
+
+                    b.Navigation("offerType");
+
+                    b.Navigation("partners");
+
+                    b.Navigation("state");
+                });
+
             modelBuilder.Entity("Mohandseto.Models.AqarUser", b =>
                 {
-                    b.HasOne("Mohandseto.Models.Aqar", "Aqar")
+                    b.HasOne("Mohandseto.Models.Aqar", null)
                         .WithMany("AqarUsers")
-                        .HasForeignKey("AqarId");
+                        .HasForeignKey("AqarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
+                    b.HasOne("Mohandseto.Models.ApplicationIdentityUser", "ApplicationIdentityUsers")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationIdentityUsers");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.Marketing", b =>
+                {
                     b.HasOne("Mohandseto.Models.ApplicationIdentityUser", "ApplicationIdentityUsers")
                         .WithMany()
                         .HasForeignKey("UserId");
 
                     b.Navigation("ApplicationIdentityUsers");
-
-                    b.Navigation("Aqar");
                 });
 
             modelBuilder.Entity("Mohandseto.Models.ProductUser", b =>
@@ -633,6 +871,26 @@ namespace Mohandseto.Migrations
             modelBuilder.Entity("Mohandseto.Models.Aqar", b =>
                 {
                     b.Navigation("AqarUsers");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.OfferType", b =>
+                {
+                    b.Navigation("Aqars");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.OurParteners", b =>
+                {
+                    b.Navigation("Aqars");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.States", b =>
+                {
+                    b.Navigation("Aqars");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.TypesOfAqar", b =>
+                {
+                    b.Navigation("Aqars");
                 });
 #pragma warning restore 612, 618
         }

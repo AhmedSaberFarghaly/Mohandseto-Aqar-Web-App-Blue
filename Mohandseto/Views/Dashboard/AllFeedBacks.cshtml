@@ -1,0 +1,74 @@
+@{
+    Layout = "_DashboardLayout";
+}
+@model List<FeedBack>
+
+<div class="page-inner">
+    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        <div>
+            <h3 class="fw-bold mb-3">All FeedBacks</h3>
+            <p class="text-muted mb-0">Total: @ViewBag.TotalItems | Page @ViewBag.CurrentPage of @ViewBag.TotalPages</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Subject</th>
+                            <th>Email</th>
+                            <th>Body</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-muted">No feedback found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (FeedBack item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Subject</td>
+                                    <td>@item.Email</td>
+                                    <td>@item.Body</td>
+                                    <td>
+                                        <a class="btn btn-secondary btn-sm" asp-action="FeedBackConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav aria-label="Feedback pagination" class="mt-3">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                </li>
+                @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                    </li>
+                }
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
