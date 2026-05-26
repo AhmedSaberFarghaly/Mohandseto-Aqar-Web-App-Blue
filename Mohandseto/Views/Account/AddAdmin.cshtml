@@ -1,4 +1,4 @@
-﻿
+
 @model Mohandseto.ViewModel.RegisterViewModel
 
 @{
@@ -8,7 +8,7 @@
 }
 <style>
     body {
-    background-color: #d4edda; /* Light green background */
+    background-color: #eaf2ff; /* Light green background */
     }
 
     .login-container {
@@ -20,14 +20,14 @@
     background-color: white;
     }
 
-    .btn-success {
-    background-color: #28a745; /* Success color */
+    .btn-primary {
+    background-color: #2A6BC1; /* Success color */
     border: none;
     }
 </style>
 <div >
     <div class="login-container">
-        <h2 class="text-center mb-1 text-success">Add Admin</h2>
+        <h2 class="text-center mb-1 text-primary">Add Admin</h2>
         <form asp-action="AddAdmin" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="All" class="text-danger"></div>
             <div class="mb-1">
@@ -96,9 +96,9 @@
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-success w-100">Create</button>
+            <button type="submit" class="btn btn-primary w-100">Create</button>
             <div class="mt-2 text-center">
-                <a asp-controller="Dashboard" asp-action="Index" class="text-success">Back to List</a>
+                <a asp-controller="Dashboard" asp-action="Index" class="text-primary">Back to List</a>
             </div>
         </form>
     </div>

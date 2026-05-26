@@ -1,0 +1,90 @@
+@model Mohandseto.Models.PurchaseRequest
+@{
+    Layout = "_AdvancedLayout";
+    var currentUser = ViewBag.CurrentUser as Mohandseto.Models.ApplicationIdentityUser;
+}
+
+<style>
+    .request-card {
+        border: 1px solid #d9e4f5;
+        border-radius: 8px;
+        box-shadow: 0 12px 26px rgba(42, 107, 193, .08);
+        background: #fff;
+    }
+
+    .user-summary {
+        background: #f7fbff;
+        border: 1px solid #d9e4f5;
+        border-radius: 8px;
+        padding: 1rem;
+    }
+</style>
+
+<section class="intro-single">
+    <div class="container">
+        <div class="title-single-box">
+            <h1 class="title-single">طلب شراء عقار</h1>
+            <span class="color-text-a">اكتب تفاصيل العقار المطلوب وسيظهر بعد مراجعة الإدارة</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-t4">
+    <div class="container">
+        <div class="request-card p-4" dir="rtl">
+            <div class="user-summary mb-4">
+                <h5 class="mb-3 text-primary">بياناتك</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-2"><strong>الاسم:</strong> @(currentUser?.UserName ?? "غير متوفر")</div>
+                    <div class="col-md-4 mb-2"><strong>الهاتف:</strong> @(currentUser?.PhoneNumber ?? "غير متوفر")</div>
+                    <div class="col-md-4 mb-2"><strong>البريد:</strong> @(currentUser?.Email ?? "غير متوفر")</div>
+                </div>
+            </div>
+
+            <form asp-action="PurchaseRequest" asp-controller="Aqar" method="post" class="form-a">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Region">المنطقة المطلوبة</label>
+                        <select asp-for="Region" class="form-control" asp-items="ViewBag.Regions">
+                            <option value="">اختر المنطقة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="TypeOfAqar">نوع العقار</label>
+                        <select asp-for="TypeOfAqar" class="form-control" asp-items="ViewBag.TypeOfAqars">
+                            <option value="">اختر النوع</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="OfferType">الهدف</label>
+                        <select asp-for="OfferType" class="form-control" asp-items="ViewBag.OfferTypes">
+                            <option value="">اختر الهدف</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="MinBudget">أقل ميزانية</label>
+                        <input asp-for="MinBudget" type="number" min="0" class="form-control" placeholder="جنيه" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="MaxBudget">أعلى ميزانية</label>
+                        <input asp-for="MaxBudget" type="number" min="0" class="form-control" placeholder="جنيه" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="MinArea">أقل مساحة</label>
+                        <input asp-for="MinArea" type="number" min="0" class="form-control" placeholder="متر" />
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label asp-for="Description">تفاصيل الطلب</label>
+                        <textarea asp-for="Description" rows="7" class="form-control" placeholder="مثال: أبحث عن شقة في مدينة السادات، 3 غرف، مساحة 120 متر، قريبة من الخدمات..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">إرسال الطلب للمراجعة</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

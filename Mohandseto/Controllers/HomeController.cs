@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
@@ -18,13 +19,15 @@ public class HomeController : Controller
     private readonly IOfferTypeRepository offertypes;
     private readonly ITypesOfAqarRepository typeofaqar;
     private readonly IMemoryCache cache;
+    private readonly IWebHostEnvironment environment;
 
     public HomeController(ILogger<HomeController> logger,
                             IAqarRepository Aqars,
                             Context context,
                             IOfferTypeRepository offertypes,
                             ITypesOfAqarRepository typeofaqar,
-                            IMemoryCache cache)
+                            IMemoryCache cache,
+                            IWebHostEnvironment environment)
     {
         _logger = logger;
         this.Aqars = Aqars;
@@ -32,6 +35,7 @@ public class HomeController : Controller
         this.offertypes = offertypes;
         this.typeofaqar = typeofaqar;
         this.cache = cache;
+        this.environment = environment;
     }
 
     //public IActionResult Index()
@@ -51,10 +55,25 @@ public class HomeController : Controller
                     .AsNoTracking()
                     .Include(a => a.offerType)
                     .Where(a => !a.SoftDelete)
-                    .OrderByDescending(a => a.PostDate)
+                    .OrderByDescending(a => a.IsFeatured)
+                    .ThenBy(a => a.TargetRank)
+                    .ThenByDescending(a => a.PostDate)
                     .Take(6)
                     .ToList();
             }) ?? new List<Aqar>();
+
+            ViewData["AdSlides"] = cache.GetOrCreate("home:ad-slides", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+
+                return context.AdSlides
+                    .AsNoTracking()
+                    .Where(slide => !slide.SoftDelete && slide.IsActive)
+                    .OrderBy(slide => slide.DisplayOrder)
+                    .ThenByDescending(slide => slide.Id)
+                    .Take(8)
+                    .ToList();
+            }) ?? new List<AdSlide>();
         }
         catch (Exception ex)
         {
@@ -126,12 +145,62 @@ public class HomeController : Controller
             }) ?? new List<string>();
 
             ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Prepend("All"));
+
+            var targets = cache.GetOrCreate("lookups:aqar-targets", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+
+                var values = context.AqarTargets
+                    .AsNoTracking()
+                    .Where(item => !item.SoftDelete)
+                    .OrderBy(item => item.DisplayOrder)
+                    .ThenBy(item => item.Name)
+                    .Select(item => item.Name)
+                    .ToList();
+
+                return values.Any()
+                    ? values
+                    : context.Aqars.AsNoTracking()
+                        .Where(item => !item.SoftDelete && item.Target != null && item.Target != "")
+                        .Select(item => item.Target)
+                        .Distinct()
+                        .OrderBy(item => item)
+                        .ToList();
+            }) ?? new List<string>();
+
+            ViewBag.Targets = new SelectList(targets);
+
+            var regions = cache.GetOrCreate("lookups:aqar-regions", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+
+                var values = context.AqarRegions
+                    .AsNoTracking()
+                    .Where(item => !item.SoftDelete)
+                    .OrderBy(item => item.DisplayOrder)
+                    .ThenBy(item => item.Name)
+                    .Select(item => item.Name)
+                    .ToList();
+
+                return values.Any()
+                    ? values
+                    : context.Aqars.AsNoTracking()
+                        .Where(item => !item.SoftDelete && item.Region != null && item.Region != "")
+                        .Select(item => item.Region)
+                        .Distinct()
+                        .OrderBy(item => item)
+                        .ToList();
+            }) ?? new List<string>();
+
+            ViewBag.Regions = new SelectList(regions);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unable to load search dropdown data.");
             ViewBag.OfferTypes = new SelectList(new[] { "All" });
             ViewBag.TypeOfAqars = new SelectList(new[] { "All" });
+            ViewBag.Targets = new SelectList(new[] { "All" });
+            ViewBag.Regions = new SelectList(new[] { "All" });
         }
     }
 
@@ -145,8 +214,35 @@ public class HomeController : Controller
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    public IActionResult Error(int? statusCode = null)
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerFeature>();
+        var statusFeature = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
+        var message = exceptionFeature?.Error.Message;
+
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            message = statusCode switch
+            {
+                404 => "الصفحة المطلوبة غير موجودة أو تم تغيير رابطها.",
+                403 => "ليس لديك صلاحية كافية لفتح هذه الصفحة.",
+                401 => "يجب تسجيل الدخول أولاً لفتح هذه الصفحة.",
+                429 => "تم إرسال طلبات كثيرة في وقت قصير. حاول مرة أخرى بعد قليل.",
+                _ => "حدث خطأ غير متوقع أثناء تنفيذ الطلب."
+            };
+        }
+
+        if (!environment.IsDevelopment() && exceptionFeature?.Error != null)
+        {
+            message = "حدث خطأ داخلي. تم تسجيل التفاصيل للمراجعة.";
+        }
+
+        return View(new ErrorViewModel
+        {
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier,
+            StatusCode = statusCode ?? HttpContext.Response.StatusCode,
+            ErrorMessage = message,
+            Path = statusFeature?.OriginalPath ?? HttpContext.Request.Path
+        });
     }
 }

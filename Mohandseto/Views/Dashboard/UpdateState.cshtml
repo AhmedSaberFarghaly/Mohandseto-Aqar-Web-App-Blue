@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "_DashboardLayout";
 }
 
@@ -6,7 +6,7 @@
 
 <style>
     body {
-        background-color: #d4edda; /* Light green background */
+        background-color: #eaf2ff; /* Light green background */
     }
 
     .login-container {
@@ -18,14 +18,14 @@
         background-color: white;
     }
 
-    .btn-success {
-        background-color: #28a745; /* Success color */
+    .btn-primary {
+        background-color: #2A6BC1; /* Success color */
         border: none;
     }
 </style>
 <div style="margin-top:160px">
     <div class="login-container">
-        <h2 class="text-center mb-4 text-success">Update State Of Aqar</h2>
+        <h2 class="text-center mb-4 text-primary">Update State Of Aqar</h2>
         <form asp-action="UpdateState" asp-controller="Dashboard" method="post">
             <input asp-for="Id" hidden class="form-control" />
 
@@ -37,9 +37,9 @@
                     <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
             </div>
-            <button type="submit" class="btn btn-success w-100">Update</button>
+            <button type="submit" class="btn btn-primary w-100">Update</button>
             <div class="mt-3 text-center">
-                <a asp-controller="Dashboard" asp-action="navigation" class="text-success">Back to DashBoard</a>
+                <a asp-controller="Dashboard" asp-action="navigation" class="text-primary">Back to DashBoard</a>
             </div>
         </form>
     </div>

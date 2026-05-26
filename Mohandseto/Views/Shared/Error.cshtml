@@ -32,8 +32,8 @@
     }
 
     h1 {
-        font-size: 80px;
-        color: #e74c3c;
+        font-size: 72px;
+        color: #2A6BC1;
         margin-bottom: 10px;
     }
 
@@ -64,14 +64,24 @@
     }
 
     .primary {
-        background-color: #007BFF;
+        background-color: #2A6BC1;
         color: white;
     }
 
     .secondary {
         background-color: transparent;
-        color: #007BFF;
-        border: 2px solid #007BFF;
+        color: #2A6BC1;
+        border: 2px solid #2A6BC1;
+    }
+
+    .diagnostic {
+        background: #f3f8ff;
+        border: 1px solid #d8e7ff;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: right;
+        direction: rtl;
+        color: #344054;
     }
 
     footer {
@@ -82,18 +92,24 @@
 </style>
 
 <div class="container">
-    <h1>404</h1>
-    <h2>Oops! Page Not Found</h2>
-    <p>We’re sorry, but it seems the page you’re looking for doesn’t exist anymore.</p>
-    <p>Let’s get you back on track:</p>
+    <h1>@(Model.StatusCode ?? 500)</h1>
+    <h2>حدث خطأ أثناء فتح الصفحة</h2>
+    <p>@Model.ErrorMessage</p>
+    <div class="diagnostic">
+        <strong>المسار:</strong> @Model.Path
+        @if (Model.ShowRequestId)
+        {
+            <br />
+            <strong>Request ID:</strong> @Model.RequestId
+        }
+    </div>
 
     <div class="actions">
-        <a asp-action="index" asp-controller="Home" class="btn primary">Go Home</a>
-        <a asp-action="Contact" asp-controller="Home" class="btn secondary">Contact Support</a>
+        <a asp-action="index" asp-controller="Home" class="btn primary">الصفحة الرئيسية</a>
+        <a asp-action="Contact" asp-controller="Home" class="btn secondary">تواصل معنا</a>
     </div>
 
     <footer>
         <p>&copy; 2025 مهندسيتو عقار. All rights reserved.</p>
     </footer>
 </div>
-

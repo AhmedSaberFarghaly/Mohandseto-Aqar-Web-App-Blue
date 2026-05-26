@@ -34,6 +34,10 @@ namespace Mohandseto.Models
         public int Price { get; set; }
         public int? EndPrice { get; set; }
         public bool SoftDelete { get; set; } = false;
+        public bool IsFeatured { get; set; } = false;
+        public int TypeRank { get; set; } = 0;
+        public int TargetRank { get; set; } = 0;
+        public int RegionRank { get; set; } = 0;
 
         [ForeignKey("state")]
         public int? State { get; set; }

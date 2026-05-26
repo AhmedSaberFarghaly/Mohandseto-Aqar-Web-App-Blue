@@ -1,4 +1,4 @@
-﻿@*
+@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @{
@@ -8,7 +8,7 @@
     font-size: 1.8rem;
     font-weight: bold;
     background-color: #f8f9fa;
-    color:forestgreen;
+    color:#2A6BC1;
     height:100px;
     text-align:center;
     align-items:center;
@@ -422,7 +422,7 @@
                     <div class="col-lg-5 col-md-6 col-sm-12" style="font-size:.75rem">
                         <div class="col-md-7 col-lg-12">
                             <table class="table table-bordered table-striped table-hover text-center align-middle">
-                                <thead class="table-success">
+                                <thead class="table-primary">
                                     <tr>
                                         <th scope="col">#</th>
                                         <th scope="col">الاسم</th>
@@ -440,7 +440,7 @@
                                                     <td>@item?.Id</td>
                                                     <td>@item?.Name.ToString().Split(' ')[0]</td>
                                                     <td class="price-box">
-                                                        <span class="price-a text-success formatted-price">@item?.Offers.ToString()</span>
+                                                        <span class="price-a text-primary formatted-price">@item?.Offers.ToString()</span>
                                                     </td>
                                                 </tr>
                                             }
@@ -465,9 +465,9 @@
 
                 <div class="col-12 col-md-6 col-lg-5">
                         <div class="property-agent">
-                            <h4 class="title-agent">Time <span class="text-success">Remaining</span></h4>
+                            <h4 class="title-agent">Time <span class="text-primary">Remaining</span></h4>
                           @* Counter *@
-                            <div class="text-success fs-6 align-content-center align-items-center font-weight-bold">
+                            <div class="text-primary fs-6 align-content-center align-items-center font-weight-bold">
                                 <div class="countdown" style="font-size:1.7rem" id="countdownTimer"></div>
                             </div>
                             <ul class="list-unstyled">

@@ -1,0 +1,153 @@
+@model List<Mohandseto.Models.PurchaseRequest>
+@{
+    Layout = "_DashboardLayout";
+}
+
+<style>
+    .admin-request-card {
+        border: 1px solid #d9e4f5;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(42, 107, 193, .08);
+    }
+
+    .request-code {
+        display: inline-flex;
+        padding: .3rem .65rem;
+        border-radius: 999px;
+        background: #eaf2ff;
+        color: #2A6BC1;
+        font-weight: 800;
+        direction: ltr;
+    }
+
+    .admin-section {
+        background: #f7fbff;
+        border-radius: 8px;
+        padding: .85rem;
+    }
+</style>
+
+<div class="page-inner" dir="rtl">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">إدارة طلبات الشراء</h3>
+            <p class="text-muted mb-0">مراجعة الطلبات، إظهارها للمستخدمين، ومتابعة المهتمين.</p>
+        </div>
+        <span class="text-muted">الإجمالي: @ViewBag.TotalItems</span>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 bg-light rounded">لا توجد طلبات شراء حالياً</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-xl-6 mb-4">
+                    <div class="admin-request-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <span class="request-code">PR-@item.Id.ToString("D5")</span>
+                            <span class="badge @(item.IsVisible ? "bg-primary" : "bg-secondary")">
+                                @(item.IsVisible ? "ظاهر للمستخدمين" : "مخفي للمراجعة")
+                            </span>
+                        </div>
+
+                        <div class="admin-section mb-3">
+                            <h6 class="text-primary mb-2">بيانات صاحب الطلب</h6>
+                            <div class="row small">
+                                <div class="col-md-6 mb-2"><strong>الاسم:</strong> @item.Name</div>
+                                <div class="col-md-6 mb-2"><strong>الهاتف:</strong> @item.Phone</div>
+                                <div class="col-md-6 mb-2"><strong>البريد:</strong> @(item.Email ?? item.ApplicationIdentityUsers?.Email ?? "-")</div>
+                                <div class="col-md-6 mb-2"><strong>User ID:</strong> <span dir="ltr">@item.UserId</span></div>
+                            </div>
+                        </div>
+
+                        <div class="admin-section mb-3">
+                            <h6 class="text-primary mb-2">تفاصيل الطلب</h6>
+                            <p class="mb-2" style="white-space:pre-line">@item.Description</p>
+                            <div class="row small text-muted">
+                                <div class="col-md-4 mb-2">المنطقة: @item.Region</div>
+                                <div class="col-md-4 mb-2">النوع: @item.TypeOfAqar</div>
+                                <div class="col-md-4 mb-2">الهدف: @item.OfferType</div>
+                                <div class="col-md-4 mb-2">الميزانية: @item.MinBudget - @item.MaxBudget</div>
+                                <div class="col-md-4 mb-2">المساحة: @(item.MinArea?.ToString() ?? "-") م²</div>
+                                <div class="col-md-4 mb-2">التاريخ: @item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                            </div>
+                        </div>
+
+                        <div class="admin-section mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="text-primary mb-0">المهتمون</h6>
+                                <span class="badge bg-primary">@item.Interests.Count مهتم</span>
+                            </div>
+                            @if (!item.Interests.Any())
+                            {
+                                <span class="text-muted small">لا يوجد مهتمون حتى الآن.</span>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>الاسم</th>
+                                                <th>الهاتف</th>
+                                                <th>البريد</th>
+                                                <th>التاريخ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var interest in item.Interests.OrderByDescending(i => i.CreatedAt))
+                                            {
+                                                <tr>
+                                                    <td>@(interest.ApplicationIdentityUsers?.UserName ?? interest.UserId)</td>
+                                                    <td>@(interest.ApplicationIdentityUsers?.PhoneNumber ?? "-")</td>
+                                                    <td>@(interest.ApplicationIdentityUsers?.Email ?? "-")</td>
+                                                    <td>@interest.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+
+                        <form asp-action="UpdatePurchaseRequest" asp-controller="Dashboard" method="post" class="admin-section">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <div class="row align-items-end">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label">الحالة</label>
+                                    <select name="status" class="form-select form-select-sm">
+                                        <option selected="@(item.Status == "قيد التنفيذ")">قيد التنفيذ</option>
+                                        <option selected="@(item.Status == "تم التواصل")">تم التواصل</option>
+                                        <option selected="@(item.Status == "تم الاتفاق")">تم الاتفاق</option>
+                                        <option selected="@(item.Status == "مغلق")">مغلق</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label d-block">الظهور</label>
+                                    <input type="hidden" name="isVisible" value="false" />
+                                    <label class="form-check">
+                                        <input type="checkbox" name="isVisible" value="true" checked="@item.IsVisible" />
+                                        ظاهر
+                                    </label>
+                                </div>
+                                <div class="col-md-5 mb-2">
+                                    <label class="form-label">ملاحظة الإدارة</label>
+                                    <input name="adminNote" value="@item.AdminNote" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-2 mb-2 d-flex gap-2">
+                                    <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                                    <a asp-action="SoftDeletePurchaseRequest" asp-controller="Dashboard" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">حذف</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

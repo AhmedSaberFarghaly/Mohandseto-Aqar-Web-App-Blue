@@ -5,16 +5,88 @@
 <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-            <h3 class="fw-bold mb-3">Dashboard Lists</h3>
+            <h3 class="fw-bold mb-3">إدارة القوائم والفلاتر</h3>
         </div>
     </div>
 
     <div class="row">
+        <div class="col-12 col-lg-6">
+            <div class="card" id="targets">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">أهداف العقارات</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddTarget" asp-controller="Dashboard" method="post" class="row g-2 mb-3">
+                        <div class="col-md-7"><input name="Name" class="form-control" placeholder="مثال: سكني / تجاري / إداري" required /></div>
+                        <div class="col-md-3"><input name="DisplayOrder" type="number" class="form-control" value="0" /></div>
+                        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">إضافة</button></div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead><tr><th>الاسم</th><th>الترتيب</th><th>تحكم</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.Targets)
+                                {
+                                    <tr>
+                                        <form asp-action="UpdateTarget" asp-controller="Dashboard" method="post">
+                                            <input type="hidden" name="Id" value="@item.Id" />
+                                            <td><input name="Name" value="@item.Name" class="form-control form-control-sm" required /></td>
+                                            <td><input name="DisplayOrder" value="@item.DisplayOrder" type="number" class="form-control form-control-sm" /></td>
+                                            <td>
+                                                <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                                                <a class="btn btn-secondary btn-sm" asp-action="DeleteTarget" asp-controller="Dashboard" asp-route-id="@item.Id">حذف</a>
+                                            </td>
+                                        </form>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card" id="regions">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">المناطق</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddRegion" asp-controller="Dashboard" method="post" class="row g-2 mb-3">
+                        <div class="col-md-7"><input name="Name" class="form-control" placeholder="مثال: الحي السابع" required /></div>
+                        <div class="col-md-3"><input name="DisplayOrder" type="number" class="form-control" value="0" /></div>
+                        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">إضافة</button></div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead><tr><th>الاسم</th><th>الترتيب</th><th>تحكم</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.Regions)
+                                {
+                                    <tr>
+                                        <form asp-action="UpdateRegion" asp-controller="Dashboard" method="post">
+                                            <input type="hidden" name="Id" value="@item.Id" />
+                                            <td><input name="Name" value="@item.Name" class="form-control form-control-sm" required /></td>
+                                            <td><input name="DisplayOrder" value="@item.DisplayOrder" type="number" class="form-control form-control-sm" /></td>
+                                            <td>
+                                                <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                                                <a class="btn btn-secondary btn-sm" asp-action="DeleteRegion" asp-controller="Dashboard" asp-route-id="@item.Id">حذف</a>
+                                            </td>
+                                        </form>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="col-12 col-lg-4">
-            <div class="card">
+            <div class="card" id="types">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
-                    <h4 class="card-title mb-0">All Aqar Types</h4>
-                    <a asp-action="AddType" asp-controller="DashBoard" class="btn btn-primary btn-sm">Add Type</a>
+                    <h4 class="card-title mb-0">أنواع العقارات</h4>
+                    <a asp-action="AddType" asp-controller="DashBoard" class="btn btn-primary btn-sm">إضافة نوع</a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -22,8 +94,8 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Actions</th>
+                                    <th>الاسم</th>
+                                    <th>التحكم</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -34,8 +106,8 @@
                                         <td>@item.Name</td>
                                         <td>
                                             <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                <a class="btn btn-primary btn-sm" asp-action="UpdateType" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
-                                                <a class="btn btn-secondary btn-sm" asp-action="TypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateType" asp-controller="Dashboard" asp-route-id="@item.Id">تعديل</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="TypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">حذف</a>
                                             </div>
                                         </td>
                                     </tr>
@@ -48,10 +120,10 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <div class="card">
+            <div class="card" id="offers">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
-                    <h4 class="card-title mb-0">All Offer Types</h4>
-                    <a asp-action="AddOfferType" class="btn btn-primary btn-sm">Add Offer</a>
+                    <h4 class="card-title mb-0">أهداف العرض</h4>
+                    <a asp-action="AddOfferType" class="btn btn-primary btn-sm">إضافة هدف</a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -59,8 +131,8 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Actions</th>
+                                    <th>الاسم</th>
+                                    <th>التحكم</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -71,8 +143,8 @@
                                         <td>@item.Name</td>
                                         <td>
                                             <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                <a class="btn btn-primary btn-sm" asp-action="UpdateOfferType" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
-                                                <a class="btn btn-secondary btn-sm" asp-action="OfferTypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateOfferType" asp-controller="Dashboard" asp-route-id="@item.Id">تعديل</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="OfferTypeConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">حذف</a>
                                             </div>
                                         </td>
                                     </tr>
@@ -85,10 +157,10 @@
         </div>
 
         <div class="col-12 col-lg-4">
-            <div class="card">
+            <div class="card" id="states">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
-                    <h4 class="card-title mb-0">All States</h4>
-                    <a asp-action="AddState" class="btn btn-primary btn-sm">Add State</a>
+                    <h4 class="card-title mb-0">حالات العقار</h4>
+                    <a asp-action="AddState" class="btn btn-primary btn-sm">إضافة حالة</a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -96,8 +168,8 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Actions</th>
+                                    <th>الاسم</th>
+                                    <th>التحكم</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -108,8 +180,8 @@
                                         <td>@item.Name</td>
                                         <td>
                                             <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                <a class="btn btn-primary btn-sm" asp-action="UpdateState" asp-controller="Dashboard" asp-route-id="@item.Id">Update</a>
-                                                <a class="btn btn-secondary btn-sm" asp-action="StateConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                                <a class="btn btn-primary btn-sm" asp-action="UpdateState" asp-controller="Dashboard" asp-route-id="@item.Id">تعديل</a>
+                                                <a class="btn btn-secondary btn-sm" asp-action="StateConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">حذف</a>
                                             </div>
                                         </td>
                                     </tr>

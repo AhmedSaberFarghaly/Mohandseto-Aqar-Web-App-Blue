@@ -107,6 +107,48 @@
     });
   }
 
+  function ensurePreview(input) {
+    var preview = input.parentElement && input.parentElement.querySelector(".upload-file-preview");
+    if (!preview) {
+      preview = document.createElement("div");
+      preview.className = "upload-file-preview mt-2";
+      preview.style.border = "1px solid #d9e4f5";
+      preview.style.borderRadius = "8px";
+      preview.style.padding = ".65rem";
+      preview.style.background = "#f7fbff";
+      preview.style.display = "none";
+      input.insertAdjacentElement("afterend", preview);
+    }
+    return preview;
+  }
+
+  function renderFilePreview(input) {
+    var file = input.files && input.files[0];
+    var preview = ensurePreview(input);
+
+    if (!file) {
+      preview.style.display = "none";
+      preview.innerHTML = "";
+      return;
+    }
+
+    var details = '<strong>' + file.name + '</strong><br><span>الحجم: ' + formatBytes(file.size) + '</span><br><span>النوع: ' + (file.type || "غير معروف") + '</span>';
+
+    if (file.type && file.type.startsWith("image/")) {
+      var url = URL.createObjectURL(file);
+      preview.innerHTML = '<img src="' + url + '" alt="معاينة الصورة" style="width:100%;max-width:180px;height:110px;object-fit:cover;border-radius:6px;margin-bottom:.5rem;">' + details;
+      preview.querySelector("img").onload = function () {
+        URL.revokeObjectURL(url);
+      };
+    } else if (file.type && file.type.startsWith("video/")) {
+      preview.innerHTML = '<div style="font-weight:700;color:#2A6BC1;margin-bottom:.35rem;">ملف فيديو جاهز للرفع</div>' + details;
+    } else {
+      preview.innerHTML = details;
+    }
+
+    preview.style.display = "block";
+  }
+
   async function buildOptimizedFormData(form, container) {
     var formData = new FormData(form);
     var originalTotal = getTotalFileSize(form);
@@ -138,7 +180,7 @@
     if (compressedImages > 0) {
       setStatus(
         container,
-        "تم ضغط " + compressedImages + " صورة. الحجم قبل الضغط: " + formatBytes(originalTotal) + "، وبعده تقريبًا: " + formatBytes(optimizedTotal),
+        "تم ضغط " + compressedImages + " صورة. الحجم قبل الضغط: " + formatBytes(originalTotal) + "، وبعده تقريباً: " + formatBytes(optimizedTotal),
         "success"
       );
     }
@@ -146,7 +188,7 @@
     if (videoWarnings.length > 0) {
       setStatus(
         container,
-        "تنبيه: الفيديو كبير وقد يستغرق وقتًا حسب سرعة الإنترنت: " + videoWarnings.join(", "),
+        "تنبيه: الفيديو كبير وقد يستغرق وقتاً حسب سرعة الإنترنت: " + videoWarnings.join(", "),
         "warning"
       );
     }
@@ -164,6 +206,12 @@
     var container = form.querySelector("[data-upload-progress]");
     var submitButton = form.querySelector('[type="submit"]');
     if (!container || !submitButton) return;
+
+    form.querySelectorAll('input[type="file"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        renderFilePreview(input);
+      });
+    });
 
     window.addEventListener("offline", function () {
       setStatus(container, "انقطع الاتصال بالإنترنت. لا تغلق الصفحة، وسيظهر خطأ لو توقف الرفع.", "warning");
@@ -208,7 +256,7 @@
         optimized = await buildOptimizedFormData(form, container);
       } catch (error) {
         resetSubmit(form, submitButton);
-        setStatus(container, "لم نستطع ضغط الصور على هذا الجهاز. جرّب صورًا أصغر أو أعد المحاولة.", "danger");
+        setStatus(container, "لم نستطع ضغط الصور على هذا الجهاز. جرب صوراً أصغر أو أعد المحاولة.", "danger");
         return;
       }
 
@@ -251,7 +299,7 @@
 
       xhr.addEventListener("error", function () {
         resetSubmit(form, submitButton);
-        setStatus(container, "فشل الاتصال أثناء الرفع. غالبًا حدث انقطاع في الشبكة، أعد المحاولة عند استقرار الإنترنت.", "danger");
+        setStatus(container, "فشل الاتصال أثناء الرفع. غالباً حدث انقطاع في الشبكة، أعد المحاولة عند استقرار الإنترنت.", "danger");
       });
 
       xhr.addEventListener("abort", function () {

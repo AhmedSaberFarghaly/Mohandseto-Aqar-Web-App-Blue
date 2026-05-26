@@ -9,6 +9,9 @@
           href="~/images/Mohandseto Aqar Logo.png"
           type="image/x-icon" />
     <!-- Fonts and icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/templete/Dashboard/assets/css/fonts.min.css" />
 
     <!-- CSS Files -->
@@ -16,6 +19,28 @@
     <link rel="stylesheet" href="~/templete/Dashboard/assets/css/plugins.min.css" />
     <link rel="stylesheet" href="~/templete/Dashboard/assets/css/kaiadmin.min.css" />
     <style>
+        :root {
+            --mohandseto-blue: #2A6BC1;
+            --mohandseto-blue-dark: #1f56a0;
+            --mohandseto-blue-soft: #eaf2ff;
+        }
+
+        body,
+        button,
+        input,
+        select,
+        textarea,
+        .sidebar,
+        .navbar,
+        .card-title {
+            font-family: 'Cairo', Arial, sans-serif !important;
+        }
+
+        body {
+            font-size: 15.5px;
+            line-height: 1.7;
+        }
+
         .main-panel > .container {
             max-width: 100%;
             padding-left: 24px;
@@ -91,6 +116,181 @@
 
         .btn {
             white-space: normal;
+        }
+
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .bg-success,
+        .badge-primary,
+        .badge-success,
+        .progress-bar.bg-success,
+        .progress-bar.bg-primary,
+        .page-item.active .page-link,
+        .nav-pills .nav-link.active {
+            background-color: var(--mohandseto-blue) !important;
+            border-color: var(--mohandseto-blue) !important;
+        }
+
+        .btn-primary:hover,
+        .btn-success:hover {
+            background-color: var(--mohandseto-blue-dark) !important;
+            border-color: var(--mohandseto-blue-dark) !important;
+        }
+
+        .text-primary,
+        .text-success,
+        a,
+        .sidebar .nav > .nav-item.active > a p,
+        .sidebar .nav > .nav-item.active > a i,
+        .sidebar .nav > .nav-item a:hover p,
+        .sidebar .nav > .nav-item a:hover i,
+        .nav-secondary > .nav-item.active > a p,
+        .nav-secondary > .nav-item.active > a i {
+            color: var(--mohandseto-blue) !important;
+        }
+
+        .table-success,
+        .table-primary,
+        .alert-success {
+            --bs-table-bg: var(--mohandseto-blue-soft);
+            --bs-table-striped-bg: #dfeeff;
+            --bs-table-hover-bg: #d7e8ff;
+            background-color: var(--mohandseto-blue-soft) !important;
+            color: #143d73 !important;
+            border-color: #c8ddfb !important;
+        }
+
+        .sidebar[data-background-color="dark"] .nav > .nav-item.active > a,
+        .sidebar[data-background-color="dark"] .nav > .nav-item a:hover {
+            background: rgba(42, 107, 193, .14) !important;
+        }
+
+        .sidebar .nav .nav-item a::after,
+        .sidebar .nav .nav-item.active > a::after,
+        .nav-link.active::after,
+        .dropdown-item:hover::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        .logo-header .logo h4 {
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .dashboard-stat-grid > [class*="col-"] {
+            display: flex;
+        }
+
+        .dashboard-stat-grid .card-stats {
+            width: 100%;
+            min-height: 142px;
+        }
+
+        .dashboard-content-grid > [class*="col-"] {
+            display: flex;
+        }
+
+        .dashboard-content-grid .card {
+            width: 100%;
+        }
+
+        .dashboard-stat-grid {
+            align-items: stretch;
+        }
+
+        .dashboard-stat-grid > [class*="col-"] {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar .nav .nav-item p,
+        .sidebar .nav .nav-collapse .sub-item {
+            white-space: normal;
+            line-height: 1.45;
+        }
+
+        .sidebar .nav > .nav-section {
+            margin-top: 8px;
+        }
+
+        .mohandseto-native-select {
+            position: absolute !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 1px !important;
+            height: 1px !important;
+        }
+
+        .mohandseto-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .mohandseto-select-toggle {
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid #d9e4f5;
+            border-radius: 6px;
+            background: #fff;
+            color: #1f2937;
+            padding: .55rem .75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .mohandseto-select-toggle::after {
+            content: "\f107";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            color: var(--mohandseto-blue);
+            margin-right: auto;
+        }
+
+        .mohandseto-select.open .mohandseto-select-toggle {
+            border-color: var(--mohandseto-blue);
+            box-shadow: 0 0 0 .16rem rgba(42, 107, 193, .12);
+        }
+
+        .mohandseto-select-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 5000;
+            display: none;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: .35rem;
+            background: #fff;
+            border: 1px solid #d9e4f5;
+            border-radius: 8px;
+            box-shadow: 0 14px 30px rgba(42, 107, 193, .16);
+        }
+
+        .mohandseto-select.open .mohandseto-select-menu {
+            display: block;
+        }
+
+        .mohandseto-select-option {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: #1f2937;
+            text-align: right;
+            padding: .65rem .75rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .mohandseto-select-option:hover,
+        .mohandseto-select-option.active {
+            background: var(--mohandseto-blue-soft);
+            color: var(--mohandseto-blue);
         }
 
         @@media (max-width: 767.98px) {
@@ -213,29 +413,29 @@
                                class="collapsed"
                                aria-expanded="false">
                                 <i class="fas fa-home"></i>
-                                <p>Home</p>
+                                <p>التطبيق</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="dashboard">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="Index" asp-controller="Home">
-                                            <span class="sub-item"> Home </span>
+                                            <span class="sub-item"> الصفحة الرئيسية </span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="Aqarsell" asp-controller="Aqar">
-                                            <span class="sub-item"> All Aqars </span>
+                                            <span class="sub-item"> شاشة العقارات </span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="Contact" asp-controller="Home">
-                                            <span class="sub-item"> Contact Us </span>
+                                            <span class="sub-item"> تواصل معنا </span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="About" asp-controller="Home">
-                                            <span class="sub-item"> About </span>
+                                            <span class="sub-item"> نبذة عنا </span>
                                         </a>
                                     </li>
                                 </ul>
@@ -245,34 +445,59 @@
                             <span class="sidebar-mini-icon">
                                 <i class="fa fa-ellipsis-h"></i>
                             </span>
-                            <h4 class="text-section">Components</h4>
+                            <h4 class="text-section">أدوات التحكم</h4>
                         </li>
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#base">
                                 <i class="fas fa-layer-group"></i>
-                                <p>Aqar</p>
+                                <p>العقارات والطلبات</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="base">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AllMarketingRequest" asp-controller="DashBoard">
-                                            <span class="sub-item">Marketing Request</span>
+                                            <span class="sub-item">طلبات التسويق</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="AllPurchaseRequests" asp-controller="DashBoard">
+                                            <span class="sub-item">طلبات الشراء</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="AdSlides" asp-controller="DashBoard">
+                                            <span class="sub-item">سلايدر الرئيسية</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="navigation" asp-controller="DashBoard">
-                                            <span class="sub-item">DashBoard1</span>
+                                            <span class="sub-item">الأنواع والأهداف والمناطق</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="types">
+                                            <span class="sub-item">الأنواع</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="targets">
+                                            <span class="sub-item">الأهداف</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="regions">
+                                            <span class="sub-item">المناطق</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="AddAqar" asp-controller="Aqar">
-                                            <span class="sub-item">Add Aqar</span>
+                                            <span class="sub-item">إضافة عقار</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="AllAqars" asp-controller="Aqar">
-                                            <span class="sub-item">Aqars(Update & Delete)</span>
+                                            <span class="sub-item">إدارة العقارات والترتيب</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -282,19 +507,19 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#forms">
                                 <i class="fas fa-layer-group"></i>
-                                <p>Owners</p>
+                                <p>المؤسسون</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="forms">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AddOwners" asp-controller="Dashboard">
-                                            <span class="sub-item">Add</span>
+                                            <span class="sub-item">إضافة مؤسس</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="AllOwners" asp-controller="Dashboard">
-                                            <span class="sub-item">(Update & Delete)</span>
+                                            <span class="sub-item">تعديل وحذف المؤسسين</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -307,19 +532,19 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#maps">
                                 <i class="fas fa-layer-group"></i>
-                                <p>Our Parteners</p>
+                                <p>الشركاء</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="maps">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AddPartener" asp-controller="Dashboard">
-                                            <span class="sub-item">Add</span>
+                                            <span class="sub-item">إضافة شريك</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="AllParteners" asp-controller="Dashboard">
-                                            <span class="sub-item">(Update & Delete)</span>
+                                            <span class="sub-item">تعديل وحذف الشركاء</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -329,14 +554,14 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#tables">
                                 <i class="fas fa-layer-group"></i>
-                                <p>Feedback</p>
+                                <p>آراء العملاء</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="tables">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AllFeedBacks" asp-controller="Dashboard">
-                                            <span class="sub-item">FeedBacks</span>
+                                            <span class="sub-item">إدارة الآراء</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -347,29 +572,34 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarLayouts">
                                 <i class="fas fa-th-list"></i>
-                                <p>Admin</p>
+                                <p>المستخدمون والصلاحيات</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="sidebarLayouts">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AddAdmin" asp-controller="Account">
-                                            <span class="sub-item">Add Admin</span>
+                                            <span class="sub-item">إضافة أدمن</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a asp-action="Addrole" asp-controller="Account">
-                                            <span class="sub-item">Add Role</span>
+                                            <span class="sub-item">إضافة رتبة</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-action="UserPermissions" asp-controller="Dashboard">
+                                            <span class="sub-item">صلاحيات المستخدمين</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="icon-menu.html">
-                                            <span class="sub-item">change Role</span>
+                                            <span class="sub-item">تغيير الرتبة</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="icon-menu.html">
-                                            <span class="sub-item">Delete Admin</span>
+                                            <span class="sub-item">إدارة الأدمن</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -378,19 +608,19 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#charts">
                                 <i class="fas fa-pen-square"></i>
-                                <p>Roles</p>
+                                <p>الرتب</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="charts">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a href="forms/forms.html">
-                                            <span class="sub-item">All Roles</span>
+                                            <span class="sub-item">كل الرتب</span>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="forms/forms.html">
-                                            <span class="sub-item">Add Role</span>
+                                            <span class="sub-item">إضافة رتبة</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -767,6 +997,7 @@
 
     <!-- Kaiadmin JS -->
     <script src="~/templete/Dashboard/assets/js/kaiadmin.min.js"></script>
+    <script src="~/js/mohandseto-selects.js"></script>
     @await RenderSectionAsync("DashboardPlugins", required: false)
     @await RenderSectionAsync("Scripts", required: false)
 </body>

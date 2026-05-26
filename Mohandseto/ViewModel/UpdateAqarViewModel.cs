@@ -16,6 +16,10 @@
         public string Description { get; set; }
         public DateTime? EndDate { get; set; }
         public int Price { get; set; }
+        public bool IsFeatured { get; set; } = false;
+        public int TypeRank { get; set; } = 0;
+        public int TargetRank { get; set; } = 0;
+        public int RegionRank { get; set; } = 0;
 
         // File Uploads - IFormFile only in ViewModel
         public IFormFile Image1 { get; set; }

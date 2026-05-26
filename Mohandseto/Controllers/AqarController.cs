@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -91,7 +91,18 @@ namespace Mohandseto.Controllers
         //    return View(Aqars);
         //}
         [HttpGet]
-        public IActionResult AqarSell(string offerType = "All", string typeOfAqar = "All", int page = 1, int pageSize = 6)
+        public IActionResult AqarSell(
+            string offerType = "All",
+            string typeOfAqar = "All",
+            string? region = null,
+            int? minArea = null,
+            int? maxArea = null,
+            int? minPrice = null,
+            int? maxPrice = null,
+            string? target = null,
+            bool featuredOnly = false,
+            int page = 1,
+            int pageSize = 6)
         {
             try
             {
@@ -115,6 +126,43 @@ namespace Mohandseto.Controllers
                     query = query.Where(a => a.TypesOfAqar.Name == typeOfAqar);
                 }
 
+                if (!string.IsNullOrWhiteSpace(region) && region != "All")
+                {
+                    string normalizedRegion = region.Trim();
+                    query = query.Where(a => a.Region == normalizedRegion);
+                }
+
+                if (!string.IsNullOrWhiteSpace(target) && target != "All")
+                {
+                    string normalizedTarget = target.Trim();
+                    query = query.Where(a => a.Target == normalizedTarget);
+                }
+
+                if (minArea.HasValue)
+                {
+                    query = query.Where(a => a.Area >= minArea.Value);
+                }
+
+                if (maxArea.HasValue)
+                {
+                    query = query.Where(a => a.Area <= maxArea.Value);
+                }
+
+                if (minPrice.HasValue)
+                {
+                    query = query.Where(a => a.Price >= minPrice.Value);
+                }
+
+                if (maxPrice.HasValue)
+                {
+                    query = query.Where(a => a.Price <= maxPrice.Value);
+                }
+
+                if (featuredOnly)
+                {
+                    query = query.Where(a => a.IsFeatured);
+                }
+
                 int totalItems = query.Count();
                 int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
 
@@ -123,7 +171,11 @@ namespace Mohandseto.Controllers
                 if (totalPages == 0) page = 1;
 
                 var paginatedAqars = query
-                    .OrderByDescending(a => a.PostDate)
+                    .OrderByDescending(a => a.IsFeatured)
+                    .ThenBy(a => a.TargetRank)
+                    .ThenBy(a => a.TypeRank)
+                    .ThenBy(a => a.RegionRank)
+                    .ThenByDescending(a => a.PostDate)
                     .ThenByDescending(a => a.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
@@ -135,18 +187,38 @@ namespace Mohandseto.Controllers
 
                 var offerTypes = context.OfferType
                     .AsNoTracking()
-                    .Select(o => o.Name)
+                    .Select(o => new
+                    {
+                        o.Name,
+                        Count = context.Aqars.Count(a => !a.SoftDelete && a.OfferType == o.Id)
+                    })
                     .ToList();
-                ViewBag.OfferTypes = new SelectList(offerTypes.Prepend("All"));
+                ViewBag.OfferTypeCounts = offerTypes;
+                ViewBag.OfferTypes = new SelectList(offerTypes.Select(o => o.Name).Prepend("All"));
 
                 var typeOfAqars = context.TypesOfAqar
                     .AsNoTracking()
-                    .Select(t => t.Name)
+                    .Select(t => new
+                    {
+                        t.Name,
+                        Count = context.Aqars.Count(a => !a.SoftDelete && a.Type == t.Id)
+                    })
                     .ToList();
-                ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Prepend("All"));
+                ViewBag.TypeCounts = typeOfAqars;
+                ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Select(t => t.Name).Prepend("All"));
+                ViewBag.AllAqarsCount = context.Aqars.AsNoTracking().Count(a => !a.SoftDelete);
+                ViewBag.Targets = new SelectList(GetTargetLookupValues(), target);
+                ViewBag.Regions = new SelectList(GetRegionLookupValues(), region);
 
                 ViewBag.SelectedOfferType = offerType;
                 ViewBag.SelectedTypeOfAqar = typeOfAqar;
+                ViewBag.SelectedRegion = region ?? "All";
+                ViewBag.SelectedTarget = target ?? "All";
+                ViewBag.SelectedMinArea = minArea;
+                ViewBag.SelectedMaxArea = maxArea;
+                ViewBag.SelectedMinPrice = minPrice;
+                ViewBag.SelectedMaxPrice = maxPrice;
+                ViewBag.FeaturedOnly = featuredOnly;
 
                 return View(paginatedAqars);
             }
@@ -214,9 +286,10 @@ namespace Mohandseto.Controllers
             }
         }
         [HttpGet]
+        [Authorize]
         public IActionResult Marketing()
         {
-            ViewBag.States = new SelectList(offertype.GetAll(), "Id", "Name");
+            PopulateMarketingRequestDropdowns();
             //var actionList = new List<SelectListItem>
             //{
             //    new SelectListItem { Value = "قيد التنفيذ", Text = "قيد التنفيذ" },
@@ -231,17 +304,141 @@ namespace Mohandseto.Controllers
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public IActionResult Marketing(Marketing marketingData)
         {
+            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            marketingData.UserId = user?.Id;
+            marketingData.Name = user?.UserName ?? marketingData.Name;
+            marketingData.phone = user?.PhoneNumber ?? marketingData.phone;
+            marketingData.Address = user?.Address ?? marketingData.Address;
+            marketingData.states = string.IsNullOrWhiteSpace(marketingData.Target) ? marketingData.states : marketingData.Target;
+
+            ModelState.Remove("Name");
+            ModelState.Remove("phone");
+            ModelState.Remove("Address");
+            ModelState.Remove("states");
+
             if (!ModelState.IsValid)
             {
-                ViewBag.States = new SelectList(offertype.GetAll(), "Name", "Name");
+                PopulateMarketingRequestDropdowns(marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
                 return View(marketingData);
             }
 
+            marketingData.Action = "لم يتم الاتفاق";
+            marketingData.CreatedAt = DateTime.Now;
             marketing.Add(marketingData);
             marketing.save();
-            return RedirectToAction("Aqarsell");
+            TempData["MarketingRequestSuccess"] = "تم إرسال طلب التسويق بنجاح، وسيقوم فريق الإدارة بمراجعته والتواصل معك.";
+            return RedirectToAction("Marketing");
+        }
+
+        [HttpGet]
+        [Authorize]
+        public IActionResult PurchaseRequests(int page = 1, int pageSize = 8)
+        {
+            var userId = userManager.GetUserId(User);
+            pageSize = Math.Clamp(pageSize, 4, 24);
+            var query = context.PurchaseRequests
+                .AsNoTracking()
+                .Include(item => item.Interests)
+                .Where(item => !item.SoftDelete && item.IsVisible)
+                .OrderByDescending(item => item.CreatedAt)
+                .ThenByDescending(item => item.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.CurrentUserId = userId;
+
+            return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        }
+
+        [HttpGet]
+        [Authorize]
+        public IActionResult PurchaseRequest()
+        {
+            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            ViewBag.OfferTypes = new SelectList(context.OfferType.AsNoTracking().Select(item => item.Name).ToList());
+            ViewBag.TypeOfAqars = new SelectList(context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList());
+            ViewBag.Regions = new SelectList(GetRegionLookupValues());
+            ViewBag.CurrentUser = user;
+            return View(new PurchaseRequest());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public IActionResult PurchaseRequest(PurchaseRequest request)
+        {
+            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            request.UserId = user?.Id;
+            request.Name = user?.UserName ?? request.Name;
+            request.Phone = user?.PhoneNumber ?? request.Phone;
+            request.Email = user?.Email ?? request.Email;
+
+            ModelState.Remove("Name");
+            ModelState.Remove("Phone");
+            ModelState.Remove("Email");
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.OfferTypes = new SelectList(context.OfferType.AsNoTracking().Select(item => item.Name).ToList());
+                ViewBag.TypeOfAqars = new SelectList(context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList());
+                ViewBag.Regions = new SelectList(GetRegionLookupValues());
+                ViewBag.CurrentUser = user;
+                return View(request);
+            }
+
+            request.CreatedAt = DateTime.Now;
+            request.Status = "قيد التنفيذ";
+            request.IsVisible = false;
+            context.PurchaseRequests.Add(request);
+            context.SaveChanges();
+
+            TempData["PurchaseRequestSuccess"] = "تم إرسال طلب الشراء بنجاح. سيظهر ضمن الطلبات بعد مراجعة الإدارة.";
+            return RedirectToAction("PurchaseRequests");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public IActionResult TogglePurchaseRequestInterest(int id)
+        {
+            var userId = userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(userId)) return Challenge();
+
+            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id && !item.SoftDelete && item.IsVisible);
+            if (request == null) return NotFound();
+
+            var existingInterest = context.PurchaseRequestInterests
+                .FirstOrDefault(item => item.PurchaseRequestId == id && item.UserId == userId);
+
+            if (existingInterest == null)
+            {
+                context.PurchaseRequestInterests.Add(new PurchaseRequestInterest
+                {
+                    PurchaseRequestId = id,
+                    UserId = userId,
+                    CreatedAt = DateTime.Now
+                });
+                TempData["PurchaseRequestSuccess"] = "تم تسجيل اهتمامك بالطلب، وستظهر بياناتك للإدارة للتواصل.";
+            }
+            else
+            {
+                context.PurchaseRequestInterests.Remove(existingInterest);
+                TempData["PurchaseRequestSuccess"] = "تم إلغاء اهتمامك بهذا الطلب.";
+            }
+
+            context.SaveChanges();
+            return RedirectToAction("PurchaseRequests");
         }
 
         public IActionResult GetAqarbyArea(int AqarArea, int page = 1, int pageSize = 6)
@@ -253,7 +450,10 @@ namespace Mohandseto.Controllers
                 .Include(a => a.offerType)
                 .Include(a => a.TypesOfAqar)
                 .Where(a => a.Area == AqarArea && !a.SoftDelete)
-                .OrderByDescending(a => a.PostDate)
+                .OrderByDescending(a => a.IsFeatured)
+                .ThenBy(a => a.TargetRank)
+                .ThenBy(a => a.TypeRank)
+                .ThenByDescending(a => a.PostDate)
                 .ThenByDescending(a => a.Id);
 
             int totalItems = query.Count();
@@ -505,7 +705,7 @@ namespace Mohandseto.Controllers
         {
             if (!ModelState.IsValid)
             {
-                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId);
+                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
                 return View("AddAqar", AqarData);
             }
 
@@ -570,6 +770,10 @@ namespace Mohandseto.Controllers
                     State = AqarData.State,
                     EndDate = AqarData.EndDate,
                     Price = AqarData.Price,
+                    IsFeatured = AqarData.IsFeatured,
+                    TypeRank = AqarData.TypeRank,
+                    TargetRank = AqarData.TargetRank,
+                    RegionRank = AqarData.RegionRank,
                     PartnerId = AqarData.PartnerId,
                     VideoFile = videoPath, // Save the relative path of the video
                     PostDate = DateTime.Now, // Added timestamp
@@ -600,25 +804,76 @@ namespace Mohandseto.Controllers
                 if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
 
                 ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
-                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId);
+                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
                 return View("AddAqar", AqarData);
             }
         }
 
-        private void PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null)
+        private void PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
             ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
             ViewBag.types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
             ViewBag.offertype = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
             ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
+            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
+            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
         }
 
-        private void PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null)
+        private void PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
             ViewBag.Types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
             ViewBag.OfferTypes = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
             ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
             ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
+            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
+            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+        }
+
+        private void PopulateMarketingRequestDropdowns(string? selectedType = null, string? selectedTarget = null, string? selectedRegion = null)
+        {
+            ViewBag.Types = new SelectList(types.GetAll().Select(item => item.Name), selectedType);
+            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
+            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+        }
+
+        private List<string> GetTargetLookupValues()
+        {
+            var values = context.AqarTargets
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.Name)
+                .Select(item => item.Name)
+                .ToList();
+
+            return values.Any()
+                ? values
+                : context.Aqars.AsNoTracking()
+                    .Where(item => !item.SoftDelete && item.Target != null && item.Target != "")
+                    .Select(item => item.Target)
+                    .Distinct()
+                    .OrderBy(item => item)
+                    .ToList();
+        }
+
+        private List<string> GetRegionLookupValues()
+        {
+            var values = context.AqarRegions
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.Name)
+                .Select(item => item.Name)
+                .ToList();
+
+            return values.Any()
+                ? values
+                : context.Aqars.AsNoTracking()
+                    .Where(item => !item.SoftDelete && item.Region != null && item.Region != "")
+                    .Select(item => item.Region)
+                    .Distinct()
+                    .OrderBy(item => item)
+                    .ToList();
         }
 
         private async Task CleanupFiles(string[] filePaths)
@@ -717,7 +972,10 @@ namespace Mohandseto.Controllers
                 .Include(a => a.offerType)
                 .Include(a => a.TypesOfAqar)
                 .Where(a => !a.SoftDelete)
-                .OrderByDescending(a => a.PostDate)
+                .OrderByDescending(a => a.IsFeatured)
+                .ThenBy(a => a.TargetRank)
+                .ThenBy(a => a.TypeRank)
+                .ThenByDescending(a => a.PostDate)
                 .ThenByDescending(a => a.Id);
 
             int totalItems = query.Count();
@@ -856,7 +1114,7 @@ namespace Mohandseto.Controllers
 
             try
             {
-                PopulateUpdateAqarLookups(aqarEntity.Type, aqarEntity.OfferType, aqarEntity.State, aqarEntity.PartnerId);
+                PopulateUpdateAqarLookups(aqarEntity.Type, aqarEntity.OfferType, aqarEntity.State, aqarEntity.PartnerId, aqarEntity.Target, aqarEntity.Region);
 
                 var viewModel = new UpdateAqarViewModel
                 {
@@ -874,6 +1132,10 @@ namespace Mohandseto.Controllers
                     State = aqarEntity.State,
                     EndDate = aqarEntity.EndDate,
                     Price = aqarEntity.Price,
+                    IsFeatured = aqarEntity.IsFeatured,
+                    TypeRank = aqarEntity.TypeRank,
+                    TargetRank = aqarEntity.TargetRank,
+                    RegionRank = aqarEntity.RegionRank,
 
                     //Image1 = aqarEntity.Image1,
                     //Image2 = aqarEntity.Image2,
@@ -906,7 +1168,7 @@ namespace Mohandseto.Controllers
 
             if (!ModelState.IsValid)
             {
-                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId);
+                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
 
@@ -973,6 +1235,10 @@ namespace Mohandseto.Controllers
                 entity.Description = model.Description;
                 entity.EndDate = model.EndDate;
                 entity.Price = model.Price;
+                entity.IsFeatured = model.IsFeatured;
+                entity.TypeRank = model.TypeRank;
+                entity.TargetRank = model.TargetRank;
+                entity.RegionRank = model.RegionRank;
                 entity.EndDate = entity.EndDate;
                 entity.PostDate = entity.PostDate;
                 if (!string.IsNullOrEmpty(videoPath))
@@ -1007,7 +1273,7 @@ namespace Mohandseto.Controllers
 
                 if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
 
-                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId);
+                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
         }

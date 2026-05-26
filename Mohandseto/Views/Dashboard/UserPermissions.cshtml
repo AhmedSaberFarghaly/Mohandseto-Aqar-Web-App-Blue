@@ -1,0 +1,42 @@
+@model Mohandseto.ViewModel.UserPermissionsViewModel
+@{
+    Layout = "_DashboardLayout";
+    var users = ViewBag.Users;
+}
+
+<div class="page-inner">
+    <h3 class="mb-3">صلاحيات المستخدمين</h3>
+    <form asp-action="UserPermissions" asp-controller="Dashboard" method="get" class="mb-3">
+        <select name="userId" class="form-select" onchange="this.form.submit()">
+            @foreach (var user in users)
+            {
+                <option value="@user.Id" selected="@(user.Id == Model.UserId)">@user.UserName - @user.Email</option>
+            }
+        </select>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(Model.UserId))
+    {
+        <form asp-action="SaveUserPermissions" asp-controller="Dashboard" method="post">
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-primary"><tr class="text-center"><th>القسم</th><th>عرض</th><th>إضافة</th><th>تعديل</th><th>حذف</th></tr></thead>
+                    <tbody>
+                        @foreach (var feature in Model.Permissions)
+                        {
+                            <tr class="text-center">
+                                <td class="fw-bold">@feature.Key</td>
+                                @foreach (var action in feature.Value)
+                                {
+                                    var fieldName = $"perm_{feature.Key}_{action.Key}";
+                                    <td><input type="checkbox" name="@fieldName" checked="@action.Value" /></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ الصلاحيات</button>
+        </form>
+    }
+</div>

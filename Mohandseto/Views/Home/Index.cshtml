@@ -1,6 +1,7 @@
-﻿@{
+@{
     ViewData["Title"] = "Home Page";
     Layout = "_AdvancedLayout";
+    var adSlides = ViewData["AdSlides"] as List<Mohandseto.Models.AdSlide> ?? new List<Mohandseto.Models.AdSlide>();
 }
 @* <h1>Hello In Mohandseto Web Site</h1> *@
 <style>
@@ -10,7 +11,7 @@
         overflow: hidden;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         background-color: #ffffff;
-        border-left: 5px solid #2eca6a;
+        border-left: 5px solid #2A6BC1;
     }
 
         .card-box-c:hover {
@@ -36,96 +37,119 @@
         font-size: 1rem;
     }
 
+    .home-section-title {
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .home-section-title .title-box {
+        min-width: 0;
+    }
+
+    .home-section-title .title-a {
+        margin-bottom: 0;
+        line-height: 1.15;
+    }
+
+    .home-section-title .title-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .home-section-title .title-link a {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 575.98px) {
+        .home-section-title {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: .75rem;
+            width: 100%;
+            margin-bottom: 1.75rem;
+        }
+
+        .home-section-title .title-box {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .home-section-title .title-a {
+            font-size: 1.45rem;
+            line-height: 1.2;
+            max-width: none;
+            white-space: nowrap;
+        }
+
+        .home-section-title .title-link {
+            flex: 0 0 auto;
+        }
+
+        .home-section-title .title-link a {
+            font-size: .98rem;
+            line-height: 1;
+            gap: .35rem;
+            white-space: nowrap;
+        }
+    }
+
+    @@media (max-width: 380px) {
+        .home-section-title .title-a {
+            font-size: 1.32rem;
+        }
+
+        .home-section-title .title-link a {
+            font-size: .92rem;
+        }
+    }
+
     /* Rounded header styles are already applied via Bootstrap classes like .rounded-top */
 </style>
 <!--/ Carousel Star /-->
+@{
+    var fallbackSlides = new[]
+    {
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-1.jpg", Title = "Sale", Subtitle = "مدينة السادات , المنوفية" },
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-2.jpg", Title = "Rent", Subtitle = "مدينة السادات, المنوفية" },
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-3.jpg", Title = "Marketing", Subtitle = "مدينة السادات , المنوفية" }
+    };
+    var slides = adSlides.Any() ? adSlides : fallbackSlides.ToList();
+}
 <div class="intro intro-carousel">
     <div id="carousel" class="owl-carousel owl-theme">
-        @* <img class="carousel-item-a intro-item bg-image" style="background-image" src="/Templete/img/slide-1.jpg" /> *@
-
-        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-1.jpg")');">
-            @* <img class="carousel-item-a intro-item bg-image" style="background-image" src="/Templete/img/slide-1.jpg" /> *@
-            <div class="overlay overlay-a"></div>
-            <div class="intro-content display-table">
-                <div class="table-cell">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-lg-8">
-                                <div class="intro-body">
-                                    <p class="intro-title-top">
-                                       مدينة السادات , المنوفية
-                                        <br> 600
-                                    </p>
-                                    <h1 class="intro-title mb-4">
-                                        <span class="color-b">Sale </span> 
-                                        <br> Mohandseto Aqar
-                                    </h1>
-                                    <p class="intro-subtitle intro-price">
-                                        <a href="#"><span class="price-a">  بيع | عقارات</span></a>
-                                    </p>
+        @foreach (var slide in slides)
+        {
+            <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content(slide.ImageUrl)');">
+                <div class="overlay overlay-a"></div>
+                <div class="intro-content display-table">
+                    <div class="table-cell">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="intro-body">
+                                        <p class="intro-title-top">@slide.Subtitle</p>
+                                        <h1 class="intro-title mb-4">
+                                            <span class="color-b">@slide.Title</span>
+                                            <br> Mohandseto Aqar
+                                        </h1>
+                                        <p class="intro-subtitle intro-price">
+                                            <a href="@(string.IsNullOrWhiteSpace(slide.LinkUrl) ? Url.Action("Aqarsell", "Aqar") : slide.LinkUrl)">
+                                                <span class="price-a">استكشف الآن</span>
+                                            </a>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-2.jpg")');">
-            @* <img style="background-image" src="/Templete/img/slide-2.jpg" /> *@
-            <div class="overlay overlay-a"></div>
-        <div class="intro-content display-table">
-            <div class="table-cell">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-lg-8">
-                            <div class="intro-body">
-                                <p class="intro-title-top">
-                                        مدينة السادات, المنوفية
-                                    <br> 625
-                                </p>
-                                <h1 class="intro-title mb-4">
-                                    <span class="color-b">Rent </span> 
-                                    <br> Mohandseto Aqar
-                                </h1>
-                                <p class="intro-subtitle intro-price">
-                                    <a href="#"><span class="price-a">  ايجار | عقارات</span></a>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        }
     </div>
-    @* style="background-image: url(~/wwwroot/Templete/img/slide-1.jpg) *@
-    <div class="carousel-item-a intro-item bg-image" style="background-image: url('@Url.Content("~/Templete/img/slide-3.jpg")');">
-            @* <img style="background-image" src="/Templete/img/slide-3.jpg" /> *@
-            <div class="overlay overlay-a"></div>
-    <div class="intro-content display-table">
-        <div class="table-cell">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-8">
-                        <div class="intro-body">
-                            <p class="intro-title-top">
-                                        مدينة السادات , المنوفية
-                                <br> 78345
-                            </p>
-                            <h1 class="intro-title mb-4">
-                                        <span class="color-b">Marketing </span>
-                                <br> Mohandseto Aqar
-                            </h1>
-                            <p class="intro-subtitle intro-price">
-                                <a href="#"><span class="price-a"> تسويق | عقارات</span></a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-</div>
 </div>
 <!--/ Carousel end /-->
 <!--/ Services Star /-->
@@ -133,7 +157,7 @@
     <div class="container">
         <div class="row">
             <div class="col-md-12">
-                <div class="title-wrap d-flex justify-content-between">
+                <div class="title-wrap home-section-title d-flex justify-content-between">
                     <div class="title-box">
                         <h2 class="title-a">خدماتنا</h2>
                     </div>
@@ -298,7 +322,7 @@
     <div class="container">
         <div class="row">
             <div class="col-md-12">
-                <div class="title-wrap d-flex justify-content-between">
+                <div class="title-wrap home-section-title d-flex justify-content-between">
                     <div class="title-box">
                         <h2 class="title-a">أفضل العقارات</h2>
                     </div>

@@ -1,0 +1,110 @@
+@model List<Mohandseto.Models.AdSlide>
+@{
+    Layout = "_DashboardLayout";
+}
+
+<div class="page-inner" dir="rtl">
+    <h3 class="mb-3">إدارة سلايدر الصفحة الرئيسية</h3>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="SaveAdSlide" asp-controller="Dashboard" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">العنوان</label>
+                        <input name="Title" class="form-control" placeholder="عنوان السلايدر" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">وصف مختصر</label>
+                        <input name="Subtitle" class="form-control" placeholder="رسالة تظهر فوق الصورة" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">رفع صورة السلايدر</label>
+                        <input name="ImageFile" type="file" accept="image/*" class="form-control" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">الترتيب</label>
+                        <input name="DisplayOrder" type="number" class="form-control" value="0" />
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" type="submit">إضافة</button>
+                    </div>
+                    <div class="col-md-9">
+                        <label class="form-label">الرابط عند الضغط</label>
+                        <input name="LinkUrl" class="form-control" placeholder="/Aqar/AqarSell أو رابط خارجي" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <label class="form-check">
+                            <input name="IsActive" value="true" type="checkbox" checked /> مفعل
+                        </label>
+                    </div>
+                </div>
+                <div data-upload-progress class="mt-3" hidden>
+                    <div class="progress" style="height: 24px;">
+                        <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+                    </div>
+                    <div data-upload-status class="alert alert-info mt-3" hidden></div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-primary">
+                <tr class="text-center">
+                    <th>معاينة</th>
+                    <th>البيانات</th>
+                    <th>الصورة والرابط</th>
+                    <th>الترتيب</th>
+                    <th>مفعل</th>
+                    <th>حفظ</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center p-4">لا توجد صور سلايدر حالياً.</td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr class="text-center">
+                        <form asp-action="SaveAdSlide" asp-controller="Dashboard" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
+                            <input type="hidden" name="Id" value="@item.Id" />
+                            <input type="hidden" name="ImageUrl" value="@item.ImageUrl" />
+                            <td>
+                                <img src="@item.ImageUrl" alt="@item.Title" style="width:100px;height:60px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async" />
+                            </td>
+                            <td>
+                                <input name="Title" value="@item.Title" class="form-control form-control-sm" required />
+                                <input name="Subtitle" value="@item.Subtitle" class="form-control form-control-sm mt-1" />
+                            </td>
+                            <td>
+                                <input name="ImageFile" type="file" accept="image/*" class="form-control form-control-sm" />
+                                <small class="d-block text-muted mt-1">@item.ImageUrl</small>
+                                <input name="LinkUrl" value="@item.LinkUrl" class="form-control form-control-sm mt-1" />
+                                <div data-upload-progress class="mt-2" hidden>
+                                    <div class="progress" style="height: 20px;">
+                                        <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+                                    </div>
+                                    <div data-upload-status class="alert alert-info mt-2 mb-0" hidden></div>
+                                </div>
+                            </td>
+                            <td><input name="DisplayOrder" value="@item.DisplayOrder" type="number" class="form-control form-control-sm" /></td>
+                            <td><input name="IsActive" value="true" type="checkbox" checked="@item.IsActive" /></td>
+                            <td><button class="btn btn-primary btn-sm" type="submit">حفظ</button></td>
+                            <td><a asp-action="DeleteAdSlide" asp-controller="Dashboard" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">حذف</a></td>
+                        </form>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Templete/js/upload-progress.js"></script>
+}

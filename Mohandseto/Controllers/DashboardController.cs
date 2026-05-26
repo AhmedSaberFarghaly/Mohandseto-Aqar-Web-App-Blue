@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Mohandseto.Models;
 using Mohandseto.Repository.FeedBackRepository;
 using Mohandseto.Repository.MarketingRepository;
@@ -12,6 +13,7 @@ using Mohandseto.Repository.OwnersRepository;
 using Mohandseto.Repository.StateRepository;
 using Mohandseto.Repository.TypesofAqarRepository;
 using Mohandseto.ViewModel;
+using System.Text.Json;
 
 namespace Mohandseto.Controllers
 {
@@ -28,6 +30,8 @@ namespace Mohandseto.Controllers
         private readonly UserManager<ApplicationIdentityUser> userManager;
         private readonly IMarketingRepository marketing;
         private readonly Context context;
+        private readonly IWebHostEnvironment webHostEnvironment;
+        private readonly IMemoryCache cache;
 
         public DashboardController(
                                    IOwnersRepository owners,
@@ -38,7 +42,9 @@ namespace Mohandseto.Controllers
                                    IOfferTypeRepository offertype,
                                    UserManager<ApplicationIdentityUser> userManager,
                                    IMarketingRepository marketing,
-                                   Context context
+                                   Context context,
+                                   IWebHostEnvironment webHostEnvironment,
+                                   IMemoryCache cache
             )
         {
             this.owners = owners;
@@ -50,6 +56,8 @@ namespace Mohandseto.Controllers
             this.userManager = userManager;
             this.marketing = marketing;
             this.context = context;
+            this.webHostEnvironment = webHostEnvironment;
+            this.cache = cache;
         }
         public async Task<IActionResult> IndexAsync()
         {
@@ -335,7 +343,111 @@ namespace Mohandseto.Controllers
             ViewBag.Types = types.GetAll();
             ViewBag.offerTypes = offertype.GetAll();
             ViewBag.States = states.GetAll();
+            ViewBag.Targets = context.AqarTargets
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.Name)
+                .ToList();
+            ViewBag.Regions = context.AqarRegions
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.Name)
+                .ToList();
             return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult AddTarget(AqarTarget target)
+        {
+            if (!string.IsNullOrWhiteSpace(target.Name))
+            {
+                target.Name = target.Name.Trim();
+                context.AqarTargets.Add(target);
+                context.SaveChanges();
+                ClearLookupCache();
+            }
+
+            return RedirectToAction("navigation");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult UpdateTarget(AqarTarget target)
+        {
+            var existing = context.AqarTargets.FirstOrDefault(item => item.Id == target.Id && !item.SoftDelete);
+            if (existing == null) return NotFound();
+
+            existing.Name = target.Name.Trim();
+            existing.DisplayOrder = target.DisplayOrder;
+            context.SaveChanges();
+            ClearLookupCache();
+            return RedirectToAction("navigation");
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult DeleteTarget(int id)
+        {
+            var target = context.AqarTargets.FirstOrDefault(item => item.Id == id);
+            if (target == null) return NotFound();
+
+            target.SoftDelete = true;
+            context.SaveChanges();
+            ClearLookupCache();
+            return RedirectToAction("navigation");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult AddRegion(AqarRegion region)
+        {
+            if (!string.IsNullOrWhiteSpace(region.Name))
+            {
+                region.Name = region.Name.Trim();
+                context.AqarRegions.Add(region);
+                context.SaveChanges();
+                ClearLookupCache();
+            }
+
+            return RedirectToAction("navigation");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult UpdateRegion(AqarRegion region)
+        {
+            var existing = context.AqarRegions.FirstOrDefault(item => item.Id == region.Id && !item.SoftDelete);
+            if (existing == null) return NotFound();
+
+            existing.Name = region.Name.Trim();
+            existing.DisplayOrder = region.DisplayOrder;
+            context.SaveChanges();
+            ClearLookupCache();
+            return RedirectToAction("navigation");
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult DeleteRegion(int id)
+        {
+            var region = context.AqarRegions.FirstOrDefault(item => item.Id == id);
+            if (region == null) return NotFound();
+
+            region.SoftDelete = true;
+            context.SaveChanges();
+            ClearLookupCache();
+            return RedirectToAction("navigation");
+        }
+
+        private void ClearLookupCache()
+        {
+            cache.Remove("lookups:aqar-targets");
+            cache.Remove("lookups:aqar-regions");
         }
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult AddType()
@@ -514,8 +626,10 @@ namespace Mohandseto.Controllers
             pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.Marketing
                 .AsNoTracking()
+                .Include(item => item.ApplicationIdentityUsers)
                 .Where(item => !item.softDelete)
-                .OrderByDescending(item => item.Id);
+                .OrderByDescending(item => item.CreatedAt)
+                .ThenByDescending(item => item.Id);
 
             int totalItems = query.Count();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
@@ -552,9 +666,340 @@ namespace Mohandseto.Controllers
             return RedirectToAction("AllMarketingRequest");
         }
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateStateOfMarketingRequest(int Id ,string NewState)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UpdateStateOfMarketingRequest(int Id, string NewState)
         {
-            return View();
+            var request = context.Marketing.FirstOrDefault(item => item.Id == Id && !item.softDelete);
+            if (request == null) return NotFound();
+
+            request.Action = string.IsNullOrWhiteSpace(NewState) ? request.Action : NewState.Trim();
+            request.UpdatedAt = DateTime.Now;
+            context.SaveChanges();
+            return RedirectToAction("AllMarketingRequest");
+        }
+
+        //******************************** Purchase Requests *************************
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult AllPurchaseRequests(int page = 1, int pageSize = 10, string status = "All")
+        {
+            pageSize = Math.Clamp(pageSize, 5, 50);
+
+            var query = context.PurchaseRequests
+                .AsNoTracking()
+                .Include(item => item.ApplicationIdentityUsers)
+                .Include(item => item.Interests)
+                    .ThenInclude(item => item.ApplicationIdentityUsers)
+                .Where(item => !item.SoftDelete);
+
+            if (!string.Equals(status, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(item => item.Status == status);
+            }
+
+            query = query.OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.SelectedStatus = status;
+
+            return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult UpdatePurchaseRequest(int id, string status, bool isVisible, string? adminNote)
+        {
+            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id && !item.SoftDelete);
+            if (request == null) return NotFound();
+
+            request.Status = string.IsNullOrWhiteSpace(status) ? request.Status : status.Trim();
+            request.IsVisible = isVisible;
+            request.AdminNote = adminNote;
+            request.UpdatedAt = DateTime.Now;
+            context.SaveChanges();
+
+            return RedirectToAction("AllPurchaseRequests");
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult SoftDeletePurchaseRequest(int id)
+        {
+            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id);
+            if (request == null) return NotFound();
+
+            request.SoftDelete = true;
+            request.UpdatedAt = DateTime.Now;
+            context.SaveChanges();
+            return RedirectToAction("AllPurchaseRequests");
+        }
+
+        [Authorize(Roles = "Admin")]
+        public IActionResult HardDeletePurchaseRequest(int id)
+        {
+            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id);
+            if (request == null) return NotFound();
+
+            context.PurchaseRequests.Remove(request);
+            context.SaveChanges();
+            return RedirectToAction("AllPurchaseRequests");
+        }
+
+        //******************************** Slider *************************
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult AdSlides(int page = 1, int pageSize = 10)
+        {
+            pageSize = Math.Clamp(pageSize, 5, 50);
+            var query = context.AdSlides
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenByDescending(item => item.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+
+            return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> SaveAdSlide(AdSlide slide, IFormFile? imageFile)
+        {
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                ModelState.Remove(nameof(slide.ImageUrl));
+            }
+
+            if (imageFile == null && string.IsNullOrWhiteSpace(slide.ImageUrl))
+            {
+                ModelState.AddModelError(nameof(slide.ImageUrl), "اختر صورة للسلايدر أو أضف رابط صورة.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return RedirectToAction("AdSlides");
+            }
+
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                slide.ImageUrl = await SaveDashboardImage(imageFile, "photos/slider");
+            }
+
+            if (slide.Id == 0)
+            {
+                slide.CreatedAt = DateTime.Now;
+                context.AdSlides.Add(slide);
+            }
+            else
+            {
+                var existing = context.AdSlides.FirstOrDefault(item => item.Id == slide.Id && !item.SoftDelete);
+                if (existing == null) return NotFound();
+
+                existing.Title = slide.Title;
+                existing.Subtitle = slide.Subtitle;
+                if (!string.IsNullOrWhiteSpace(slide.ImageUrl))
+                {
+                    existing.ImageUrl = slide.ImageUrl;
+                }
+                existing.LinkUrl = slide.LinkUrl;
+                existing.DisplayOrder = slide.DisplayOrder;
+                existing.IsActive = slide.IsActive;
+                existing.UpdatedAt = DateTime.Now;
+            }
+
+            context.SaveChanges();
+            return RedirectToAction("AdSlides");
+        }
+
+        private async Task<string> SaveDashboardImage(IFormFile file, string folderPath)
+        {
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".webp",
+                ".gif"
+            };
+
+            var extension = Path.GetExtension(file.FileName);
+            if (!allowedExtensions.Contains(extension))
+            {
+                throw new InvalidOperationException("نوع الصورة غير مدعوم.");
+            }
+
+            const long maxBytes = 15 * 1024 * 1024;
+            if (file.Length > maxBytes)
+            {
+                throw new InvalidOperationException("حجم الصورة كبير جداً.");
+            }
+
+            string uploadsRoot = Path.Combine(webHostEnvironment.WebRootPath, folderPath);
+            Directory.CreateDirectory(uploadsRoot);
+
+            string safeFileName = Path.GetFileNameWithoutExtension(file.FileName);
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+            {
+                safeFileName = safeFileName.Replace(invalid, '-');
+            }
+
+            string uniqueFileName = $"{Guid.NewGuid():N}_{safeFileName}{extension}";
+            string filePath = Path.Combine(uploadsRoot, uniqueFileName);
+
+            await using var stream = new FileStream(filePath, FileMode.Create);
+            await file.CopyToAsync(stream);
+
+            return "/" + Path.Combine(folderPath, uniqueFileName).Replace("\\", "/");
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult DeleteAdSlide(int id)
+        {
+            var slide = context.AdSlides.FirstOrDefault(item => item.Id == id);
+            if (slide == null) return NotFound();
+
+            slide.SoftDelete = true;
+            slide.UpdatedAt = DateTime.Now;
+            context.SaveChanges();
+            return RedirectToAction("AdSlides");
+        }
+
+        //******************************** Permissions *************************
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UserPermissions(string? userId)
+        {
+            var users = await userManager.Users
+                .AsNoTracking()
+                .OrderBy(item => item.UserName)
+                .Select(item => new { item.Id, item.UserName, item.Email, item.PermissionsJson })
+                .ToListAsync();
+
+            ViewBag.Users = users;
+            var selected = string.IsNullOrWhiteSpace(userId)
+                ? users.FirstOrDefault()
+                : users.FirstOrDefault(item => item.Id == userId);
+
+            if (selected == null)
+            {
+                return View(new UserPermissionsViewModel());
+            }
+
+            return View(new UserPermissionsViewModel
+            {
+                UserId = selected.Id,
+                UserName = selected.UserName ?? selected.Email ?? "User",
+                Email = selected.Email,
+                Permissions = BuildPermissions(selected.PermissionsJson)
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SaveUserPermissions(string userId, IFormCollection form)
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+
+            var permissions = EmptyPermissions();
+            foreach (var feature in permissions.Keys.ToList())
+            {
+                foreach (var action in permissions[feature].Keys.ToList())
+                {
+                    permissions[feature][action] = form.ContainsKey($"perm_{feature}_{action}");
+                }
+            }
+
+            user.PermissionsJson = JsonSerializer.Serialize(permissions);
+            await userManager.UpdateAsync(user);
+            return RedirectToAction("UserPermissions", new { userId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult UpdateAqarRank(int id, int typeRank, int targetRank, int regionRank, bool isFeatured)
+        {
+            var entity = context.Aqars.FirstOrDefault(item => item.Id == id && !item.SoftDelete);
+            if (entity == null) return NotFound();
+
+            entity.TypeRank = typeRank;
+            entity.TargetRank = targetRank;
+            entity.RegionRank = regionRank;
+            entity.IsFeatured = isFeatured;
+            context.SaveChanges();
+            return RedirectToAction("AllAqars", "Aqar");
+        }
+
+        private static Dictionary<string, Dictionary<string, bool>> BuildPermissions(string? json)
+        {
+            var permissions = EmptyPermissions();
+            if (string.IsNullOrWhiteSpace(json)) return permissions;
+
+            try
+            {
+                var saved = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, bool>>>(json);
+                if (saved == null) return permissions;
+
+                foreach (var feature in permissions.Keys.ToList())
+                {
+                    if (!saved.TryGetValue(feature, out var featurePermissions)) continue;
+                    foreach (var action in permissions[feature].Keys.ToList())
+                    {
+                        if (featurePermissions.TryGetValue(action, out var allowed))
+                        {
+                            permissions[feature][action] = allowed;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                return permissions;
+            }
+
+            return permissions;
+        }
+
+        private static Dictionary<string, Dictionary<string, bool>> EmptyPermissions()
+        {
+            string[] features =
+            [
+                "dashboard",
+                "properties",
+                "adSlides",
+                "purchaseRequests",
+                "marketingRequests",
+                "users",
+                "partners",
+                "owners",
+                "feedback",
+                "lookups"
+            ];
+            string[] actions = ["view", "add", "edit", "delete"];
+
+            return features.ToDictionary(
+                feature => feature,
+                feature => actions.ToDictionary(action => action, _ => false));
         }
 
     }

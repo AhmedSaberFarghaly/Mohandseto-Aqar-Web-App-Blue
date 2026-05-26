@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService AuthorizationService
 
 @{
@@ -15,13 +15,15 @@
 
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
-            <thead class="table-success">
+            <thead class="table-primary">
                 <tr class="text-center">
                     <th>TYPE</th>
                     <th>AREA</th>
                     <th>PRICE</th>
                     <th>Region</th>
                     <th>NoOfAqar</th>
+                    <th>Featured</th>
+                    <th>Ranks</th>
                     <th>PostDate</th>
                     <th>EndDate</th>
                     <th>Update</th>
@@ -36,7 +38,7 @@
                 @if (Model == null || !Model.Any())
                 {
                     <tr>
-                        <td colspan="@(User.IsInRole("Admin") ? 10 : 9)" class="text-center text-muted">
+                        <td colspan="@(User.IsInRole("Admin") ? 12 : 11)" class="text-center text-muted">
                             لا توجد عقارات للعرض
                         </td>
                     </tr>
@@ -51,6 +53,22 @@
                             <td>@item.Price</td>
                             <td>@item.Region</td>
                             <td>@item.NoOfAqar</td>
+                            <td>@(item.IsFeatured ? "Yes" : "No")</td>
+                            <td style="min-width:260px">
+                                <form asp-action="UpdateAqarRank" asp-controller="Dashboard" method="post">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <label class="form-check mb-2">
+                                        <input type="checkbox" name="isFeatured" value="true" checked="@item.IsFeatured" />
+                                        Featured
+                                    </label>
+                                    <div class="d-flex gap-2">
+                                        <input name="targetRank" value="@item.TargetRank" type="number" class="form-control form-control-sm" title="ترتيب البيع/الإيجار" />
+                                        <input name="typeRank" value="@item.TypeRank" type="number" class="form-control form-control-sm" title="ترتيب النوع" />
+                                        <input name="regionRank" value="@item.RegionRank" type="number" class="form-control form-control-sm" title="ترتيب المنطقة" />
+                                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                    </div>
+                                </form>
+                            </td>
                             <td>@item.PostDate?.ToString("yyyy-MM-dd")</td>
                             <td>@item.EndDate?.ToString("yyyy-MM-dd")</td>
                             <td><a class="btn btn-primary btn-sm" asp-action="UpdateAqar" asp-controller="Aqar" asp-route-AqarId="@item.Id">Update</a></td>

@@ -11,6 +11,7 @@ namespace Mohandseto.Models
         public string Address { get; set; }
         public string? FrontND { get; set; }
         public string? BackND { get; set; }
+        public string? PermissionsJson { get; set; }
 
         [ForeignKey("feedBack")]
         public int? FeedbackId { get; set; }

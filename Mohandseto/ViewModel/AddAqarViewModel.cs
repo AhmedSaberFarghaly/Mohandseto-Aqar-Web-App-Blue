@@ -52,6 +52,10 @@ namespace Mohandseto.ViewModel
         public DateTime? EndDate { get; set; } = DateTime.Now.AddDays(20);
         public int Price { get; set; }
         public int? EndPrice { get; set; }
+        public bool IsFeatured { get; set; } = false;
+        public int TypeRank { get; set; } = 0;
+        public int TargetRank { get; set; } = 0;
+        public int RegionRank { get; set; } = 0;
 
         [ForeignKey("partners")]
         public int? PartnerId { get; set; }

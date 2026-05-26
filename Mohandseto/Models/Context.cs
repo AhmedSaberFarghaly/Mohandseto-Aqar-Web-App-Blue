@@ -20,6 +20,11 @@ namespace Mohandseto.Models
         public virtual DbSet<Owners> owners { get; set; }
         public virtual DbSet<OurParteners> Parteners { get; set; }
         public virtual DbSet<Marketing> Marketing { get; set; }
+        public virtual DbSet<PurchaseRequest> PurchaseRequests { get; set; }
+        public virtual DbSet<PurchaseRequestInterest> PurchaseRequestInterests { get; set; }
+        public virtual DbSet<AdSlide> AdSlides { get; set; }
+        public virtual DbSet<AqarTarget> AqarTargets { get; set; }
+        public virtual DbSet<AqarRegion> AqarRegions { get; set; }
 
         public virtual DbSet<FeedBack> FeedBacks { get; set; }
        
@@ -61,6 +66,9 @@ namespace Mohandseto.Models
                 .HasIndex(a => new { a.SoftDelete, a.OfferType, a.Type });
 
             modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.IsFeatured, a.TypeRank, a.TargetRank });
+
+            modelBuilder.Entity<Aqar>()
                 .HasIndex(a => new { a.SoftDelete, a.Area });
 
             modelBuilder.Entity<AqarUser>()
@@ -71,6 +79,28 @@ namespace Mohandseto.Models
 
             modelBuilder.Entity<Marketing>()
                 .HasIndex(item => new { item.softDelete, item.Id });
+
+            modelBuilder.Entity<PurchaseRequest>()
+                .HasIndex(item => new { item.SoftDelete, item.IsVisible, item.CreatedAt });
+
+            modelBuilder.Entity<PurchaseRequestInterest>()
+                .HasIndex(item => new { item.PurchaseRequestId, item.UserId })
+                .IsUnique();
+
+            modelBuilder.Entity<PurchaseRequestInterest>()
+                .HasOne(item => item.PurchaseRequest)
+                .WithMany(item => item.Interests)
+                .HasForeignKey(item => item.PurchaseRequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<AdSlide>()
+                .HasIndex(item => new { item.SoftDelete, item.IsActive, item.DisplayOrder });
+
+            modelBuilder.Entity<AqarTarget>()
+                .HasIndex(item => new { item.SoftDelete, item.DisplayOrder });
+
+            modelBuilder.Entity<AqarRegion>()
+                .HasIndex(item => new { item.SoftDelete, item.DisplayOrder });
 
         }
         public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;

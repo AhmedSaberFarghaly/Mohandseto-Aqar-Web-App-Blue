@@ -1,11 +1,11 @@
-﻿
+
 @{
     Layout = "_DashboardLayout";
 }
 @model AddAqarViewModel
 <style>
     body {
-      background-color: #d4edda; /* Light green background */
+      background-color: #eaf2ff; /* Light green background */
     }
 
     .login-container {
@@ -17,14 +17,14 @@
         background-color: white;
     }
 
-    .btn-success {
-        background-color: #28a745; /* Success color */
+    .btn-primary {
+        background-color: #2A6BC1; /* Success color */
         border: none;
     }
 </style>
 
     <div class="login-container">
-        <h2 class="text-center mb-4 text-success">Add Aqar</h2>
+        <h2 class="text-center mb-4 text-primary">Add Aqar</h2>
         <form asp-action="Add" asp-controller="Aqar" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
             <div asp-validation-summary="All" class="text-danger"></div>
             <div class="mb-3">
@@ -64,7 +64,9 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Target" class="control-label"></label>
-                    <input asp-for="Target" class="form-control" />
+                    <select asp-for="Target" class="form-control" asp-items="ViewBag.Targets">
+                        <option value="">-- Select Target --</option>
+                    </select>
                     <span asp-validation-for="Target" class="text-danger"></span>
                 </div>
             </div>
@@ -80,7 +82,9 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Region" class="control-label"></label>
-                    <input asp-for="Region" class="form-control" />
+                    <select asp-for="Region" class="form-control" asp-items="ViewBag.Regions">
+                        <option value="">-- Select Region --</option>
+                    </select>
                     <span asp-validation-for="Region" class="text-danger"></span>
                 </div>
             </div>
@@ -201,15 +205,33 @@
                     <span asp-validation-for="Price" class="text-danger"></span>
                 </div>
             </div>
+            <div class="mb-3 form-check">
+                <input asp-for="IsFeatured" class="form-check-input" />
+                <label asp-for="IsFeatured" class="form-check-label">عقار مميز</label>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="TargetRank" class="form-label">ترتيب البيع/الإيجار</label>
+                    <input asp-for="TargetRank" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="TypeRank" class="form-label">ترتيب النوع</label>
+                    <input asp-for="TypeRank" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="RegionRank" class="form-label">ترتيب المنطقة</label>
+                    <input asp-for="RegionRank" class="form-control" />
+                </div>
+            </div>
             <div data-upload-progress class="mt-3" hidden>
                 <div class="progress" style="height: 24px;">
-                    <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+                    <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
                 </div>
                 <div data-upload-status class="alert alert-info mt-3 upload-status" hidden></div>
             </div>
-            <button type="submit" class="btn btn-success w-100">Add</button>
+            <button type="submit" class="btn btn-primary w-100">Add</button>
             <div class="mt-3 text-center">
-                <a asp-controller="Home" asp-action="Index" class="text-success">Back to Home</a>
+                <a asp-controller="Home" asp-action="Index" class="text-primary">Back to Home</a>
             </div>
         </form>
     </div>

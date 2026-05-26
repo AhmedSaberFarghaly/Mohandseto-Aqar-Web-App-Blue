@@ -1,138 +1,124 @@
-﻿@using Microsoft.AspNetCore.Authorization
-@inject IAuthorizationService AuthorizationService
-
 @{
     Layout = "_DashboardLayout";
 }
 @model List<Marketing>
 
 <style>
-    .table thead th {
-        vertical-align: middle;
-        background-color: #28a745;
-        color: white;
+    .marketing-admin-card {
+        border: 1px solid #d9e4f5;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(42, 107, 193, .08);
     }
 
-    .table tbody tr:hover {
-        background-color: #f1fff6;
+    .request-code {
+        display: inline-flex;
+        padding: .3rem .65rem;
+        border-radius: 999px;
+        background: #eaf2ff;
+        color: #2A6BC1;
+        font-weight: 800;
+        direction: ltr;
     }
 
-    .badge {
-        font-size: 1rem;
-        padding: 0.4em 0.6em;
-    }
-
-    .btn-sm i {
-        margin-right: 5px;
-    }
-
-    .my-5 {
-        margin-top: 3rem !important;
-        margin-bottom: 3rem !important;
-    }
-
-    .rounded {
-        border-radius: 10px;
-    }
-
-    .shadow-sm {
-        box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important;
-    }
-
-    .bg-light {
-        background-color: #e9ffe6 !important;
-    }
-
-    .text-muted {
-        color: #6c757d !important;
-    }
-
-    .fa-box-open {
-        color: #6c757d;
+    .info-panel {
+        background: #f7fbff;
+        border-radius: 8px;
+        padding: .85rem;
     }
 </style>
 
-<h3 class="text-center mb-4">طلبات تسويق متاحة</h3>
-
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="text-muted">Total: @ViewBag.TotalItems</span>
-        <span class="text-muted">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+<div class="page-inner" dir="rtl">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-1">إدارة طلبات التسويق</h3>
+            <p class="text-muted mb-0">طلبات تسويق العقارات المقدمة من المستخدمين.</p>
+        </div>
+        <span class="text-muted">الإجمالي: @ViewBag.TotalItems</span>
     </div>
 
     @if (Model == null || !Model.Any())
     {
-        <div class="text-center py-5 my-5 bg-light rounded shadow-sm">
-            <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
-            <h4 class="text-muted">لا توجد طلبات حالياً</h4>
-            <p class="text-secondary">عند توفر طلبات جديدة، ستظهر هنا.</p>
-            <a asp-action="Marketing" asp-controller="Aqar" class="btn btn-success mt-3">
-                <i class="fas fa-plus-circle"></i> إضافة طلب جديد
-            </a>
+        <div class="text-center py-5 bg-light rounded">
+            <h4 class="text-muted">لا توجد طلبات تسويق حالياً</h4>
         </div>
     }
     else
     {
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-dark">
-                    <tr class="text-center">
-                        <th>ID</th>
-                        <th>الاسم</th>
-                        <th>رقم العقار</th>
-                        <th>المنطقة</th>
-                        <th>الهاتف</th>
-                        <th>الحالة</th>
-                        <th>المساحة</th>
-                        
-                        <th colspan="3">الإجراءات</th>
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <th>حذف نهائي</th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr class="align-middle text-center">
-                            <td>@item.Id</td>
-                            <td>@item.Name</td>
-                            <td>@item.AqarNo</td>
-                            <td>@item.Region</td>
-                            <td>@item.phone</td>
-                            <td>@item.states</td>
-                            <td>@item.Area</td>
-                           
-                            <td>
-                                <span class="badge bg-primary">@item.Action</span>
-                            </td>
-                            <td>
-                                <a class="btn btn-outline-danger btn-sm"
-                                   asp-action="SoftDeleteMarketingRequst"
-                                   asp-controller="Dashboard" 
-                                   asp-route-Id="@item.Id">
-                                    <i class="fas fa-trash-alt"></i> حذف مؤقت
-                                </a>
-                            </td>
-                            <td>
-                                <a class="btn btn-success" asp-action="UpdateState" asp-controller="Dashboard">Update</a>
-                            </td>
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-xl-6 mb-4">
+                    <div class="marketing-admin-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="request-code">MR-@item.Id.ToString("D5")</span>
+                            <span class="badge bg-primary">@item.Action</span>
+                        </div>
+
+                        <div class="info-panel mb-3">
+                            <h6 class="text-primary mb-2">بيانات العميل</h6>
+                            <div class="row small">
+                                <div class="col-md-6 mb-2"><strong>الاسم:</strong> @item.Name</div>
+                                <div class="col-md-6 mb-2"><strong>الهاتف:</strong> @item.phone</div>
+                                <div class="col-md-6 mb-2"><strong>العنوان:</strong> @(item.Address ?? item.ApplicationIdentityUsers?.Address ?? "-")</div>
+                                <div class="col-md-6 mb-2"><strong>User ID:</strong> <span dir="ltr">@item.UserId</span></div>
+                            </div>
+                        </div>
+
+                        <div class="info-panel mb-3">
+                            <h6 class="text-primary mb-2">مواصفات العقار</h6>
+                            <div class="row small">
+                                <div class="col-md-4 mb-2"><strong>النوع:</strong> @item.TypeOfAqar</div>
+                                <div class="col-md-4 mb-2"><strong>الهدف:</strong> @item.Target</div>
+                                <div class="col-md-4 mb-2"><strong>المنطقة:</strong> @item.Region</div>
+                                <div class="col-md-4 mb-2"><strong>المساحة:</strong> @item.Area م²</div>
+                                <div class="col-md-4 mb-2"><strong>السعر:</strong> @item.Price جنيه</div>
+                                <div class="col-md-4 mb-2"><strong>الغرف:</strong> @item.Rooms</div>
+                                <div class="col-md-4 mb-2"><strong>رقم العقار:</strong> @item.AqarNo</div>
+                                <div class="col-md-4 mb-2"><strong>رقم القطعة:</strong> @item.PlotNumber</div>
+                                <div class="col-md-4 mb-2"><strong>التاريخ:</strong> @item.CreatedAt.ToString("yyyy-MM-dd")</div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <hr />
+                                <p class="mb-0" style="white-space:pre-line">@item.Description</p>
+                            }
+                        </div>
+
+                        <form asp-action="UpdateStateOfMarketingRequest" asp-controller="Dashboard" method="post" class="info-panel mb-3">
+                            <input type="hidden" name="Id" value="@item.Id" />
+                            <div class="row align-items-end">
+                                <div class="col-md-8 mb-2">
+                                    <label class="form-label">حالة الطلب</label>
+                                    <select name="NewState" class="form-select">
+                                        <option selected="@(item.Action == "لم يتم الاتفاق")">لم يتم الاتفاق</option>
+                                        <option selected="@(item.Action == "تم التواصل")">تم التواصل</option>
+                                        <option selected="@(item.Action == "تم النشر")">تم النشر</option>
+                                        <option selected="@(item.Action == "تم البيع")">تم البيع</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <button type="submit" class="btn btn-primary w-100">حفظ الحالة</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-outline-danger btn-sm"
+                               asp-action="SoftDeleteMarketingRequst"
+                               asp-controller="Dashboard"
+                               asp-route-Id="@item.Id">حذف مؤقت</a>
                             @if (User.IsInRole("Admin"))
                             {
-                                <td>
-                                    <button class="btn btn-outline-danger btn-sm"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#hardDeleteModal"
-                                            data-id="@item.Id">
-                                        <i class="fas fa-skull-crossbones"></i> حذف نهائي
-                                    </button>
-                                </td>
+                                <a class="btn btn-danger btn-sm"
+                                   asp-action="HardDeleteMarketingRequst"
+                                   asp-controller="Dashboard"
+                                   asp-route-Id="@item.Id">حذف نهائي</a>
                             }
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
 
         @if (ViewBag.TotalPages > 1)
@@ -140,7 +126,7 @@
             <nav aria-label="Marketing requests pagination" class="mt-4">
                 <ul class="pagination justify-content-center">
                     <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
-                        <a class="page-link" asp-action="AllMarketingRequest" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                        <a class="page-link" asp-action="AllMarketingRequest" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
                     </li>
                     @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
                     {
@@ -149,54 +135,10 @@
                         </li>
                     }
                     <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
-                        <a class="page-link" asp-action="AllMarketingRequest" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                        <a class="page-link" asp-action="AllMarketingRequest" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
                     </li>
                 </ul>
             </nav>
         }
     }
 </div>
-
-<!-- Modal -->
-<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg">
-            <div class="modal-header bg-warning text-white">
-                <h5 class="modal-title" id="confirmModalLabel">تأكيد الحذف</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body text-center py-4">
-                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
-                <h5>هل أنت متأكد أنك تريد حذف هذا العنصر؟</h5>
-            </div>
-            <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="fas fa-times"></i> إلغاء
-                </button>
-                <a type="button" class="btn btn-danger" id="confirmDeleteBtn" asp-action="HardDeleteMarketingRequst" asp-controller="Dashboard">
-                    <i class="fas fa-trash-alt"></i> تأكيد الحذف
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const deleteButtons = document.querySelectorAll('.open-modal');
-            let currentId = null;
-
-            deleteButtons.forEach(button => {
-                button.addEventListener('click', function () {
-                    currentId = this.getAttribute('data-id');
-                    document.getElementById('confirmDeleteBtn').onclick = function () {
-                        window.location.href = '/Aqar/ConfirmDelete?AqarId=' + currentId;
-                    };
-                });
-            });
-        });
-    </script>
-}
-

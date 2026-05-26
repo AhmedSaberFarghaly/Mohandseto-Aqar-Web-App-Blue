@@ -1,0 +1,135 @@
+@model List<Mohandseto.Models.PurchaseRequest>
+@{
+    Layout = "_AdvancedLayout";
+    var currentUserId = ViewBag.CurrentUserId as string ?? string.Empty;
+}
+
+<style>
+    .purchase-request-card {
+        border: 1px solid #d9e4f5;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 12px 26px rgba(42, 107, 193, .08);
+        height: 100%;
+    }
+
+    .request-code {
+        display: inline-flex;
+        align-items: center;
+        padding: .35rem .65rem;
+        border-radius: 999px;
+        background: #eaf2ff;
+        color: #2A6BC1;
+        font-weight: 800;
+        direction: ltr;
+    }
+
+    .interest-pill {
+        color: #2A6BC1;
+        font-weight: 800;
+    }
+
+    .request-details {
+        min-height: 90px;
+        border-radius: 8px;
+        background: #f7fbff;
+        padding: 1rem;
+        white-space: pre-line;
+    }
+</style>
+
+<section class="intro-single">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="title-single-box">
+                    <h1 class="title-single">طلبات الشراء</h1>
+                    <span class="color-text-a">طلبات تمت مراجعتها من الإدارة ويمكنك تسجيل اهتمامك بها</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-action="PurchaseRequest" asp-controller="Aqar" class="btn btn-primary">أضف طلب شراء</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-property section-t4">
+    <div class="container" dir="rtl">
+        @if (TempData["PurchaseRequestSuccess"] != null)
+        {
+            <div class="alert alert-success">@TempData["PurchaseRequestSuccess"]</div>
+        }
+
+        <div class="row">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="col-12 text-center py-5">
+                    <h4>لا توجد طلبات شراء ظاهرة حالياً</h4>
+                    <p class="color-text-a">عند مراجعة الإدارة للطلبات المناسبة ستظهر هنا.</p>
+                </div>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    var isInterested = item.Interests.Any(interest => interest.UserId == currentUserId);
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="purchase-request-card p-3">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                <span class="request-code">PR-@item.Id.ToString("D5")</span>
+                                <span class="interest-pill">
+                                    <i class="fa fa-heart"></i>
+                                    @item.Interests.Count مهتم
+                                </span>
+                            </div>
+
+                            <div class="request-details mb-3">@item.Description</div>
+
+                            <div class="row small text-muted mb-3">
+                                <div class="col-6 mb-2"><strong>المنطقة:</strong> @item.Region</div>
+                                <div class="col-6 mb-2"><strong>النوع:</strong> @item.TypeOfAqar</div>
+                                <div class="col-6 mb-2"><strong>الهدف:</strong> @item.OfferType</div>
+                                <div class="col-6 mb-2"><strong>المساحة:</strong> @(item.MinArea?.ToString() ?? "-") م²</div>
+                                <div class="col-12"><strong>تاريخ النشر:</strong> @item.CreatedAt.ToString("yyyy-MM-dd")</div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(item.AdminNote))
+                            {
+                                <div class="alert alert-primary py-2 small">ملاحظة الإدارة: @item.AdminNote</div>
+                            }
+
+                            <form asp-action="TogglePurchaseRequestInterest" asp-controller="Aqar" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn @(isInterested ? "btn-primary" : "btn-outline-primary") w-100">
+                                    <i class="fa @(isInterested ? "fa-heart" : "fa-heart-o")"></i>
+                                    @(isInterested ? "إلغاء الاهتمام" : "مهتم")
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (ViewBag.TotalPages > 1)
+        {
+            <nav class="pagination-a mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="PurchaseRequests" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
+                    </li>
+                    @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="PurchaseRequests" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="PurchaseRequests" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</section>

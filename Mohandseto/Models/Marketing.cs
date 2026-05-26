@@ -19,6 +19,22 @@ namespace Mohandseto.Models
 
         public string states { get; set; }
 
+        public string? Address { get; set; }
+
+        public string? TypeOfAqar { get; set; }
+
+        public string? Target { get; set; }
+
+        public int Price { get; set; }
+
+        public int Rooms { get; set; }
+
+        public string? PlotNumber { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public DateTime? UpdatedAt { get; set; }
+
         public bool softDelete { get; set; }=false;
 
         public string Action { get; set; } = "قيد التنفيذ";

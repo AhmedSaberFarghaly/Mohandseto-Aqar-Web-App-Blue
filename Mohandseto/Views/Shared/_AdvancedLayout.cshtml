@@ -19,7 +19,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap CSS File -->
     <link href="~/Templete/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -42,37 +42,396 @@
     ======================================================= -->
     <!-- Dashboard -->
     <style>
+        :root {
+            --mohandseto-blue: #2A6BC1;
+            --mohandseto-blue-dark: #1f56a0;
+            --mohandseto-blue-soft: #eaf2ff;
+        }
+
+        body,
+        button,
+        input,
+        select,
+        textarea,
+        .navbar-default,
+        .title-single,
+        .title-d,
+        .card-title-a,
+        .w-title-a {
+            font-family: 'Cairo', 'Poppins', Arial, sans-serif !important;
+        }
+
+        body {
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        .color-a,
+        .color-b,
+        .text-brand,
+        .text-success,
+        .link-a,
+        .section-footer .item-list-a i,
+        .nav-footer a:hover {
+            color: var(--mohandseto-blue) !important;
+        }
+
+        .btn-b,
+        .btn-b-n,
+        .btn-success,
+        .btn-primary,
+        .bg-success,
+        .bg-primary,
+        .progress-bar.bg-success,
+        .progress-bar.bg-primary,
+        .page-item.active .page-link,
+        .back-to-top {
+            background-color: var(--mohandseto-blue) !important;
+            border-color: var(--mohandseto-blue) !important;
+        }
+
+        .back-to-top i {
+            color: #fff !important;
+        }
+
+        .btn-b:hover,
+        .btn-b-n:hover,
+        .btn-success:hover,
+        .btn-primary:hover {
+            background-color: var(--mohandseto-blue-dark) !important;
+            border-color: var(--mohandseto-blue-dark) !important;
+        }
+
+        .card-box-c,
+        .service-card,
+        .card-services,
+        .card-box-c:hover {
+            border-color: var(--mohandseto-blue) !important;
+        }
+
+        .table-success,
+        .alert-success {
+            background-color: var(--mohandseto-blue-soft) !important;
+            border-color: #c8ddfb !important;
+            color: #143d73 !important;
+        }
+
         /* Active state styling */
         .nav-link.active {
-        color: #2eca6a !important;
+        color: #2A6BC1 !important;
         position: relative;
         }
 
         .nav-link.active::after {
-        content: '';
-        position: absolute;
-        width: 100%;
-        height: 2px;
-        background: #2eca6a;
-        bottom: -5px;
-        left: 0;
+        display: none !important;
+        content: none !important;
         }
 
         /* Dropdown hover effects */
         .dropdown-item:hover {
-        color: #2eca6a !important;
+        color: #2A6BC1 !important;
         background-color: #f8f9fa;
         text-decoration: none;
         }
 
         .dropdown-item:hover::after {
-        content: '';
-        position: absolute;
-        width: 80%;
-        height: 2px;
-        background: #2eca6a;
-        bottom: 0;
-        right: 10%;
+        display: none !important;
+        content: none !important;
+        }
+
+        .box-collapse .form-control-a {
+            border-color: #d7e4f8;
+        }
+
+        .box-collapse .title-d {
+            color: var(--mohandseto-blue);
+        }
+
+        .nav-search {
+            color: var(--mohandseto-blue) !important;
+            border: 1px solid #c8ddfb !important;
+            background: #f3f8ff !important;
+            box-shadow: 0 8px 18px rgba(42, 107, 193, .12);
+            transition: all .2s ease;
+        }
+
+        .nav-search:hover,
+        .nav-search:focus {
+            color: #fff !important;
+            background: var(--mohandseto-blue) !important;
+            border-color: var(--mohandseto-blue) !important;
+            text-decoration: none;
+            box-shadow: 0 10px 22px rgba(42, 107, 193, .22);
+        }
+
+        .user-greeting {
+            color: var(--mohandseto-blue) !important;
+            font-weight: 800;
+        }
+
+        .navbar-default {
+            padding-top: 8px !important;
+            padding-bottom: 8px !important;
+        }
+
+        .navbar-default .navbar-brand,
+        .text-brand {
+            font-weight: 900 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .navbar-default .navbar-collapse {
+            flex-grow: 0;
+        }
+
+        .navbar-default .navbar-nav {
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        .navbar-default .nav-item {
+            margin-left: .35rem !important;
+        }
+
+        .navbar-default .nav-link {
+            padding: .45rem .55rem !important;
+            line-height: 1.25 !important;
+            white-space: nowrap;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .navbar-default .btn-b-n {
+            min-width: 42px;
+            height: 42px;
+            padding: 0 !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .navbar-default .navbar-toggler {
+            border: 0;
+            width: 44px;
+            height: 44px;
+            padding: 8px;
+        }
+
+        .navbar-default .navbar-toggler:focus,
+        .navbar-default .navbar-toggler:active {
+            outline: 0;
+            box-shadow: 0 0 0 .18rem rgba(42, 107, 193, .14);
+        }
+
+        .navbar-default .navbar-toggler span {
+            background-color: var(--mohandseto-blue) !important;
+            border-radius: 999px;
+            transition: background-color .2s ease, transform .35s ease-in-out, opacity .2s ease;
+        }
+
+        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(1),
+        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(3),
+        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(1),
+        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(3) {
+            background-color: #dc2626 !important;
+        }
+
+        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(2),
+        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(2) {
+            background-color: transparent !important;
+        }
+
+        .mohandseto-native-select {
+            position: absolute !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 1px !important;
+            height: 1px !important;
+        }
+
+        .mohandseto-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .mohandseto-select-toggle {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid #d9e4f5;
+            border-radius: 4px;
+            background: #fff;
+            color: #1f2937;
+            padding: .65rem .8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .mohandseto-select-toggle::after {
+            content: "\f107";
+            font-family: FontAwesome;
+            color: var(--mohandseto-blue);
+            margin-right: auto;
+        }
+
+        .mohandseto-select.open .mohandseto-select-toggle {
+            border-color: var(--mohandseto-blue);
+            box-shadow: 0 0 0 .16rem rgba(42, 107, 193, .12);
+        }
+
+        .mohandseto-select-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 5000;
+            display: none;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: .35rem;
+            background: #fff;
+            border: 1px solid #d9e4f5;
+            border-radius: 8px;
+            box-shadow: 0 14px 30px rgba(42, 107, 193, .16);
+        }
+
+        .mohandseto-select.open .mohandseto-select-menu {
+            display: block;
+        }
+
+        .mohandseto-select-option {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: #1f2937;
+            text-align: right;
+            padding: .65rem .75rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .mohandseto-select-option:hover,
+        .mohandseto-select-option.active {
+            background: var(--mohandseto-blue-soft);
+            color: var(--mohandseto-blue);
+        }
+
+        .box-collapse .btn-b {
+            min-height: 46px;
+            min-width: 140px;
+            padding: .65rem 1.4rem;
+            font-weight: 800;
+            color: #fff !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+
+        @@media (min-width: 992px) and (max-width: 1199.98px) {
+            .navbar-default .container {
+                max-width: 100%;
+                padding-left: 16px;
+                padding-right: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: .6rem;
+                flex-wrap: nowrap;
+            }
+
+            .navbar-default .navbar-brand {
+                font-size: 1.85rem;
+                margin-left: 0;
+            }
+
+            .navbar-default .nav-link {
+                font-size: .94rem;
+                padding-left: .42rem !important;
+                padding-right: .42rem !important;
+            }
+        }
+
+        @@media (min-width: 992px) and (max-width: 1080px) {
+            .navbar-default .navbar-brand {
+                font-size: 1.55rem;
+            }
+
+            .navbar-default .nav-link {
+                font-size: .86rem;
+                padding-left: .32rem !important;
+                padding-right: .32rem !important;
+            }
+
+            .navbar-default .btn-b-n {
+                min-width: 38px;
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .navbar .container {
+                display: grid;
+                grid-template-columns: 44px minmax(0, 1fr) 44px;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .navbar-toggler {
+                grid-column: 1;
+                grid-row: 1;
+                width: 44px;
+                height: 44px;
+                margin: 0;
+            }
+
+            .navbar-brand {
+                grid-column: 2;
+                grid-row: 1;
+                justify-self: center;
+                margin: 0;
+                font-size: 1.08rem;
+                line-height: 1.1;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+
+            .nav-search.navbar-toggle-box-collapse {
+                grid-column: 3;
+                grid-row: 1;
+                justify-self: end;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+            }
+
+            #navbarDefault .navbar-toggle-box-collapse {
+                display: none !important;
+            }
+
+            #navbarDefault {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                width: 100%;
+            }
+
+            .navbar-nav {
+                padding: .75rem 0;
+            }
+
+            .box-collapse .btn-b {
+                width: 100%;
+            }
         }
     </style>
 
@@ -83,7 +442,7 @@
     <!--/ Form Search Star /-->
     <div class="box-collapse">
         <div class="title-box-d">
-            <h3 class="title-d">Search Property</h3>
+            <h3 class="title-d">فلترة العقارات</h3>
         </div>
         <span class="close-box-collapse right-boxed ion-ios-close"></span>
         <div class="box-collapse-wrap form">
@@ -98,7 +457,7 @@
                     <!-- Offer Type -->
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
-                            <label for="OfferType">Offer Type</label>
+                            <label for="OfferType">نوع العرض</label>
                             <select name="offerType" class="form-control form-control-lg form-control-a">
                                 @if (ViewBag.OfferTypes != null)
                                 {
@@ -113,7 +472,7 @@
                     <!-- Type of Aqar -->
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
-                            <label for="TypeOfAqar">Type of Aqar</label>
+                            <label for="TypeOfAqar">النوع</label>
                             <select name="typeOfAqar" class="form-control form-control-lg form-control-a">
                                 @if (ViewBag.TypeOfAqars != null)
                                 {
@@ -125,8 +484,54 @@
                             </select>
                         </div>
                     </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="region">المنطقة</label>
+                            <select name="region" class="form-control form-control-lg form-control-a" asp-items="ViewBag.Regions">
+                                <option value="All">كل المناطق</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="target">الهدف</label>
+                            <select name="target" class="form-control form-control-lg form-control-a" asp-items="ViewBag.Targets">
+                                <option value="All">كل الأهداف</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="minArea">المساحة من</label>
+                            <input name="minArea" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="متر">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="maxArea">المساحة إلى</label>
+                            <input name="maxArea" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="متر">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="minPrice">السعر من</label>
+                            <input name="minPrice" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="جنيه">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="form-group">
+                            <label for="maxPrice">السعر إلى</label>
+                            <input name="maxPrice" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="جنيه">
+                        </div>
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <label class="d-flex align-items-center" style="gap:.5rem;">
+                            <input name="featuredOnly" type="checkbox" value="true">
+                            البحث في العقارات المميزة
+                        </label>
+                    </div>
                     <div class="col-md-12">
-                        <button type="submit" class="btn btn-b">Search Property</button>
+                        <button type="submit" class="btn btn-b">بحث</button>
                     </div>
                 </div>
             </form>
@@ -143,7 +548,7 @@
                 <span></span>
             </button>
             <a class="navbar-brand text-brand" href="#">MohandSeto<span class="color-b">Aqar</span></a>
-            <button type="button" class="btn btn-link nav-search navbar-toggle-box-collapse d-md-none" data-toggle="collapse"
+            <button type="button" class="btn btn-link nav-search navbar-toggle-box-collapse d-lg-none" data-toggle="collapse"
             data-target="#navbarTogglerDemo01" aria-expanded="false">
                 <span class="fa fa-search" aria-hidden="true"></span>
             </button>
@@ -164,6 +569,9 @@
                     <li class="nav-item">
                         <a class="nav-link" asp-action="Marketing" asp-controller="Aqar">طلب تسويق</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-action="PurchaseRequests" asp-controller="Aqar">طلبات الشراء</a>
+                    </li>
 
 
                   
@@ -171,7 +579,7 @@
                     {
                       
                         <li>
-                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-md-block" data-toggle="collapse"
+                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-lg-block" data-toggle="collapse"
                             data-target="#navbarTogglerDemo01" aria-expanded="false"> 
                                 <span class="fa fa-search" aria-hidden="true"></span> 
                             </button>
@@ -196,7 +604,7 @@
                             <a class="nav-link" asp-action="Login" asp-controller="Account">تسجيل دخول</a>
                         </li>
                         <li>
-                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-md-block" data-toggle="collapse"
+                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-lg-block" data-toggle="collapse"
                                     data-target="#navbarTogglerDemo01" aria-expanded="false">
                                 <span class="fa fa-search" aria-hidden="true"></span>
                             </button>
@@ -207,8 +615,9 @@
                         <!-- Desktop Dropdown -->
                         <li class="nav-item dropdown d-none d-lg-block">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown"
-                               style="color: #2eca6a; padding: 10px 15px;">
-                                Hi @User.Identity.Name
+                               class="user-greeting"
+                               style="padding: 10px 15px;">
+                                Hi, @User.Identity.Name
                             </a>
                             <div class="dropdown-menu" style="background-color: #fff; border: 1px solid rgba(0,0,0,.15);
                                     border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.175); min-width: 160px;
@@ -245,7 +654,7 @@
                             <a class="nav-link" asp-action="UserOrders" asp-controller="Aqar">مزايداتى</a>
                         </li>
                         <li class="nav-item d-lg-none">
-                            <a class="nav-link" style="color: #2eca6a;">@User.Identity.Name</a>
+                            <a class="nav-link user-greeting">Hi, @User.Identity.Name</a>
                         </li>
                       
                         <li class="nav-item d-lg-none">
@@ -277,13 +686,14 @@
                             <h3 class="w-title-a text-brand">Mohandseto Aqar</h3>
                         </div>
                         <div class="w-body-a">
-                            <h6 class="w-text-a color-text-a">
-                               مهندسيتو عقار شركة متخصصه فى بيع وتسويق العقارات
-                              <br />
-                               ( تسويق - بيع - ايجار)
-                            <br />
-                               (لدينا(قطع سكنية- شقق- مصانع- محلات تجارية- مكاتب ادارية
-                           </h6>
+                            <p class="w-text-a color-text-a">
+                                مهندسيتو عقار منصة عقارية متخصصة في مدينة السادات، تجمع البيع والإيجار والتسويق العقاري في تجربة واضحة وسريعة للعميل والمالك.
+                            </p>
+                            <ul class="list-unstyled">
+                                <li class="item-list-a"><i class="fa fa-angle-right"></i> عقارات سكنية وتجارية وإدارية</li>
+                                <li class="item-list-a"><i class="fa fa-angle-right"></i> طلبات شراء وتسويق عقاري منظمة</li>
+                                <li class="item-list-a"><i class="fa fa-angle-right"></i> متابعة مباشرة حتى الوصول للعقار المناسب</li>
+                            </ul>
                         </div>
                         <div class="w-footer-a" dir="rtl" style="direction:rtl"> 
                              <ul class="list-unstyled"> 
@@ -306,10 +716,13 @@
                 <div class="col-sm-12 col-md-4 section-md-t3">
                     <div class="widget-a">
                         <div class="w-header-a">
-                            <h3 class="w-title-a text-brand">تواصل معنا من خلال</h3>
+                            <h3 class="w-title-a text-brand">مهندسيتو عقار</h3>
                         </div>
                         <div class="w-body-a">
                             <div class="w-body-a">
+                                <p class="color-text-a">
+                                    هدفنا أن تجد العقار المناسب بأقل مجهود: بيانات واضحة، صور حقيقية، تواصل سريع، وخدمات تسويق تساعد عقارك يظهر بشكل أقوى.
+                                </p>
                                 <ul class="list-unstyled">
                                     <li class="item-list-a">
                                         <i class="fa fa-angle-right"></i> <a href="https://wa.me/201208887744" aria-label="تواصل معنا عبر واتساب" alt="واتساب" target="_blank" rel="noopener noreferrer">   <i class="fa fa-whatsapp" aria-hidden="true"></i> واتس اب</a>
@@ -401,7 +814,7 @@
                     <div class="copyright-footer">
                         <p class="copyright color-text-a">
                             &copy; Copyright
-                            <span class="color-a">Mohandseto Aqar</span> All Rights Reserved.
+                            <span class="color-a">Mohandseto Aqar</span> منصة مهندسيتو عقار للبيع والإيجار والتسويق العقاري.
                         </p>
                     </div>
                     <div class="credits">
@@ -431,6 +844,7 @@
     <script src="~/Templete/lib/scrollreveal/scrollreveal.min.js"></script>
     <!-- Template Main Javascript File -->
     <script src="~/Templete/js/main.js"></script>
+    <script src="~/js/mohandseto-selects.js"></script>
     <script>
          $(document).ready(function () {
           $('.nav-link').on('click', function () {

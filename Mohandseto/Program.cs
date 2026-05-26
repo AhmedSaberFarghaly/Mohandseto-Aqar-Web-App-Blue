@@ -128,9 +128,10 @@ namespace Mohandseto
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
+            app.UseExceptionHandler("/Home/Error");
+            app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
             if (!app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
             }
             //app.UseExceptionHandler(c => c.Run(async context =>
