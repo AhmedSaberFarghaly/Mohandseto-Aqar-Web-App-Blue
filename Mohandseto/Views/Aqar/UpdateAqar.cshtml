@@ -1,27 +1,95 @@
 @model Mohandseto.ViewModel.UpdateAqarViewModel
 @{
     Layout = "_AdvancedLayout";
+
+    string MediaUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/"))
+        {
+            return Url.Content(path);
+        }
+
+        return Url.Content("~/" + path.Replace("\\", "/"));
+    }
+
+    var currentImages = new[]
+    {
+        new { Field = "Image1", Label = "الصورة الأولى", Path = Model.CurrentImage1 },
+        new { Field = "Image2", Label = "الصورة الثانية", Path = Model.CurrentImage2 },
+        new { Field = "Image3", Label = "الصورة الثالثة", Path = Model.CurrentImage3 },
+        new { Field = "Image4", Label = "الصورة الرابعة", Path = Model.CurrentImage4 },
+        new { Field = "Image5", Label = "الصورة الخامسة", Path = Model.CurrentImage5 },
+        new { Field = "Image6", Label = "الصورة السادسة", Path = Model.CurrentImage6 },
+        new { Field = "Image7", Label = "الصورة السابعة", Path = Model.CurrentImage7 },
+        new { Field = "Image8", Label = "الصورة الثامنة", Path = Model.CurrentImage8 }
+    };
 }
+
 <style>
     body {
-        background-color: #eaf2ff; /* Light green background */
+        background-color: #eaf2ff;
     }
 
     .login-container {
-        max-width: 450px;
-        margin: 20px auto;
+        max-width: 980px;
+        margin: 24px auto;
         padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 12px 35px rgba(42, 107, 193, .12);
+        background-color: #fff;
+        direction: rtl;
     }
 
     .btn-primary {
-        background-color: #2A6BC1; /* Success color */
+        background-color: #2A6BC1;
         border: none;
+        color: #fff;
+        font-weight: 800;
+    }
+
+    .form-label,
+    .control-label {
+        font-weight: 800;
+        color: #1f2937;
+    }
+
+    .current-media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 1rem;
+    }
+
+    .current-media-card {
+        border: 1px solid rgba(42, 107, 193, .18);
+        border-radius: 10px;
+        padding: 12px;
+        background: #f8fbff;
+    }
+
+    .current-media-card img,
+    .current-media-card video {
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #e5edf8;
+    }
+
+    .current-media-card small {
+        display: block;
+        margin-top: .45rem;
+        color: #4b5563;
+        direction: ltr;
+        text-align: left;
+        overflow-wrap: anywhere;
     }
 </style>
-
 
 <div class="login-container">
     <h2 class="text-center text-primary mb-4">تحديث العقار</h2>
@@ -29,7 +97,7 @@
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="alert alert-danger">
-            <strong>من فضلك أصلح الأخطاء:</strong>
+            <strong>من فضلك أصلح الأخطاء التالية:</strong>
             <ul>
                 @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                 {
@@ -41,149 +109,132 @@
 
     <form asp-action="UpdateAqar" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
         <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="CurrentImage1" />
+        <input type="hidden" asp-for="CurrentImage2" />
+        <input type="hidden" asp-for="CurrentImage3" />
+        <input type="hidden" asp-for="CurrentImage4" />
+        <input type="hidden" asp-for="CurrentImage5" />
+        <input type="hidden" asp-for="CurrentImage6" />
+        <input type="hidden" asp-for="CurrentImage7" />
+        <input type="hidden" asp-for="CurrentImage8" />
+        <input type="hidden" asp-for="CurrentVideoFile" />
 
-        <!-- Property Type -->
-        <div class="mb-3">
-            <label asp-for="Type" class="form-label">نوع العقار</label>
-            <select asp-for="Type" class="form-control form-select" asp-items="ViewBag.Types as SelectList">
-                <option value="">-- اختر نوع العقار --</option>
-            </select>
-            <span asp-validation-for="Type" class="text-danger"></span>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Type" class="form-label">نوع العقار</label>
+                <select asp-for="Type" class="form-control form-select" asp-items="ViewBag.Types as SelectList">
+                    <option value="">-- اختر نوع العقار --</option>
+                </select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="OfferType" class="form-label">نوع العرض</label>
+                <select asp-for="OfferType" class="form-control form-select" asp-items="ViewBag.OfferTypes as SelectList">
+                    <option value="">-- اختر نوع العرض --</option>
+                </select>
+                <span asp-validation-for="OfferType" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Region" class="form-label">المنطقة</label>
+                <select asp-for="Region" class="form-control form-select" asp-items="ViewBag.Regions as SelectList">
+                    <option value="">-- اختر المنطقة --</option>
+                </select>
+                <span asp-validation-for="Region" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Target" class="form-label">الهدف</label>
+                <select asp-for="Target" class="form-control form-select" asp-items="ViewBag.Targets as SelectList">
+                    <option value="">-- اختر الهدف --</option>
+                </select>
+                <span asp-validation-for="Target" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Area" class="form-label">المساحة</label>
+                <input asp-for="Area" class="form-control" />
+                <span asp-validation-for="Area" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Price" class="form-label">السعر</label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="NoOfRooms" class="form-label">عدد الغرف</label>
+                <input asp-for="NoOfRooms" class="form-control" />
+                <span asp-validation-for="NoOfRooms" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="NoOfHalls" class="form-label">عدد الصالات</label>
+                <input asp-for="NoOfHalls" class="form-control" />
+                <span asp-validation-for="NoOfHalls" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="NOOfBaths" class="form-label">عدد الحمامات</label>
+                <input asp-for="NOOfBaths" class="form-control" />
+                <span asp-validation-for="NOOfBaths" class="text-danger"></span>
+            </div>
         </div>
 
-        <!-- Offer Type -->
-        <div class="mb-3">
-            <label asp-for="OfferType" class="form-label">نوع العرض</label>
-            <select asp-for="OfferType" class="form-control form-select" asp-items="ViewBag.OfferTypes as SelectList">
-                <option value="">-- اختر نوع العرض --</option>
-            </select>
-            <span asp-validation-for="OfferType" class="text-danger"></span>
-        </div>
-
-        <!-- Region -->
-        <div class="mb-3">
-            <label asp-for="Region" class="form-label">المنطقة</label>
-            <select asp-for="Region" class="form-control form-select" asp-items="ViewBag.Regions as SelectList">
-                <option value="">-- اختر المنطقة --</option>
-            </select>
-            <span asp-validation-for="Region" class="text-danger"></span>
-        </div>
-
-        <!-- Target -->
-        <div class="mb-3">
-            <label asp-for="Target" class="form-label">الهدف</label>
-            <select asp-for="Target" class="form-control form-select" asp-items="ViewBag.Targets as SelectList">
-                <option value="">-- اختر الهدف --</option>
-            </select>
-            <span asp-validation-for="Target" class="text-danger"></span>
-        </div>
-
-        <!-- Area -->
-        <div class="mb-3">
-            <label asp-for="Area" class="form-label">المساحة</label>
-            <input asp-for="Area" class="form-control" />
-            <span asp-validation-for="Area" class="text-danger"></span>
-        </div>
-           <div class="mb-3">
-            <label asp-for="Price" class="form-label">المساحة</label>
-            <input asp-for="Price" class="form-control" />
-            <span asp-validation-for="Price" class="text-danger"></span>
-        </div>
-
-
-        <!-- Number of Rooms -->
-        <div class="mb-3">
-            <label asp-for="NoOfRooms" class="form-label">عدد الغرف</label>
-            <input asp-for="NoOfRooms" class="form-control" />
-            <span asp-validation-for="NoOfRooms" class="text-danger"></span>
-        </div>
-        <!-- Number of Halls -->
-        <div class="mb-3">
-            <label asp-for="NoOfHalls" class="form-label">عدد الصالات</label>
-            <input asp-for="NoOfHalls" class="form-control" />
-            <span asp-validation-for="NoOfHalls" class="text-danger"></span>
-        </div>
-
-        <!-- Number of Bathrooms -->
-        <div class="mb-3">
-            <label asp-for="NOOfBaths" class="form-label">عدد الحمامات</label>
-            <input asp-for="NOOfBaths" class="form-control" />
-            <span asp-validation-for="NOOfBaths" class="text-danger"></span>
-        </div>
-
-        <!-- Description -->
         <div class="mb-3">
             <label asp-for="Description" class="form-label">وصف العقار</label>
-            <textarea asp-for="Description" rows="3" class="form-control">@Model.Description</textarea>
+            <textarea asp-for="Description" rows="7" class="form-control"></textarea>
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image1" class="control-label">Choose Image1 :</label>
-                <input asp-for="Image1" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image1" class="text-danger"></span>
-            </div>
+        <h5 class="text-primary mb-3">الصور الحالية واستبدالها</h5>
+        <div class="current-media-grid">
+            @foreach (var image in currentImages)
+            {
+                <div class="current-media-card">
+                    <strong>@image.Label</strong>
+                    @if (!string.IsNullOrWhiteSpace(image.Path))
+                    {
+                        <img src="@MediaUrl(image.Path)" alt="@image.Label" loading="lazy" decoding="async" />
+                        <small>@System.IO.Path.GetFileName(image.Path)</small>
+                    }
+                    else
+                    {
+                        <div class="text-muted mt-2 mb-2">لا توجد صورة مرفوعة</div>
+                    }
+                    <label class="form-label mt-2" for="@image.Field">استبدال @image.Label</label>
+                    <input name="@image.Field" id="@image.Field" class="form-control" type="file" accept="image/*" />
+                </div>
+            }
         </div>
+
         <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image2" class="control-label">Choose Image2 :</label>
-                <input asp-for="Image2" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image2" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image3" class="control-label">Choose Image3 :</label>
-                <input asp-for="Image3" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image3" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image4" class="control-label">Choose Image4 :</label>
-                <input asp-for="Image4" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image4" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image5" class="control-label">Choose Image5 :</label>
-                <input asp-for="Image5" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image5" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image6" class="control-label">Choose Image6 :</label>
-                <input asp-for="Image6" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image6" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image7" class="control-label">Choose Image7 :</label>
-                <input asp-for="Image7" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image7" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="mb-3">
-            <div class="form-group">
-                <label asp-for="Image8" class="control-label">Choose Image8 :</label>
-                <input asp-for="Image8" class="form-control" type="file" accept="image/*">
-                <span asp-validation-for="Image8" class="text-danger"></span>
-            </div>
-        </div>
-        <!-- Video Upload -->
-        <div class="mb-3">
-            <label asp-for="VideoFile" class="form-label">رفع فيديو</label>
+            <label class="form-label">الفيديو الحالي</label>
+            @if (!string.IsNullOrWhiteSpace(Model.CurrentVideoFile))
+            {
+                <div class="current-media-card mb-2">
+                    <video controls preload="metadata">
+                        <source src="@MediaUrl(Model.CurrentVideoFile)" type="video/mp4">
+                    </video>
+                    <small>@System.IO.Path.GetFileName(Model.CurrentVideoFile)</small>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted mb-2">لا يوجد فيديو مرفوع</div>
+            }
+            <label asp-for="VideoFile" class="form-label">استبدال الفيديو</label>
             <input asp-for="VideoFile" type="file" class="form-control" accept="video/mp4,video/webm" />
             <span asp-validation-for="VideoFile" class="text-danger"></span>
-         </div>
+        </div>
+
         <div class="mb-3 form-check">
             <input asp-for="IsFeatured" class="form-check-input" />
             <label asp-for="IsFeatured" class="form-check-label">عقار مميز</label>
         </div>
+
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label asp-for="TargetRank" class="form-label">ترتيب البيع/الإيجار</label>
@@ -199,13 +250,13 @@
             </div>
         </div>
 
-        <!-- Submit Button -->
         <div data-upload-progress class="mt-3" hidden>
             <div class="progress" style="height: 24px;">
                 <div data-upload-progress-bar class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
             </div>
             <div data-upload-status class="alert alert-info mt-3 upload-status" hidden></div>
         </div>
+
         <div class="d-grid gap-2 mt-4">
             <button type="submit" class="btn btn-primary">تحديث العقار</button>
         </div>

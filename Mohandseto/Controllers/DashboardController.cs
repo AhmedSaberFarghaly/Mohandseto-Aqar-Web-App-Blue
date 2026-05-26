@@ -943,12 +943,61 @@ namespace Mohandseto.Controllers
             var entity = context.Aqars.FirstOrDefault(item => item.Id == id && !item.SoftDelete);
             if (entity == null) return NotFound();
 
-            entity.TypeRank = typeRank;
-            entity.TargetRank = targetRank;
-            entity.RegionRank = regionRank;
             entity.IsFeatured = isFeatured;
+
+            ReorderAqarsInGroup(
+                context.Aqars.Where(item => !item.SoftDelete && item.OfferType == entity.OfferType),
+                id,
+                Math.Max(1, targetRank),
+                item => item.TargetRank,
+                (item, rank) => item.TargetRank = rank);
+
+            ReorderAqarsInGroup(
+                context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
+                id,
+                Math.Max(1, typeRank),
+                item => item.TypeRank,
+                (item, rank) => item.TypeRank = rank);
+
+            ReorderAqarsInGroup(
+                context.Aqars.Where(item => !item.SoftDelete && item.Region == entity.Region),
+                id,
+                Math.Max(1, regionRank),
+                item => item.RegionRank,
+                (item, rank) => item.RegionRank = rank);
+
             context.SaveChanges();
             return RedirectToAction("AllAqars", "Aqar");
+        }
+
+        private static void ReorderAqarsInGroup(
+            IQueryable<Aqar> groupQuery,
+            int movedAqarId,
+            int requestedRank,
+            Func<Aqar, int> getRank,
+            Action<Aqar, int> setRank)
+        {
+            var orderedGroup = groupQuery
+                .AsEnumerable()
+                .OrderBy(item => getRank(item) <= 0 ? int.MaxValue : getRank(item))
+                .ThenByDescending(item => item.PostDate)
+                .ThenByDescending(item => item.Id)
+                .ToList();
+
+            var movedItem = orderedGroup.FirstOrDefault(item => item.Id == movedAqarId);
+            if (movedItem == null)
+            {
+                return;
+            }
+
+            orderedGroup.Remove(movedItem);
+            int insertIndex = Math.Clamp(requestedRank - 1, 0, orderedGroup.Count);
+            orderedGroup.Insert(insertIndex, movedItem);
+
+            for (int index = 0; index < orderedGroup.Count; index++)
+            {
+                setRank(orderedGroup[index], index + 1);
+            }
         }
 
         [HttpGet]

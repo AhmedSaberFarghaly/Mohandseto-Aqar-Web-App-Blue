@@ -1,7 +1,10 @@
-@{
+﻿@{
     ViewData["Title"] = "Home Page";
     Layout = "_AdvancedLayout";
     var adSlides = ViewData["AdSlides"] as List<Mohandseto.Models.AdSlide> ?? new List<Mohandseto.Models.AdSlide>();
+    var homeAqars = ViewData["Aqars"] as List<Mohandseto.Models.Aqar> ?? new List<Mohandseto.Models.Aqar>();
+    var saleAqars = homeAqars.Where(a => a.offerType?.Name?.Contains("\u0628\u064A\u0639") == true).ToList();
+    var rentAqars = homeAqars.Where(a => a.offerType?.Name?.Contains("\u0625\u064A\u062C\u0627\u0631") == true || a.offerType?.Name?.Contains("\u0627\u064A\u062C\u0627\u0631") == true).ToList();
 }
 @* <h1>Hello In Mohandseto Web Site</h1> *@
 <style>
@@ -162,6 +165,154 @@
         font-weight: 700;
     }
 
+    .home-property-block {
+        margin-bottom: 2.8rem;
+    }
+
+    .home-property-block:last-child {
+        margin-bottom: 0;
+    }
+
+    .home-property-card-title a {
+        color: #fff;
+        font-weight: 900;
+    }
+
+    .home-property-block .card-overlay-a-content,
+    .home-property-block .card-header-a,
+    .home-property-block .card-body-a {
+        direction: rtl;
+        text-align: right;
+    }
+
+    .home-property-block .card-box-a,
+    .home-property-block .card-overlay,
+    .home-property-block .card-overlay-a-content {
+        left: 0;
+        right: 0;
+        width: 100%;
+    }
+
+    .home-property-block .card-overlay-a-content {
+        bottom: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .home-property-block .card-header-a {
+        padding: 0 1rem .3rem;
+    }
+
+    .home-property-block .card-title-a,
+    .home-property-block .card-body-a,
+    .home-property-block .price-box,
+    .home-property-block .link-a {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+    }
+
+    .home-property-block .card-body-a {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .28rem;
+        padding: 0 1rem 3.45rem;
+    }
+
+    .home-property-block .card-body-a .price-box {
+        padding-bottom: 0;
+    }
+
+    .home-property-block .price-box,
+    .home-property-block .link-a {
+        margin-right: 0;
+        margin-left: auto;
+    }
+
+    .home-property-block .link-a {
+        color: #fff !important;
+        background: rgba(42, 107, 193, .72);
+        border-radius: 999px;
+        padding: .35rem .85rem;
+        font-weight: 900;
+        line-height: 1.2;
+        text-shadow: none;
+        box-shadow: 0 10px 22px rgba(42, 107, 193, .22);
+        position: relative;
+        z-index: 3;
+    }
+
+    .home-property-block .link-a:hover {
+        background: #2A6BC1;
+        text-decoration: none;
+    }
+
+    .home-region-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: .55rem 1rem;
+        border: 2px solid #2A6BC1;
+        border-radius: 999px;
+        background: rgba(42, 107, 193, .18);
+        color: #fff;
+        font-size: 1rem;
+        line-height: 1.25;
+        font-weight: 900;
+    }
+
+    .card-info {
+        width: 100%;
+        gap: .25rem;
+        margin: 0;
+        padding: .55rem .35rem !important;
+    }
+
+    .card-info li {
+        min-width: 0;
+        text-align: center;
+    }
+
+    .card-info-title {
+        font-size: .76rem !important;
+        line-height: 1.2 !important;
+        white-space: normal;
+    }
+
+    .card-info span {
+        display: block;
+        color: #fff;
+        font-weight: 800;
+        font-size: .9rem;
+    }
+
+    .home-property-block .card-footer-a {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    .home-property-block .owl-nav button.owl-prev,
+    .home-property-block .owl-nav button.owl-next {
+        width: 46px;
+        height: 46px;
+        border-radius: 50% !important;
+        background: #2A6BC1 !important;
+        color: #fff !important;
+        font-size: 2rem !important;
+        line-height: 1 !important;
+        box-shadow: 0 12px 24px rgba(42, 107, 193, .28);
+        transition: transform .2s ease, background .2s ease;
+    }
+
+    .home-property-block .owl-nav button.owl-prev:hover,
+    .home-property-block .owl-nav button.owl-next:hover {
+        transform: translateY(-2px);
+        background: #174f93 !important;
+    }
+
     @@media (max-width: 575.98px) {
         .home-services-grid {
             grid-template-columns: 1fr;
@@ -232,9 +383,9 @@
 @{
     var fallbackSlides = new[]
     {
-        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-1.jpg", Title = "Sale", Subtitle = "مدينة السادات , المنوفية" },
-        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-2.jpg", Title = "Rent", Subtitle = "مدينة السادات, المنوفية" },
-        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-3.jpg", Title = "Marketing", Subtitle = "مدينة السادات , المنوفية" }
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-1.jpg", Title = "Sale", Subtitle = "مدينة السادات، المنوفية" },
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-2.jpg", Title = "Rent", Subtitle = "مدينة السادات، المنوفية" },
+        new Mohandseto.Models.AdSlide { ImageUrl = "~/Templete/img/slide-3.jpg", Title = "Marketing", Subtitle = "مدينة السادات، المنوفية" }
     };
     var slides = adSlides.Any() ? adSlides : fallbackSlides.ToList();
 }
@@ -330,80 +481,59 @@
 <!--/ Property Star /-->
 <section class="section-property section-t8" style="padding-top: 2rem">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="title-wrap home-section-title d-flex justify-content-between">
-                    <div class="title-box">
-                        <h2 class="title-a">أفضل العقارات</h2>
-                    </div>
-                    <div class="title-link">
-                        <a asp-action="Aqarsell" asp-controller="Aqar">
-                            جميع العقارات
-                            <span class="ion-ios-arrow-forward"></span>
-                        </a>
-                    </div>
-                </div>
+        <div class="home-property-block">
+            <div class="title-wrap home-section-title d-flex justify-content-between">
+                <div class="title-box"><h2 class="title-a">جميع العقارات</h2></div>
+                <div class="title-link"><a asp-action="Aqarsell" asp-controller="Aqar">عرض الكل <span class="ion-ios-arrow-forward"></span></a></div>
             </div>
-        </div>
-        <div id="property-carousel" class="owl-carousel owl-theme">
-            @foreach (Aqar item in ViewBag.Aqars)
-            {
-                <div class="carousel-item-b">
-                    <div class="card-box-a card-shadow">
-                    <div class="img-box-a" style="height:400px;width:100%;overflow:hidden;">
-                            <img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400">
-                    </div>
-                    <div class="card-overlay">
-                        <div class="card-overlay-a-content">
-                            <div class="card-header-a">
-                                <h2 class="card-title-a">
-                                    <a href="property-single.html">
-                                        206 Mount
-                                        <br /> MOhandseto Aqar
-                                    </a>
-                                </h2>
+            <div id="property-carousel-all" class="owl-carousel owl-theme">
+                @foreach (Aqar item in homeAqars)
+                {
+                    <div class="carousel-item-b">
+                        <div class="card-box-a card-shadow">
+                            <div class="img-box-a" style="height:400px;width:100%;overflow:hidden;">
+                                <img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400">
                             </div>
-                            <div class="card-body-a">
-                                <div class="price-box d-flex">
-                                        <span class="price-a">@item.offerType.Name | L.E @item.MeterPrice</span>
-                                </div>
-                                    <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">
-                                        مشاهدة التفاصيل
-                                    <span class="ion-ios-arrow-forward"></span>
-                                </a>
-                            </div>
-                            <div class="card-footer-a">
-                                <ul class="card-info d-flex justify-content-around">
-                                    <li>
-                                        <h4 class="card-info-title">المساحة</h4>
-                                        <span>
-                                            @item.Area m
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">عدد الغرف</h4>
-                                            <span>@item.NoOfRooms</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">عدد الحمامات</h4>
-                                            <span>@item.NOOfBaths</span>
-                                    </li>
-                                    <li>
-                                        <h4 class="card-info-title">عدد الصالات</h4>
-                                            <span>@item.NoOfHalls</span>
-                                    </li>
-                                </ul>
-                            </div>
+                            <div class="card-overlay"><div class="card-overlay-a-content">
+                                <div class="card-header-a"><h2 class="card-title-a home-property-card-title"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id"><span class="home-region-pill">@(string.IsNullOrWhiteSpace(item.Region) ? "المنطقة غير محددة" : item.Region)</span></a></h2></div>
+                                <div class="card-body-a"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">مشاهدة المزيد <span class="ion-ios-arrow-forward"></span></a><div class="price-box d-flex"><span class="price-a">@(item.offerType?.Name ?? "عقار") | L.E @item.MeterPrice</span></div></div>
+                                <div class="card-footer-a"><ul class="card-info d-flex justify-content-around"><li><h4 class="card-info-title">المساحة</h4><span>@item.Area m<sup>2</sup></span></li><li><h4 class="card-info-title">عدد الغرف</h4><span>@item.NoOfRooms</span></li><li><h4 class="card-info-title">عدد الحمامات</h4><span>@item.NOOfBaths</span></li><li><h4 class="card-info-title">عدد الصالات</h4><span>@item.NoOfHalls</span></li></ul></div>
+                            </div></div>
                         </div>
                     </div>
-                </div>
+                }
             </div>
-            }
-         </div> 
+        </div>
+
+        <div class="home-property-block">
+            <div class="title-wrap home-section-title d-flex justify-content-between">
+                <div class="title-box"><h2 class="title-a">للبيع</h2></div>
+                <div class="title-link"><a asp-action="Aqarsell" asp-controller="Aqar" asp-route-offerType="بيع">كل عقارات البيع <span class="ion-ios-arrow-forward"></span></a></div>
+            </div>
+            <div id="property-carousel-sale" class="owl-carousel owl-theme">
+                @foreach (Aqar item in saleAqars)
+                {
+                    <div class="carousel-item-b"><div class="card-box-a card-shadow"><div class="img-box-a" style="height:400px;width:100%;overflow:hidden;"><img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400"></div><div class="card-overlay"><div class="card-overlay-a-content"><div class="card-header-a"><h2 class="card-title-a home-property-card-title"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id"><span class="home-region-pill">@(string.IsNullOrWhiteSpace(item.Region) ? "المنطقة غير محددة" : item.Region)</span></a></h2></div><div class="card-body-a"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">مشاهدة المزيد <span class="ion-ios-arrow-forward"></span></a><div class="price-box d-flex"><span class="price-a">بيع | L.E @item.MeterPrice</span></div></div><div class="card-footer-a"><ul class="card-info d-flex justify-content-around"><li><h4 class="card-info-title">المساحة</h4><span>@item.Area m<sup>2</sup></span></li><li><h4 class="card-info-title">عدد الغرف</h4><span>@item.NoOfRooms</span></li><li><h4 class="card-info-title">عدد الحمامات</h4><span>@item.NOOfBaths</span></li><li><h4 class="card-info-title">عدد الصالات</h4><span>@item.NoOfHalls</span></li></ul></div></div></div></div></div>
+                }
+            </div>
+        </div>
+
+        <div class="home-property-block">
+            <div class="title-wrap home-section-title d-flex justify-content-between">
+                <div class="title-box"><h2 class="title-a">للإيجار</h2></div>
+                <div class="title-link"><a asp-action="Aqarsell" asp-controller="Aqar" asp-route-offerType="ايجار">كل عقارات الإيجار <span class="ion-ios-arrow-forward"></span></a></div>
+            </div>
+            <div id="property-carousel-rent" class="owl-carousel owl-theme">
+                @foreach (Aqar item in rentAqars)
+                {
+                    <div class="carousel-item-b"><div class="card-box-a card-shadow"><div class="img-box-a" style="height:400px;width:100%;overflow:hidden;"><img style="height:400px;width:100%;object-fit:cover" src="@item.Image1" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="400"></div><div class="card-overlay"><div class="card-overlay-a-content"><div class="card-header-a"><h2 class="card-title-a home-property-card-title"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id"><span class="home-region-pill">@(string.IsNullOrWhiteSpace(item.Region) ? "المنطقة غير محددة" : item.Region)</span></a></h2></div><div class="card-body-a"><a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@item.Id" class="link-a">مشاهدة المزيد <span class="ion-ios-arrow-forward"></span></a><div class="price-box d-flex"><span class="price-a">إيجار | L.E @item.MeterPrice</span></div></div><div class="card-footer-a"><ul class="card-info d-flex justify-content-around"><li><h4 class="card-info-title">المساحة</h4><span>@item.Area m<sup>2</sup></span></li><li><h4 class="card-info-title">عدد الغرف</h4><span>@item.NoOfRooms</span></li><li><h4 class="card-info-title">عدد الحمامات</h4><span>@item.NOOfBaths</span></li><li><h4 class="card-info-title">عدد الصالات</h4><span>@item.NoOfHalls</span></li></ul></div></div></div></div></div>
+                }
+            </div>
+        </div>
     </div>
 </section>
 <!--/ Property End /-->
+@* Founders section removed from the homepage.
 <!--/ Agents Star /-->
 <section class="section-agents section-t8" style="padding-top: 4rem">
     <div class="container">
@@ -617,6 +747,31 @@
 </section>
 <!-- **************************************************************************** -->
 <!--/ Agents End /-->
+*@
+@section Scripts {
+    <script>
+        $(function () {
+            $('#property-carousel-all, #property-carousel-sale, #property-carousel-rent').owlCarousel({
+                loop: true,
+                margin: 24,
+                nav: true,
+                navText: ['<span aria-label="السابق">‹</span>', '<span aria-label="التالي">›</span>'],
+                dots: false,
+                lazyLoad: true,
+                autoplay: true,
+                autoplayTimeout: 4200,
+                autoplayHoverPause: true,
+                smartSpeed: 650,
+                rtl: true,
+                responsive: {
+                    0: { items: 1 },
+                    768: { items: 2 },
+                    1200: { items: 3 }
+                }
+            });
+        });
+    </script>
+}
 <!--/ Testimonials Star /-->
 <section class="section-testimonials section-t8 nav-arrow-a" style="padding-top: 4rem">
     <div class="container">
@@ -624,7 +779,7 @@
             <div class="col-md-12">
                 <div class="title-wrap d-flex justify-content-between">
                     <div class="title-box">
-                        <h2 class="title-a">أراء عملائنا</h2>
+                        <h2 class="title-a">آراء عملائنا</h2>
                     </div>
                 </div>
             </div>
@@ -644,10 +799,8 @@
                             </div>
                             <div class="testimonials-content">
                                 <p class="testimonial-text">
-                                     شباب أمين جدااا والتعامل معاهم أكيد مكسب  
-                                    ناس معروفين بالنسبة للكل وسمعتهم معروفة 
-                                    والاهم عندهم المصداقية ومصلحة العميل قبل أي حاجة  <a href="#"></a>
-                                    ربنا يوفقكم دايما يا رب
+                                    شباب أمناء جدا والتعامل معهم مكسب حقيقي. ناس معروفين بالمصداقية والاهتمام بمصلحة العميل قبل أي شيء.
+                                    ربنا يوفقكم دائما.
                                 </p>
                             </div>
                             <div class="testimonial-author-box">
@@ -672,9 +825,7 @@
                             </div>
                             <div class="testimonials-content">
                                 <p class="testimonial-text">
-                                    المصداقية والامانة شعار الناس دي تتميز بيه عن أي حد تاني 
-                                    مشوفتش غير شباب بيخاف ربنا 
-                                    التعامل معاهم شرف لينا والله 
+                                    المصداقية والأمانة أهم ما يميزهم. التعامل كان محترما وواضحا من أول خطوة، ونتمنى لهم كل التوفيق.
                                 </p>
                             </div>
                             <div class="testimonial-author-box">

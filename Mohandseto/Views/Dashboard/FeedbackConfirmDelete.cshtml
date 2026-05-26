@@ -62,7 +62,7 @@
     }
 
     .delete {
-        background-color: #4CAF50; /* Green */
+        background-color: #2A6BC1;
         color: white;
         text-decoration: none;
     }
@@ -74,10 +74,10 @@
 <div id="myModal" class="modal">
     <div class="modal-content">
         <span class="close">&times;</span>
-        <h2>Confirm Delete</h2>
-        <p>Are you sure you want to delete this item?</p>
-        <a class="btn button cancel" id="cancelBtn" asp-action="AllFeedbacks" asp-controller="Dashboard">Cancel</a>
-        <a asp-action="DeleteFeedback" asp-controller="Dashboard" asp-route-id=@Model.Id class="btn button delete" id="deleteBtn">Delete</a>
+        <h2>تأكيد الحذف</h2>
+        <p>هل تريد حذف طلب التواصل؟</p>
+        <a class="btn button cancel" id="cancelBtn" asp-action="AllFeedBacks" asp-controller="Dashboard">إلغاء</a>
+        <a asp-action="DeleteFeedback" asp-controller="Dashboard" asp-route-id=@Model.Id class="btn button delete" id="deleteBtn">حذف</a>
     </div>
 </div>
 <script>

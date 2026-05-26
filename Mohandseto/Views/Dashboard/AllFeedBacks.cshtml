@@ -6,8 +6,8 @@
 <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
         <div>
-            <h3 class="fw-bold mb-3">All FeedBacks</h3>
-            <p class="text-muted mb-0">Total: @ViewBag.TotalItems | Page @ViewBag.CurrentPage of @ViewBag.TotalPages</p>
+            <h3 class="fw-bold mb-3">طلبات تواصل معنا</h3>
+            <p class="text-muted mb-0">الإجمالي: @ViewBag.TotalItems | صفحة @ViewBag.CurrentPage من @ViewBag.TotalPages</p>
         </div>
     </div>
 
@@ -17,18 +17,18 @@
                 <table class="table table-bordered table-hover align-middle text-center mb-0">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Subject</th>
-                            <th>Email</th>
-                            <th>Body</th>
-                            <th>Actions</th>
+                            <th>الاسم</th>
+                            <th>العنوان</th>
+                            <th>البريد</th>
+                            <th>الرسالة</th>
+                            <th>التحكم</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (Model == null || !Model.Any())
                         {
                             <tr>
-                                <td colspan="5" class="text-muted">No feedback found.</td>
+                                <td colspan="5" class="text-muted">لا توجد طلبات تواصل حاليا.</td>
                             </tr>
                         }
                         else
@@ -41,7 +41,7 @@
                                     <td>@item.Email</td>
                                     <td>@item.Body</td>
                                     <td>
-                                        <a class="btn btn-secondary btn-sm" asp-action="FeedBackConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">Delete</a>
+                                        <a class="btn btn-danger btn-sm" asp-action="FeedBackConfirmDelete" asp-controller="Dashboard" asp-route-Id="@item.Id">حذف</a>
                                     </td>
                                 </tr>
                             }
@@ -57,7 +57,7 @@
         <nav aria-label="Feedback pagination" class="mt-3">
             <ul class="pagination justify-content-center flex-wrap">
                 <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
                 </li>
                 @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
                 {
@@ -66,7 +66,7 @@
                     </li>
                 }
                 <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                    <a class="page-link" asp-action="AllFeedBacks" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
                 </li>
             </ul>
         </nav>

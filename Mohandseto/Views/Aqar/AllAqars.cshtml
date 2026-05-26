@@ -6,11 +6,15 @@
 }
 @model List<Aqar>
 
-<h3>Aqars Are Avialble</h3>
+<h3>إدارة العقارات والترتيب</h3>
 <div class="page-inner">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="text-muted">Total: @ViewBag.TotalItems</span>
         <span class="text-muted">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+    </div>
+    <div class="alert alert-info">
+        عند حفظ ترتيب عقار، يتم ترتيب باقي العقارات داخل نفس المجموعة تلقائيًا حتى لا يتكرر نفس الرقم.
+        ترتيب البيع/الإيجار يعمل داخل نفس نوع العرض، وترتيب النوع داخل نفس النوع، وترتيب المنطقة داخل نفس المنطقة.
     </div>
 
     <div class="table-responsive">
@@ -54,18 +58,29 @@
                             <td>@item.Region</td>
                             <td>@item.NoOfAqar</td>
                             <td>@(item.IsFeatured ? "Yes" : "No")</td>
-                            <td style="min-width:260px">
+                            <td style="min-width:320px">
                                 <form asp-action="UpdateAqarRank" asp-controller="Dashboard" method="post">
                                     <input type="hidden" name="id" value="@item.Id" />
                                     <label class="form-check mb-2">
                                         <input type="checkbox" name="isFeatured" value="true" checked="@item.IsFeatured" />
                                         Featured
                                     </label>
-                                    <div class="d-flex gap-2">
-                                        <input name="targetRank" value="@item.TargetRank" type="number" class="form-control form-control-sm" title="ترتيب البيع/الإيجار" />
-                                        <input name="typeRank" value="@item.TypeRank" type="number" class="form-control form-control-sm" title="ترتيب النوع" />
-                                        <input name="regionRank" value="@item.RegionRank" type="number" class="form-control form-control-sm" title="ترتيب المنطقة" />
-                                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                    <div class="row g-2 text-start">
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">العرض</small>
+                                            <input name="targetRank" value="@item.TargetRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب البيع/الإيجار" />
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">النوع</small>
+                                            <input name="typeRank" value="@item.TypeRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب النوع" />
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">المنطقة</small>
+                                            <input name="regionRank" value="@item.RegionRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب المنطقة" />
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <button type="submit" class="btn btn-primary btn-sm w-100">حفظ الترتيب</button>
+                                        </div>
                                     </div>
                                 </form>
                             </td>

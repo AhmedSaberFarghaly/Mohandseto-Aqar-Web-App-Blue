@@ -5,6 +5,40 @@
     Layout = "_AdvancedLayout";
 }
 
+<style>
+    .contact {
+        direction: rtl;
+    }
+
+    .contact .icon-box-icon,
+    .contact .icon-box-icon span,
+    .contact .socials-footer .link-one,
+    .contact .socials-footer .fa {
+        color: #2A6BC1 !important;
+    }
+
+    .contact .socials-footer .link-one {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #eaf2ff;
+        border: 1px solid #c8ddfb;
+        transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .contact .socials-footer .link-one:hover {
+        background: #2A6BC1;
+        transform: translateY(-2px);
+    }
+
+    .contact .socials-footer .link-one:hover .fa {
+        color: #fff !important;
+    }
+</style>
+
 
 <!--/ Intro Single star /-->
 <section class="intro-single">
@@ -49,25 +83,25 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <div class="form-group">
-                                        <input type="text" name="Name" class="form-control form-control-lg form-control-a" placeholder="الاسم" data-rule="minlen:4" data-msg="Please enter at least 4 chars">
+                                        <input type="text" name="Name" class="form-control form-control-lg form-control-a" placeholder="الاسم" autocomplete="name" maxlength="80" data-rule="minlen:4" data-msg="Please enter at least 4 chars">
                                         <div class="validation"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <div class="form-group">
-                                        <input name="email" type="Email" class="form-control form-control-lg form-control-a" placeholder="البريد الخاص بك" data-rule="email" data-msg="Please enter a valid email">
+                                        <input name="Email" type="email" class="form-control form-control-lg form-control-a" placeholder="البريد الخاص بك" autocomplete="email" maxlength="120" data-rule="email" data-msg="Please enter a valid email">
                                         <div class="validation"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-12 mb-3">
                                     <div class="form-group">
-                                        <input  name="Subject" class="form-control form-control-lg form-control-a" placeholder="العنوان" data-rule="minlen:4" data-msg="Please enter at least 8 chars of subject">
+                                        <input name="Subject" class="form-control form-control-lg form-control-a" placeholder="العنوان" maxlength="140" data-rule="minlen:4" data-msg="Please enter at least 8 chars of subject">
                                         <div class="validation"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-12 mb-3">
                                     <div class="form-group">
-                                        <textarea name="Body" class="form-control" name="Body" cols="45" rows="8" data-rule="required" data-msg="Please write something for us" placeholder="الرسالة"></textarea>
+                                        <textarea name="Body" class="form-control" cols="45" rows="8" maxlength="1500" data-rule="required" data-msg="Please write something for us" placeholder="الرسالة"></textarea>
                                         <div class="validation"></div>
                                     </div>
                                 </div>

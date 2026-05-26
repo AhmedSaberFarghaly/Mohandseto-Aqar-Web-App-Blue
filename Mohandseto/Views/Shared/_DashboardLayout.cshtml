@@ -65,7 +65,7 @@
         .table-responsive > .table,
         .table-responsive table,
         table.table-responsive {
-            min-width: 720px;
+            min-width: 100%;
         }
 
         .table th,
@@ -75,6 +75,11 @@
 
         .table td {
             word-break: break-word;
+        }
+
+        .table th,
+        .table td {
+            white-space: normal;
         }
 
         .login-container {
@@ -115,7 +120,42 @@
         }
 
         .btn {
-            white-space: normal;
+            white-space: nowrap;
+            min-width: max-content;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem;
+            line-height: 1.35;
+        }
+
+        .card-header .btn,
+        .table .btn,
+        form .btn {
+            padding: .48rem .85rem;
+            font-weight: 700;
+            min-height: 38px;
+        }
+
+        .btn-primary,
+        .btn-success,
+        .btn-secondary,
+        .btn-danger,
+        .btn-warning,
+        .btn-info,
+        .table .btn,
+        .card-header .btn,
+        form .btn[type="submit"] {
+            color: #fff !important;
+        }
+
+        .btn-primary *,
+        .btn-success *,
+        .btn-secondary *,
+        .btn-danger *,
+        .btn-warning *,
+        .btn-info * {
+            color: #fff !important;
         }
 
         .btn-primary,
@@ -177,6 +217,23 @@
         .logo-header .logo h4 {
             font-weight: 900;
             letter-spacing: 0;
+        }
+
+        .global-loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            z-index: 99999;
+            opacity: 0;
+            background: linear-gradient(90deg, #2A6BC1, #8bbcff);
+            box-shadow: 0 0 18px rgba(42, 107, 193, .45);
+            transition: width .25s ease, opacity .2s ease;
+        }
+
+        .global-loading-bar.is-active {
+            opacity: 1;
         }
 
         .dashboard-stat-grid > [class*="col-"] {
@@ -373,7 +430,7 @@
             .table-responsive > .table,
             .table-responsive table,
             table.table-responsive {
-                min-width: 640px;
+                min-width: 560px;
             }
         }
     </style>
@@ -381,6 +438,7 @@
     @await RenderSectionAsync("DashboardStyles", required: false)
 </head>
 <body>
+    <div id="global-loading-bar" class="global-loading-bar" aria-hidden="true"></div>
     <div class="wrapper">
         <!-- Sidebar -->
         <div class="sidebar" data-background-color="dark">
@@ -582,14 +640,14 @@
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#tables">
                                 <i class="fas fa-layer-group"></i>
-                                <p>آراء العملاء</p>
+                                <p>طلبات تواصل معنا</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="tables">
                                 <ul class="nav nav-collapse">
                                     <li>
                                         <a asp-action="AllFeedBacks" asp-controller="Dashboard">
-                                            <span class="sub-item">إدارة الآراء</span>
+                                            <span class="sub-item">عرض طلبات التواصل</span>
                                         </a>
                                     </li>
                                 </ul>
@@ -983,6 +1041,59 @@
     <!-- Kaiadmin JS -->
     <script src="~/templete/Dashboard/assets/js/kaiadmin.min.js"></script>
     <script src="~/js/mohandseto-selects.js"></script>
+    <script>
+        (function () {
+            var bar = document.getElementById('global-loading-bar');
+            if (!bar) return;
+
+            var timer;
+            var progress = 0;
+
+            function startLoading() {
+                clearInterval(timer);
+                progress = Math.max(progress, 28);
+                bar.classList.add('is-active');
+                bar.style.width = progress + '%';
+                timer = setInterval(function () {
+                    progress = Math.min(92, progress + Math.random() * 9);
+                    bar.style.width = progress + '%';
+                }, 420);
+            }
+
+            function finishLoading() {
+                clearInterval(timer);
+                progress = 100;
+                bar.style.width = '100%';
+                window.setTimeout(function () {
+                    bar.classList.remove('is-active');
+                    bar.style.width = '0';
+                    progress = 0;
+                }, 220);
+            }
+
+            window.mohandsetoLoading = { start: startLoading, done: finishLoading };
+
+            document.addEventListener('submit', function (event) {
+                if (event.target && event.target.matches('form')) {
+                    startLoading();
+                }
+            }, true);
+
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest && event.target.closest('a[href]');
+                if (!link) return;
+
+                var href = link.getAttribute('href') || '';
+                if (!href || href.charAt(0) === '#' || link.target === '_blank' || link.hasAttribute('download')) return;
+                if (/^(javascript:|mailto:|tel:)/i.test(href)) return;
+
+                startLoading();
+            }, true);
+
+            window.addEventListener('pageshow', finishLoading);
+            window.addEventListener('load', finishLoading);
+        })();
+    </script>
     @await RenderSectionAsync("DashboardPlugins", required: false)
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -9,7 +9,7 @@
     }
 
     .login-container {
-        max-width: 450px;
+        max-width: 980px;
         margin: 20px auto;
         padding: 30px;
         border-radius: 10px;
@@ -24,56 +24,60 @@
 </style>
 
     <div class="login-container">
-        <h2 class="text-center mb-4 text-primary">Add Aqar</h2>
+        <h2 class="text-center mb-4 text-primary">إضافة عقار</h2>
         <form asp-action="Add" asp-controller="Aqar" method="post" enctype="multipart/form-data" class="js-upload-progress-form">
             <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row">
+            <div class="col-md-6">
             <div class="mb-3">
-            <label asp-for="offerType" class="control-label"></label>
-            <select asp-for="offerType" class="form-control" asp-items="ViewBag.offerType">
-                 <option value="">-- Select offerType --</option> 
+            <label asp-for="OfferType" class="control-label">نوع العرض</label>
+            <select asp-for="OfferType" class="form-control" asp-items="ViewBag.offerType">
+                 <option value="">اختر نوع العرض</option>
             </select>
-            <span asp-validation-for="offerType" class="text-danger"></span>
+            <span asp-validation-for="OfferType" class="text-danger"></span>
                 @* </div> *@
 
             </div>
             <div class="mb-3">
-                <label asp-for="state" class="control-label"></label>
-            <select asp-for="state" class="form-control" asp-items="ViewBag.States">
-                    <option value="">-- Select State --</option> 
+                <label asp-for="State" class="control-label">حالة العقار</label>
+            <select asp-for="State" class="form-control" asp-items="ViewBag.States">
+                    <option value="">اختر الحالة</option>
                 </select>
-                <span asp-validation-for="state" class="text-danger"></span>
+                <span asp-validation-for="State" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Type" class="control-label"></label>
+                    <label asp-for="Type" class="control-label">نوع العقار</label>
                     <select asp-for="Type" class="form-control" asp-items="ViewBag.types">
-                         <option value="">-- Select Type --</option> 
+                         <option value="">اختر نوع العقار</option>
                     </select>
                     <span asp-validation-for="Type" class="text-danger"></span>
                 </div>
             </div>
         <div class="mb-3">
             <div class="form-group">
-                <label asp-for="Type" class="control-label"></label>
-                <select asp-for="Type" class="form-control" asp-items="ViewBag.Parteners">
-                    <option value="">-- Select Partener --</option>
+                <label asp-for="PartnerId" class="control-label">الشريك / المطور</label>
+                <select asp-for="PartnerId" class="form-control" asp-items="ViewBag.Parteners">
+                    <option value="">اختر الشريك</option>
                 </select>
-                <span asp-validation-for="Type" class="text-danger"></span>
+                <span asp-validation-for="PartnerId" class="text-danger"></span>
             </div>
         </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Target" class="control-label"></label>
+                    <label asp-for="Target" class="control-label">الهدف</label>
                     <select asp-for="Target" class="form-control" asp-items="ViewBag.Targets">
-                        <option value="">-- Select Target --</option>
+                        <option value="">اختر الهدف</option>
                     </select>
                     <span asp-validation-for="Target" class="text-danger"></span>
                 </div>
             </div>
+            </div>
+            <div class="col-md-6">
        
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Area" class="control-label"></label>
+                    <label asp-for="Area" class="control-label">المساحة</label>
                     <input asp-for="Area" class="form-control" />
                     <span asp-validation-for="Area" class="text-danger"></span>
                 </div>
@@ -81,54 +85,56 @@
        
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Region" class="control-label"></label>
+                    <label asp-for="Region" class="control-label">المنطقة</label>
                     <select asp-for="Region" class="form-control" asp-items="ViewBag.Regions">
-                        <option value="">-- Select Region --</option>
+                        <option value="">اختر المنطقة</option>
                     </select>
                     <span asp-validation-for="Region" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="NoOfRooms" class="control-label"></label>
+                    <label asp-for="NoOfRooms" class="control-label">عدد الغرف</label>
                     <input asp-for="NoOfRooms" class="form-control" />
                     <span asp-validation-for="NoOfRooms" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="NOOfBaths" class="control-label"></label>
+                    <label asp-for="NOOfBaths" class="control-label">عدد الحمامات</label>
                     <input asp-for="NOOfBaths" class="form-control" />
                     <span asp-validation-for="NOOfBaths" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="NoOfHalls" class="control-label"></label>
+                    <label asp-for="NoOfHalls" class="control-label">عدد الصالات</label>
                     <input asp-for="NoOfHalls" class="form-control" />
                     <span asp-validation-for="NoOfHalls" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="MeterPrice" class="control-label"></label>
+                    <label asp-for="MeterPrice" class="control-label">سعر المتر</label>
                 <input asp-for="MeterPrice" class="form-control" />
                 <span asp-validation-for="MeterPrice" class="text-danger"></span>
                 </div>
             </div>
         <div class="mb-3">
             <div class="form-group">
-                <label asp-for="Benefit" class="control-label"></label>
+                <label asp-for="Benefit" class="control-label">ميزة العرض</label>
                 <input asp-for="Benefit" class="form-control" />
                 <span asp-validation-for="Benefit" class="text-danger"></span>
             </div>
         </div>
             <div class="mb-3">
                 <div class="form-group">
-                <label asp-for="NoOfAqar" class="control-label"></label>
+                <label asp-for="NoOfAqar" class="control-label">عدد الوحدات</label>
                 <input asp-for="NoOfAqar" class="form-control" />
                 <span asp-validation-for="NoOfAqar" class="text-danger"></span>
                 </div>
+            </div>
+            </div>
             </div>
         <div class="mb-3">
             <label asp-for="Description" class="form-label">وصف العقار</label>

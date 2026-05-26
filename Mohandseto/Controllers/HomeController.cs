@@ -54,11 +54,13 @@ public class HomeController : Controller
                 return context.Aqars
                     .AsNoTracking()
                     .Include(a => a.offerType)
+                    .Include(a => a.TypesOfAqar)
+                    .Include(a => a.state)
                     .Where(a => !a.SoftDelete)
                     .OrderByDescending(a => a.IsFeatured)
                     .ThenBy(a => a.TargetRank)
                     .ThenByDescending(a => a.PostDate)
-                    .Take(6)
+                    .Take(18)
                     .ToList();
             }) ?? new List<Aqar>();
 

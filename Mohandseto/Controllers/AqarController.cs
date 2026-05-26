@@ -23,6 +23,8 @@ using Microsoft.EntityFrameworkCore;
 using Twilio.Types;
 using Mohandseto.Repository.OurPartenersRepository;
 using Mohandseto.Repository.MarketingRepository;
+using System.Net;
+using System.Text.RegularExpressions;
 
 
 namespace Mohandseto.Controllers
@@ -100,14 +102,10 @@ namespace Mohandseto.Controllers
             int? minPrice = null,
             int? maxPrice = null,
             string? target = null,
-            bool featuredOnly = false,
-            int page = 1,
-            int pageSize = 6)
+            bool featuredOnly = false)
         {
             try
             {
-                pageSize = Math.Clamp(pageSize, 1, 24);
-
                 var query = context.Aqars
                     .AsNoTracking()
                     .Include(a => a.state)
@@ -163,27 +161,42 @@ namespace Mohandseto.Controllers
                     query = query.Where(a => a.IsFeatured);
                 }
 
-                int totalItems = query.Count();
-                int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-
-                if (page < 1) page = 1;
-                if (page > totalPages) page = totalPages;
-                if (totalPages == 0) page = 1;
-
-                var paginatedAqars = query
+                var sortedQuery = query
                     .OrderByDescending(a => a.IsFeatured)
                     .ThenBy(a => a.TargetRank)
                     .ThenBy(a => a.TypeRank)
                     .ThenBy(a => a.RegionRank)
                     .ThenByDescending(a => a.PostDate)
-                    .ThenByDescending(a => a.Id)
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
+                    .ThenByDescending(a => a.Id);
+
+                var sliderPool = sortedQuery
+                    .Take(180)
                     .ToList();
 
-                ViewBag.CurrentPage = page;
-                ViewBag.TotalPages = totalPages;
-                ViewBag.PageSize = pageSize;
+                ViewBag.AllAqars = sliderPool.Take(36).ToList();
+                ViewBag.SaleAqars = sliderPool
+                    .Where(a => IsSaleOffer(a.offerType?.Name))
+                    .Take(36)
+                    .ToList();
+                ViewBag.RentAqars = sliderPool
+                    .Where(a => IsRentOffer(a.offerType?.Name))
+                    .Take(36)
+                    .ToList();
+                ViewBag.RegionSliderGroups = sliderPool
+                    .Where(a => !string.IsNullOrWhiteSpace(a.Region))
+                    .GroupBy(a => a.Region.Trim())
+                    .Where(group => group.Count() > 7)
+                    .OrderByDescending(group => group.Count())
+                    .ThenBy(group => group.Key)
+                    .Take(8)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group
+                            .OrderBy(a => a.RegionRank)
+                            .ThenByDescending(a => a.PostDate)
+                            .ThenByDescending(a => a.Id)
+                            .Take(24)
+                            .ToList());
 
                 var offerTypes = context.OfferType
                     .AsNoTracking()
@@ -192,6 +205,7 @@ namespace Mohandseto.Controllers
                         o.Name,
                         Count = context.Aqars.Count(a => !a.SoftDelete && a.OfferType == o.Id)
                     })
+                    .Where(o => o.Count > 0)
                     .ToList();
                 ViewBag.OfferTypeCounts = offerTypes;
                 ViewBag.OfferTypes = new SelectList(offerTypes.Select(o => o.Name).Prepend("All"));
@@ -203,9 +217,18 @@ namespace Mohandseto.Controllers
                         t.Name,
                         Count = context.Aqars.Count(a => !a.SoftDelete && a.Type == t.Id)
                     })
+                    .Where(t => t.Count > 0)
                     .ToList();
                 ViewBag.TypeCounts = typeOfAqars;
                 ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Select(t => t.Name).Prepend("All"));
+                ViewBag.RegionCounts = context.Aqars
+                    .AsNoTracking()
+                    .Where(a => !a.SoftDelete && !string.IsNullOrWhiteSpace(a.Region))
+                    .GroupBy(a => a.Region)
+                    .Select(group => new { Name = group.Key, Count = group.Count() })
+                    .OrderByDescending(group => group.Count)
+                    .ThenBy(group => group.Name)
+                    .ToList();
                 ViewBag.AllAqarsCount = context.Aqars.AsNoTracking().Count(a => !a.SoftDelete);
                 ViewBag.Targets = new SelectList(GetTargetLookupValues(), target);
                 ViewBag.Regions = new SelectList(GetRegionLookupValues(), region);
@@ -220,13 +243,33 @@ namespace Mohandseto.Controllers
                 ViewBag.SelectedMaxPrice = maxPrice;
                 ViewBag.FeaturedOnly = featuredOnly;
 
-                return View(paginatedAqars);
+                return View(sliderPool);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error in AqarSell");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Internal server error.");
             }
+        }
+
+        private static bool IsSaleOffer(string? offerName)
+        {
+            return NormalizeArabicForMatch(offerName).Contains("بيع");
+        }
+
+        private static bool IsRentOffer(string? offerName)
+        {
+            return NormalizeArabicForMatch(offerName).Contains("ايجار");
+        }
+
+        private static string NormalizeArabicForMatch(string? value)
+        {
+            return (value ?? string.Empty)
+                .Trim()
+                .Replace("أ", "ا")
+                .Replace("إ", "ا")
+                .Replace("آ", "ا")
+                .Replace("ى", "ي");
         }
 
         public IActionResult AqarRent()
@@ -1128,7 +1171,7 @@ namespace Mohandseto.Controllers
                     NoOfRooms = aqarEntity.NoOfRooms,
                     NOOfBaths = aqarEntity.NOOfBaths,
                     NoOfHalls = aqarEntity.NoOfHalls,
-                    Description = aqarEntity.Description,
+                    Description = ToEditableText(aqarEntity.Description),
                     State = aqarEntity.State,
                     EndDate = aqarEntity.EndDate,
                     Price = aqarEntity.Price,
@@ -1137,15 +1180,15 @@ namespace Mohandseto.Controllers
                     TargetRank = aqarEntity.TargetRank,
                     RegionRank = aqarEntity.RegionRank,
 
-                    //Image1 = aqarEntity.Image1,
-                    //Image2 = aqarEntity.Image2,
-                    //Image3 = aqarEntity.Image3,
-                    //Image4= aqarEntity.Image4,
-                    //Image5 = aqarEntity.Image5,
-                    //Image6 = aqarEntity.Image6,
-                    //Image7 = aqarEntity.Image7,
-                    //Image8 = aqarEntity.Image8,
-                    //VideoFile= aqarEntity.VideoFile
+                    CurrentImage1 = aqarEntity.Image1,
+                    CurrentImage2 = aqarEntity.Image2,
+                    CurrentImage3 = aqarEntity.Image3,
+                    CurrentImage4 = aqarEntity.Image4,
+                    CurrentImage5 = aqarEntity.Image5,
+                    CurrentImage6 = aqarEntity.Image6,
+                    CurrentImage7 = aqarEntity.Image7,
+                    CurrentImage8 = aqarEntity.Image8,
+                    CurrentVideoFile = aqarEntity.VideoFile
                 };
 
                 return View(viewModel);
@@ -1177,24 +1220,26 @@ namespace Mohandseto.Controllers
 
             try
             {
-                // Process images in parallel (only for non-null images)
-                var saveTasks = new List<Task<string>>();
-                if (model.Image1 != null) saveTasks.Add(SaveFile(model.Image1, "photos/AqarImages"));
-                if (model.Image2 != null) saveTasks.Add(SaveFile(model.Image2, "photos/AqarImages"));
-                if (model.Image3 != null) saveTasks.Add(SaveFile(model.Image3, "photos/AqarImages"));
-                if (model.Image4 != null) saveTasks.Add(SaveFile(model.Image4, "photos/AqarImages"));
-                if (model.Image5 != null) saveTasks.Add(SaveFile(model.Image5, "photos/AqarImages"));
-                if (model.Image6 != null) saveTasks.Add(SaveFile(model.Image6, "photos/AqarImages"));
-                if (model.Image7 != null) saveTasks.Add(SaveFile(model.Image7, "photos/AqarImages"));
-                if (model.Image8 != null) saveTasks.Add(SaveFile(model.Image8, "photos/AqarImages"));
-
-                // Wait for all file operations to complete
-                var savedImagePathsList = await Task.WhenAll(saveTasks);
-
-                // Assign saved image paths to the corresponding fields
-                for (int i = 0; i < savedImagePathsList.Length; i++)
+                var imageUploads = new (int Index, IFormFile File)[]
                 {
-                    savedImagePaths[i] = savedImagePathsList[i];
+                    (0, model.Image1),
+                    (1, model.Image2),
+                    (2, model.Image3),
+                    (3, model.Image4),
+                    (4, model.Image5),
+                    (5, model.Image6),
+                    (6, model.Image7),
+                    (7, model.Image8)
+                };
+
+                var saveTasks = imageUploads
+                    .Where(item => item.File != null)
+                    .Select(async item => (item.Index, Path: await SaveFile(item.File, "photos/AqarImages")))
+                    .ToList();
+
+                foreach (var savedImage in await Task.WhenAll(saveTasks))
+                {
+                    savedImagePaths[savedImage.Index] = savedImage.Path;
                 }
 
                 // Save video file
@@ -1276,6 +1321,20 @@ namespace Mohandseto.Controllers
                 PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
+        }
+
+        private static string ToEditableText(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            string decoded = WebUtility.HtmlDecode(value);
+            decoded = Regex.Replace(decoded, "<br\\s*/?>", "\n", RegexOptions.IgnoreCase);
+            decoded = Regex.Replace(decoded, "</p\\s*>", "\n", RegexOptions.IgnoreCase);
+            decoded = Regex.Replace(decoded, "<.*?>", string.Empty);
+            return WebUtility.HtmlDecode(decoded).Trim();
         }
     }
 }

@@ -32,5 +32,15 @@
         public IFormFile Image8 { get; set; }
         public IFormFile VideoFile { get; set; }
 
+        public string? CurrentImage1 { get; set; }
+        public string? CurrentImage2 { get; set; }
+        public string? CurrentImage3 { get; set; }
+        public string? CurrentImage4 { get; set; }
+        public string? CurrentImage5 { get; set; }
+        public string? CurrentImage6 { get; set; }
+        public string? CurrentImage7 { get; set; }
+        public string? CurrentImage8 { get; set; }
+        public string? CurrentVideoFile { get; set; }
+
     }
 }

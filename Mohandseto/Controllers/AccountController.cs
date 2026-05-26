@@ -80,9 +80,18 @@ namespace Mohandseto.Controllers
                     return View(UserData);
                 }
 
-                // Handle file uploads
-                string frontImagePath = await SaveFile(UserData.FrontId, "photos/NID");
-                string backImagePath = await SaveFile(UserData.BackId, "photos/NID");
+                string frontImagePath;
+                string backImagePath;
+                try
+                {
+                    frontImagePath = await SaveFile(UserData.FrontId, "photos/NID");
+                    backImagePath = await SaveFile(UserData.BackId, "photos/NID");
+                }
+                catch (ArgumentException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                    return View(UserData);
+                }
 
                 var UserDataFromRegisterForm = new ApplicationIdentityUser
                 {
@@ -134,13 +143,19 @@ namespace Mohandseto.Controllers
             if (file == null || file.Length == 0)
                 return null;
 
-            // Check file extension
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLower();
+            const long maxFileSize = 5 * 1024 * 1024;
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+            var allowedContentTypes = new[] { "image/jpeg", "image/png", "image/gif", "image/webp" };
+            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-            if (!allowedExtensions.Contains(fileExtension))
+            if (file.Length > maxFileSize)
             {
-                throw new ArgumentException("Invalid file type. Only image files are allowed.");
+                throw new ArgumentException("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+            }
+
+            if (!allowedExtensions.Contains(fileExtension) || !allowedContentTypes.Contains(file.ContentType))
+            {
+                throw new ArgumentException("يسمح برفع صور فقط بصيغة JPG أو PNG أو GIF أو WEBP.");
             }
 
             string uploadsFolder = Path.Combine(webHostEnvironment.WebRootPath, folderPath);
@@ -149,7 +164,7 @@ namespace Mohandseto.Controllers
                 Directory.CreateDirectory(uploadsFolder);
             }
 
-            string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
+            string uniqueFileName = $"{Guid.NewGuid():N}{fileExtension}";
             string filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
             using (var fileStream = new FileStream(filePath, FileMode.Create))

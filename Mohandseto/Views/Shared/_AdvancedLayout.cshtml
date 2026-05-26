@@ -479,6 +479,23 @@
             min-width: 0;
         }
 
+        .global-loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 4px;
+            z-index: 99999;
+            opacity: 0;
+            background: linear-gradient(90deg, #2A6BC1, #8bbcff);
+            box-shadow: 0 0 18px rgba(42, 107, 193, .45);
+            transition: width .25s ease, opacity .2s ease;
+        }
+
+        .global-loading-bar.is-active {
+            opacity: 1;
+        }
+
         .mohandseto-footer-col:not(:last-child) {
             border-left: 1px solid rgba(42, 107, 193, .16);
             padding-left: 26px;
@@ -750,6 +767,7 @@
 
 </head>
 <body>
+    <div id="global-loading-bar" class="global-loading-bar" aria-hidden="true"></div>
 
     <div class="click-closed"></div>
     <!--/ Form Search Star /-->
@@ -760,6 +778,12 @@
         <span class="close-box-collapse right-boxed ion-ios-close"></span>
         <div class="box-collapse-wrap form">
             <form asp-action="AqarSell" asp-controller="Aqar" method="get" class="form-a">
+                @{
+                    var layoutOfferTypes = ViewBag.OfferTypes as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+                    var layoutAqarTypes = ViewBag.TypeOfAqars as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+                    var layoutRegions = ViewBag.Regions as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+                    var layoutTargets = ViewBag.Targets as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+                }
                 <div class="row">
                     @* <div class="col-md-12 mb-2"> *@
                     @*     <div class="form-group"> *@
@@ -772,12 +796,10 @@
                         <div class="form-group">
                             <label for="OfferType">نوع العرض</label>
                             <select name="offerType" class="form-control form-control-lg form-control-a">
-                                @if (ViewBag.OfferTypes != null)
+                                <option value="All">جميع العقارات</option>
+                                @foreach (var item in layoutOfferTypes.Where(item => item.Text != "All"))
                                 {
-                                    foreach (var item in ViewBag.OfferTypes)
-                                    {
-                                        <option value="@item.Text">@item.Text</option>
-                                    }
+                                    <option value="@item.Text">@item.Text</option>
                                 }
                             </select>
                         </div>
@@ -787,12 +809,10 @@
                         <div class="form-group">
                             <label for="TypeOfAqar">النوع</label>
                             <select name="typeOfAqar" class="form-control form-control-lg form-control-a">
-                                @if (ViewBag.TypeOfAqars != null)
+                                <option value="All">كل الأنواع</option>
+                                @foreach (var item in layoutAqarTypes.Where(item => item.Text != "All"))
                                 {
-                                    foreach (var item in ViewBag.TypeOfAqars)
-                                    {
-                                        <option value="@item.Text">@item.Text</option>
-                                    }
+                                    <option value="@item.Text">@item.Text</option>
                                 }
                             </select>
                         </div>
@@ -800,16 +820,24 @@
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
                             <label for="region">المنطقة</label>
-                            <select name="region" class="form-control form-control-lg form-control-a" asp-items="ViewBag.Regions">
+                            <select name="region" class="form-control form-control-lg form-control-a">
                                 <option value="All">كل المناطق</option>
+                                @foreach (var item in layoutRegions.Where(item => item.Text != "All"))
+                                {
+                                    <option value="@item.Text">@item.Text</option>
+                                }
                             </select>
                         </div>
                     </div>
                     <div class="col-md-6 mb-2">
                         <div class="form-group">
                             <label for="target">الهدف</label>
-                            <select name="target" class="form-control form-control-lg form-control-a" asp-items="ViewBag.Targets">
+                            <select name="target" class="form-control form-control-lg form-control-a">
                                 <option value="All">كل الأهداف</option>
+                                @foreach (var item in layoutTargets.Where(item => item.Text != "All"))
+                                {
+                                    <option value="@item.Text">@item.Text</option>
+                                }
                             </select>
                         </div>
                     </div>
@@ -948,10 +976,6 @@
                                     نبذة عنا
                                  </a>
                        
-                                <a class="dropdown-item" asp-action="UserOrders" asp-controller="Aqar"
-                                   style="color: #333; padding: 8px 20px;">
-                                    مزايداتى
-                                </a>
                                 <a class="dropdown-item" asp-action="Logout" asp-controller="Account"
                                    style="color: #333; padding: 8px 20px;">
                                     تسجيل خروج
@@ -962,9 +986,6 @@
                         <!-- Mobile Items -->
                         <li class="nav-item d-lg-none">
                             <a class="nav-link" asp-action="About" asp-controller="Home">نبذة عنا</a>
-                        </li>
-                        <li class="nav-item d-lg-none">
-                            <a class="nav-link" asp-action="UserOrders" asp-controller="Aqar">مزايداتى</a>
                         </li>
                         <li class="nav-item d-lg-none">
                             <a class="nav-link user-greeting">Hi, @User.Identity.Name</a>
@@ -1066,6 +1087,59 @@
             $(this).addClass('active');
           });
         });
+    </script>
+    <script>
+        (function () {
+            var bar = document.getElementById('global-loading-bar');
+            if (!bar) return;
+
+            var timer;
+            var progress = 0;
+
+            function startLoading() {
+                clearInterval(timer);
+                progress = Math.max(progress, 28);
+                bar.classList.add('is-active');
+                bar.style.width = progress + '%';
+                timer = setInterval(function () {
+                    progress = Math.min(92, progress + Math.random() * 9);
+                    bar.style.width = progress + '%';
+                }, 420);
+            }
+
+            function finishLoading() {
+                clearInterval(timer);
+                progress = 100;
+                bar.style.width = '100%';
+                window.setTimeout(function () {
+                    bar.classList.remove('is-active');
+                    bar.style.width = '0';
+                    progress = 0;
+                }, 220);
+            }
+
+            window.mohandsetoLoading = { start: startLoading, done: finishLoading };
+
+            document.addEventListener('submit', function (event) {
+                if (event.target && event.target.matches('form')) {
+                    startLoading();
+                }
+            }, true);
+
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest && event.target.closest('a[href]');
+                if (!link) return;
+
+                var href = link.getAttribute('href') || '';
+                if (!href || href.charAt(0) === '#' || link.target === '_blank' || link.hasAttribute('download')) return;
+                if (/^(javascript:|mailto:|tel:|https:\/\/wa\.me)/i.test(href)) return;
+
+                startLoading();
+            }, true);
+
+            window.addEventListener('pageshow', finishLoading);
+            window.addEventListener('load', finishLoading);
+        })();
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

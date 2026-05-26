@@ -1,141 +1,47 @@
-@* @model Mohandseto.ViewModel.RegisterViewModel *@
-
-@* @{ *@
- 
-@*     Layout = "_AdvancedLayout"; *@
-@*     ViewData["Title"] = "Register"; *@
-@* } *@
-@* <style> *@
-@*     body { *@
-@*         background-color: #eaf2ff; /* Light green background */ *@
-@*     } *@
-
-@*     .login-container { *@
-@*         max-width: 400px; *@
-@*         margin: 90px auto; *@
-@*         padding: 30px; *@
-@*         border-radius: 10px; *@
-@*         box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); *@
-@*         background-color: white; *@
-@*     } *@
-
-@*     .btn-primary { *@
-@*         background-color: #2A6BC1; /* Success color */ *@
-@*         border: none; *@
-@*     } *@
-@* </style> *@
-@* <div style="margin-top:130px"> *@
-@*     <div class="login-container"> *@
-@*         <h2 class="text-center mb-4 text-primary">حساب جديد</h2> *@
-@*         <form asp-action="Register" method="post" enctype="multipart/form-data"> *@
-@*             <div asp-validation-summary="All" class="text-danger"></div> *@
-@*             <div class="mb-3" > *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="Name" class="control-label" ></label> *@
-@*                     <input asp-for="Name" class="form-control" /> *@
-@*                     <span asp-validation-for="Name" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="Email" class="control-label"></label> *@
-@*                     <input asp-for="Email" class="form-control" /> *@
-@*                     <span asp-validation-for="Email" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="Address" class="control-label"></label> *@
-@*                     <input asp-for="Address" class="form-control" /> *@
-@*                     <span asp-validation-for="Address" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="Password" class="control-label"></label> *@
-@*                     <input asp-for="Password" class="form-control" /> *@
-@*                     <span asp-validation-for="Password" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="ConfirmPassword" class="control-label"></label> *@
-@*                     <input asp-for="ConfirmPassword" class="form-control" /> *@
-@*                     <span asp-validation-for="ConfirmPassword" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="Phone" class="control-label"></label> *@
-@*                     <input asp-for="Phone" class="form-control" /> *@
-@*                     <span asp-validation-for="Phone" class="text-danger"></span> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <div class="mb-3"> *@
-@*                         <div class="form-group"> *@
-@*                             <label asp-for="FrontId" class="control-label">الوجهة الامامى لبطاقة الرقم القومى</label> *@
-@*                             <input asp-for="FrontId" class="form-control" type="file" accept="image/*"> *@
-@*                             <span asp-validation-for="FrontId" class="text-danger"></span> *@
-@*                         </div> *@
-@*                     </div> *@
-@*                 </div> *@
-@*             </div> *@
-@*             <div class="mb-3"> *@
-@*                 <div class="form-group"> *@
-@*                     <label asp-for="BackId" class="control-label">الوجهة الخلفى لبطاقة الرقم القومى</label> *@
-@*                     <input asp-for="BackId" class="form-control" type="file" accept="image/*"> *@
-@*                     <span asp-validation-for="BackId" class="text-danger"></span> *@
-@*                 </div> *@
-@*              </div> *@
-         
-@*             <button type="submit" class="btn btn-primary w-100">انشاء</button> *@
-@*             <div class="mt-3 text-center"> *@
-@*                 <a asp-controller="Home" asp-action="Index" class="text-primary">الرجوع للرصفحة الرئيسية</a> *@
-@*             </div> *@
-@*        </form> *@
-@*     </div> *@
-@* </div> *@
-@* @section Scripts { *@
-@*     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} *@
-@* } *@
-
 @model Mohandseto.ViewModel.RegisterViewModel
 
 @{
     Layout = "_AdvancedLayout";
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "حساب جديد";
 }
 
 <style>
     body {
         background-color: #eaf2ff;
-        direction: rtl; /* RTL direction for whole page */
+        direction: rtl;
+    }
+
+    .register-shell {
+        margin-top: 130px;
+        padding: 0 12px 48px;
     }
 
     .login-container {
-        max-width: 400px;
-        margin: 90px auto;
+        width: min(100%, 480px);
+        margin: 0 auto;
         padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 18px 42px rgba(42, 107, 193, .14);
         background-color: white;
     }
 
     .form-control {
-        text-align: right; /* Align input text to right */
+        text-align: right;
     }
 
     .control-label {
-        float: right; /* Float labels to the right */
+        display: block;
+        text-align: right;
         margin-bottom: 5px;
+        font-weight: 800;
     }
 
     .btn-primary {
         background-color: #2A6BC1;
         border: none;
         width: 100%;
+        min-height: 46px;
+        font-weight: 900;
     }
 
     .validation-summary-errors ul {
@@ -150,17 +56,16 @@
     }
 </style>
 
-<div style="margin-top:130px">
+<div class="register-shell">
     <div class="login-container">
         <h2 class="text-center mb-4 text-primary">حساب جديد</h2>
         <form asp-action="Register" method="post" enctype="multipart/form-data">
             <div asp-validation-summary="All" class="text-danger"></div>
 
-            <!-- Form Fields -->
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Name" class="control-label">الاسم الكامل</label>
-                    <input asp-for="Name" class="form-control" />
+                    <input asp-for="Name" class="form-control" autocomplete="name" maxlength="50" />
                     <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
             </div>
@@ -168,7 +73,7 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Email" class="control-label">البريد الإلكتروني</label>
-                    <input asp-for="Email" class="form-control" />
+                    <input asp-for="Email" class="form-control" autocomplete="email" maxlength="120" />
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
             </div>
@@ -176,7 +81,7 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Address" class="control-label">العنوان</label>
-                    <input asp-for="Address" class="form-control" />
+                    <input asp-for="Address" class="form-control" autocomplete="street-address" maxlength="50" />
                     <span asp-validation-for="Address" class="text-danger"></span>
                 </div>
             </div>
@@ -184,7 +89,7 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Password" class="control-label">كلمة المرور</label>
-                    <input asp-for="Password" class="form-control" />
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
             </div>
@@ -192,31 +97,31 @@
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="ConfirmPassword" class="control-label">تأكيد كلمة المرور</label>
-                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
                     <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Phone" class="control-label">رقم الهاتف</label>
-                    <input asp-for="Phone" class="form-control" />
+                    <label asp-for="Phone" class="control-label">رقم الهاتف والواتساب</label>
+                    <input asp-for="Phone" class="form-control" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" />
                     <span asp-validation-for="Phone" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="FrontId" class="control-label">الوجة الأمامي لبطاقة الرقم القومي</label>
-                    <input asp-for="FrontId" class="form-control" type="file" accept="image/*">
+                    <label asp-for="FrontId" class="control-label">الوجه الأمامي لبطاقة الرقم القومي</label>
+                    <input asp-for="FrontId" class="form-control" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
                     <span asp-validation-for="FrontId" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="BackId" class="control-label">الوجة الخلفي لبطاقة الرقم القومي</label>
-                    <input asp-for="BackId" class="form-control" type="file" accept="image/*">
+                    <label asp-for="BackId" class="control-label">الوجه الخلفي لبطاقة الرقم القومي</label>
+                    <input asp-for="BackId" class="form-control" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
                     <span asp-validation-for="BackId" class="text-danger"></span>
                 </div>
             </div>
@@ -224,8 +129,7 @@
             <button type="submit" class="btn btn-primary">إنشاء حساب</button>
 
             <div class="mt-3 text-end">
-                <!-- Changed to text-end -->
-                <a asp-controller="Home" asp-action="Index" class="text-primary">← الرجوع للصفحة الرئيسية</a>
+                <a asp-controller="Home" asp-action="Index" class="text-primary">الرجوع للصفحة الرئيسية</a>
             </div>
         </form>
     </div>

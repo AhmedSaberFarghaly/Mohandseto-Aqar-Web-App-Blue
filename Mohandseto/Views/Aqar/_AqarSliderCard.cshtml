@@ -1,0 +1,73 @@
+@model Aqar
+@{
+    var imageUrl = Model.Image1 ?? string.Empty;
+    if (string.IsNullOrWhiteSpace(imageUrl))
+    {
+        imageUrl = Url.Content("~/Templete/img/property-1.jpg");
+    }
+    else if (imageUrl.StartsWith("/", StringComparison.Ordinal))
+    {
+        imageUrl = Url.Content("~" + imageUrl);
+    }
+    else if (!imageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+    {
+        imageUrl = Url.Content("~/" + imageUrl.TrimStart('~', '/'));
+    }
+
+    var region = string.IsNullOrWhiteSpace(Model.Region) ? "المنطقة غير محددة" : Model.Region;
+    var offer = string.IsNullOrWhiteSpace(Model.offerType?.Name) ? "عقار" : Model.offerType.Name;
+}
+
+<div class="carousel-item-b">
+    <div class="card-box-a card-shadow aqar-slider-card">
+        @if (!string.IsNullOrWhiteSpace(Model.Benefit))
+        {
+            <div class="card-offer-label">@Model.Benefit</div>
+        }
+
+        <div class="img-box-a">
+            <img src="@imageUrl" alt="صورة العقار" class="img-a img-fluid" loading="lazy" decoding="async" width="350" height="430">
+        </div>
+
+        <div class="card-overlay">
+            <div class="card-overlay-a-content">
+                <div class="card-header-a">
+                    <h2 class="card-title-a">
+                        <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@Model.Id">
+                            <span class="card-region-pill">@region</span>
+                        </a>
+                    </h2>
+                </div>
+                <div class="card-body-a">
+                    <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@Model.Id" class="link-a">
+                        مشاهدة المزيد
+                        <span class="ion-ios-arrow-forward"></span>
+                    </a>
+                    <div class="price-box d-flex">
+                        <span class="price-a">@offer | L.E @Model.MeterPrice</span>
+                    </div>
+                </div>
+                <div class="card-footer-a">
+                    <ul class="card-info d-flex justify-content-around">
+                        <li>
+                            <h4 class="card-info-title">المساحة</h4>
+                            <span>@Model.Area m<sup>2</sup></span>
+                        </li>
+                        <li>
+                            <h4 class="card-info-title">عدد الغرف</h4>
+                            <span>@Model.NoOfRooms</span>
+                        </li>
+                        <li>
+                            <h4 class="card-info-title">عدد الحمامات</h4>
+                            <span>@Model.NOOfBaths</span>
+                        </li>
+                        <li>
+                            <h4 class="card-info-title">عدد الصالات</h4>
+                            <span>@Model.NoOfHalls</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

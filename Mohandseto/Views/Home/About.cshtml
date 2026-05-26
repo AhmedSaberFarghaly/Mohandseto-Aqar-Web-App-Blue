@@ -1,22 +1,151 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
 @{
     Layout = "_AdvancedLayout";
 }
 
+<style>
+    .about-page {
+        direction: rtl;
+        padding-bottom: 4rem;
+        background: linear-gradient(180deg, #fff 0%, #f7fbff 100%);
+    }
 
-<!--/ Intro Single star /-->
+    .about-hero {
+        text-align: center;
+        padding: 1rem 0 2.5rem;
+    }
+
+    .about-logo {
+        width: min(170px, 42vw);
+        height: min(210px, 52vw);
+        object-fit: contain;
+        border-radius: 20px;
+        filter: drop-shadow(0 18px 30px rgba(42, 107, 193, .18));
+    }
+
+    .about-hero h1 {
+        margin: 1rem 0 .65rem;
+        color: #2A6BC1;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .about-hero p {
+        max-width: 720px;
+        margin: 0 auto;
+        color: #374151;
+        font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+        font-weight: 800;
+        line-height: 1.9;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .about-section-card {
+        border: 1px solid #dbe8f8;
+        border-radius: 12px;
+        padding: 24px;
+        background: rgba(255, 255, 255, .9);
+        box-shadow: 0 16px 36px rgba(42, 107, 193, .08);
+    }
+
+    .about-section-title {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: .85rem;
+        color: #2A6BC1;
+    }
+
+    .about-section-title span {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eaf2ff;
+        color: #2A6BC1;
+        font-size: 1.4rem;
+    }
+
+    .about-section-title h2 {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 900;
+        line-height: 1.3;
+    }
+
+    .about-section-card p,
+    .about-section-card li {
+        color: #374151;
+        font-size: 1.02rem;
+        line-height: 1.95;
+    }
+
+    .about-section-card ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .about-section-card li {
+        position: relative;
+        padding-right: 1.25rem;
+    }
+
+    .about-section-card li::before {
+        content: "";
+        position: absolute;
+        top: 1rem;
+        right: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #2A6BC1;
+    }
+
+    .about-wide {
+        grid-column: 1 / -1;
+    }
+
+    .about-cta {
+        margin-top: 28px;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .about-cta .btn {
+        min-height: 48px;
+        border-radius: 10px;
+        padding-inline: 1.35rem;
+        font-weight: 900;
+    }
+
+    @@media (max-width: 767.98px) {
+        .about-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .about-section-card {
+            padding: 20px 16px;
+        }
+    }
+</style>
+
 <section class="intro-single">
     <div class="container">
         <div class="row">
             <div class="col-md-12 col-lg-8">
-                <div class="title-single-box"> 
-
-                    <h3 class="title-single">
-                        مهندسيتو عقار: منصة للبيع والإيجار والتسويق العقاري
-
-                    </h3>
+                <div class="title-single-box">
+                    <h1 class="title-single">نبذة عنا</h1>
+                    <span class="color-text-a">منصة عقارية تركز على الوضوح والسرعة والثقة داخل مدينة السادات</span>
                 </div>
             </div>
             <div class="col-md-12 col-lg-4">
@@ -25,267 +154,85 @@
                         <li class="breadcrumb-item">
                             <a asp-action="Index" asp-controller="Home">الرئيسية</a>
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            نبذة عنا
-                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">نبذة عنا</li>
                     </ol>
                 </nav>
             </div>
         </div>
     </div>
 </section>
-<!--/ Intro Single End /-->
-<!--/ About Star /-->
-<section class="section-about">
+
+<section class="about-page">
     <div class="container">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="about-img-box">
-                    <img src="~/Templete/img/slide-about-1.jpg" alt="" class="img-fluid" loading="lazy" decoding="async">
+        <div class="about-hero">
+            <img class="about-logo" src="~/images/footer logo.png" asp-append-version="true" alt="مهندسيتو عقار" loading="eager" decoding="async">
+            <h1>مهندسيتو عقار</h1>
+            <p>
+                النجاح محتاج دليل، والدليل بقى اسمه مهندسيتو عقار. نساعدك تصل للعقار المناسب أو تعرض عقارك بصورة احترافية واضحة وسريعة.
+            </p>
+        </div>
+
+        <div class="about-grid">
+            <article class="about-section-card">
+                <div class="about-section-title">
+                    <span><i class="fa fa-building" aria-hidden="true"></i></span>
+                    <h2>من نحن؟</h2>
                 </div>
-                <div class="sinse-box">
-                    <h3 class="sinse-title">
-                        Mohandseto Aqar
-                        <span></span>
-                        <br> Since 2025
-                    </h3>
-                        <p>بيع | إيجار | تسويق عقاري</p>
+                <p>
+                    مهندسيتو عقار منصة متخصصة في التسويق العقاري داخل مدينة السادات، تجمع بين عرض العقارات السكنية والتجارية والإدارية بطريقة منظمة، وبيانات تساعد العميل يتخذ قرارا واضحا بدون تشتت.
+                </p>
+            </article>
+
+            <article class="about-section-card">
+                <div class="about-section-title">
+                    <span><i class="fa fa-flag" aria-hidden="true"></i></span>
+                    <h2>مهمتنا</h2>
                 </div>
-            </div>
-            <div class="col-md-12 section-t8">
-                <div class="row">
-                    <div class="col-md-6 col-lg-5">
-                        <img src="~/Templete/img/about-2.jpg" alt="" class="img-fluid" loading="lazy" decoding="async">
-                    </div>
-                    <div class="col-lg-2  d-none d-lg-block">
-                        <div class="title-vertical d-flex justify-content-start">
-                            <span>Mohandseto Ahmed Farghaly</span>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-5 section-md-t3">
-                        <div class="title-box-d">
-                            <h3 class="title-d">
-                                Co-Founder
-                                <span class="color-d">&</span> CEO
-                                <br> Ahmed Farghaly.
-                            </h3>
-                        </div>
-                        <p class="color-text-a">
-                            مهندسيتو عقار كيان عقاري رقمي يربط بين العميل والمالك بطريقة أبسط وأوضح، مع عرض منظم للعقارات وطلبات الشراء وطلبات التسويق داخل مدينة السادات والمناطق المحيطة.
-                        </p>
-                        <p class="color-text-a">
-                            نركز على سرعة الوصول للمعلومة، وضوح الصور والتفاصيل، وتوفير أدوات تحكم قوية للإدارة حتى يتم تحديث السلايدر والعقارات والطلبات والصلاحيات من مكان واحد.
-                        </p>
-                    </div>
+                <p>
+                    تبسيط رحلة الشراء أو الإيجار أو التسويق العقاري، من أول البحث والمقارنة حتى التواصل والمتابعة، مع تجربة سريعة على الويب والموبايل ولوحة إدارة دقيقة.
+                </p>
+            </article>
+
+            <article class="about-section-card">
+                <div class="about-section-title">
+                    <span><i class="fa fa-handshake-o" aria-hidden="true"></i></span>
+                    <h2>شراكات قوية</h2>
                 </div>
-            </div>
+                <p>
+                    نعمل مع مطورين وملاك وشركات داخل السوق العقاري حتى نوفر عروض موثوقة ومحدثة، ونساعد كل عقار يظهر بأفضل صورة وبمعلومات قابلة للمراجعة.
+                </p>
+            </article>
+
+            <article class="about-section-card">
+                <div class="about-section-title">
+                    <span><i class="fa fa-star" aria-hidden="true"></i></span>
+                    <h2>لماذا تختارنا؟</h2>
+                </div>
+                <ul>
+                    <li>بحث سريع وفلاتر واضحة حسب النوع والمنطقة والهدف والسعر.</li>
+                    <li>صور وفيديوهات حقيقية مع تفاصيل منظمة لكل عقار.</li>
+                    <li>طلبات شراء وتسويق تخضع لمراجعة الإدارة قبل الظهور.</li>
+                    <li>تواصل مباشر عبر الهاتف والواتساب والبريد الإلكتروني.</li>
+                </ul>
+            </article>
+
+            <article class="about-section-card about-wide">
+                <div class="about-section-title">
+                    <span><i class="fa fa-shield" aria-hidden="true"></i></span>
+                    <h2>تجربة مبنية على الثقة</h2>
+                </div>
+                <p>
+                    نراجع البيانات قبل عرضها، ونوفر للإدارة أدوات للتحكم في العقارات والسلايدر والطلبات والمستخدمين والتقارير، حتى تكون تجربة العميل واضحة وسلسة من أول زيارة وحتى التواصل النهائي.
+                </p>
+            </article>
+        </div>
+
+        <div class="about-cta">
+            <a asp-action="AqarSell" asp-controller="Aqar" class="btn btn-primary">استعرض العقارات</a>
+            <a href="https://wa.me/201208887744" target="_blank" rel="noopener noreferrer" class="btn btn-success">
+                <i class="fa fa-whatsapp" aria-hidden="true"></i>
+                تواصل معنا الآن
+            </a>
         </div>
     </div>
 </section>
-<!--/ About End /-->
-<!--/ Team Star /-->
-<section class="section-agents section-t8">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="title-wrap d-flex justify-content-between">
-                    <div class="title-box">
-                        <h2 class="title-a">Meet Our Team</h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card-box-d">
-                    <div class="card-img-d">
-                        <img src="~/Templete/img/agent-7.jpg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
-                    </div>
-                    <div class="card-overlay card-overlay-hover">
-                        <div class="card-header-d">
-                            <div class="card-title-d align-self-center">
-                                <h3 class="title-d">
-                                    <a href="agent-single.html" class="link-two">
-                                        Margaret Sotillo
-                                        <br> Escala
-                                    </a>
-                                </h3>
-                            </div>
-                        </div>
-                        <div class="card-body-d">
-                            <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
-                            </p>
-                            <div class="info-agents color-a">
-                                <p>
-                                    <strong>Phone: </strong> +54 356 945234
-                                </p>
-                                <p>
-                                    <strong>Email: </strong> agents@example.com
-                                </p>
-                            </div>
-                        </div>
-                        <div class="card-footer-d">
-                            <div class="socials-footer d-flex justify-content-center">
-                                <ul class="list-inline">
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-twitter" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-box-d">
-                    <div class="card-img-d">
-                        <img src="~/Templete/img/agent-6.jpg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
-                    </div>
-                    <div class="card-overlay card-overlay-hover">
-                        <div class="card-header-d">
-                            <div class="card-title-d align-self-center">
-                                <h3 class="title-d">
-                                    <a href="agent-single.html" class="link-two">
-                                        Stiven Spilver
-                                        <br> Darw
-                                    </a>
-                                </h3>
-                            </div>
-                        </div>
-                        <div class="card-body-d">
-                            <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
-                            </p>
-                            <div class="info-agents color-a">
-                                <p>
-                                    <strong>Phone: </strong> +54 356 945234
-                                </p>
-                                <p>
-                                    <strong>Email: </strong> agents@example.com
-                                </p>
-                            </div>
-                        </div>
-                        <div class="card-footer-d">
-                            <div class="socials-footer d-flex justify-content-center">
-                                <ul class="list-inline">
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-twitter" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-box-d">
-                    <div class="card-img-d">
-                        <img src="~/Templete/img/agent-5.jpg" alt="" class="img-d img-fluid" loading="lazy" decoding="async">
-                    </div>
-                    <div class="card-overlay card-overlay-hover">
-                        <div class="card-header-d">
-                            <div class="card-title-d align-self-center">
-                                <h3 class="title-d">
-                                    <a href="agent-single.html" class="link-two">
-                                        Emma Toledo
-                                        <br> Cascada
-                                    </a>
-                                </h3>
-                            </div>
-                        </div>
-                        <div class="card-body-d">
-                            <p class="content-d color-text-a">
-                                Sed porttitor lectus nibh, Cras ultricies ligula sed magna dictum porta two.
-                            </p>
-                            <div class="info-agents color-a">
-                                <p>
-                                    <strong>Phone: </strong> +54 356 945234
-                                </p>
-                                <p>
-                                    <strong>Email: </strong> agents@example.com
-                                </p>
-                            </div>
-                        </div>
-                        <div class="card-footer-d">
-                            <div class="socials-footer d-flex justify-content-center">
-                                <ul class="list-inline">
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-facebook" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-twitter" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-instagram" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-pinterest-p" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                    <li class="list-inline-item">
-                                        <a href="#" class="link-one">
-                                            <i class="fa fa-dribbble" aria-hidden="true"></i>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!--/ Team End /-->
