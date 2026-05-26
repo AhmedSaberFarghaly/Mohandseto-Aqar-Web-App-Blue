@@ -448,58 +448,86 @@
                             <h4 class="text-section">أدوات التحكم</h4>
                         </li>
                         <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#base">
-                                <i class="fas fa-layer-group"></i>
-                                <p>العقارات والطلبات</p>
+                            <a data-bs-toggle="collapse" href="#propertiesMenu">
+                                <i class="fas fa-building"></i>
+                                <p>العقارات</p>
                                 <span class="caret"></span>
                             </a>
-                            <div class="collapse" id="base">
+                            <div class="collapse" id="propertiesMenu">
                                 <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="AllMarketingRequest" asp-controller="DashBoard">
-                                            <span class="sub-item">طلبات التسويق</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AllPurchaseRequests" asp-controller="DashBoard">
-                                            <span class="sub-item">طلبات الشراء</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AdSlides" asp-controller="DashBoard">
-                                            <span class="sub-item">سلايدر الرئيسية</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="navigation" asp-controller="DashBoard">
-                                            <span class="sub-item">الأنواع والأهداف والمناطق</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="types">
-                                            <span class="sub-item">الأنواع</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="targets">
-                                            <span class="sub-item">الأهداف</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="navigation" asp-controller="DashBoard" asp-fragment="regions">
-                                            <span class="sub-item">المناطق</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AddAqar" asp-controller="Aqar">
-                                            <span class="sub-item">إضافة عقار</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AllAqars" asp-controller="Aqar">
-                                            <span class="sub-item">إدارة العقارات والترتيب</span>
-                                        </a>
-                                    </li>
+                                    <li><a asp-action="AddAqar" asp-controller="Aqar"><span class="sub-item">إضافة عقار</span></a></li>
+                                    <li><a asp-action="AllAqars" asp-controller="Aqar"><span class="sub-item">إدارة العقارات والترتيب</span></a></li>
+                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="types"><span class="sub-item">أنواع العقارات</span></a></li>
+                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="states"><span class="sub-item">حالات العقارات</span></a></li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a data-bs-toggle="collapse" href="#regionsMenu">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <p>المناطق</p>
+                                <span class="caret"></span>
+                            </a>
+                            <div class="collapse" id="regionsMenu">
+                                <ul class="nav nav-collapse">
+                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="regions"><span class="sub-item">إدارة المناطق</span></a></li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a data-bs-toggle="collapse" href="#targetsMenu">
+                                <i class="fas fa-bullseye"></i>
+                                <p>الأهداف</p>
+                                <span class="caret"></span>
+                            </a>
+                            <div class="collapse" id="targetsMenu">
+                                <ul class="nav nav-collapse">
+                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="targets"><span class="sub-item">أهداف العقارات</span></a></li>
+                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="offers"><span class="sub-item">أهداف العرض</span></a></li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a data-bs-toggle="collapse" href="#sliderMenu">
+                                <i class="fas fa-images"></i>
+                                <p>السلايدر</p>
+                                <span class="caret"></span>
+                            </a>
+                            <div class="collapse" id="sliderMenu">
+                                <ul class="nav nav-collapse">
+                                    <li><a asp-action="AdSlides" asp-controller="DashBoard"><span class="sub-item">سلايدر الرئيسية</span></a></li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-action="AllPurchaseRequests" asp-controller="DashBoard">
+                                <i class="fas fa-shopping-cart"></i>
+                                <p>طلبات الشراء</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-action="AllMarketingRequest" asp-controller="DashBoard">
+                                <i class="fas fa-bullhorn"></i>
+                                <p>طلبات التسويق</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a data-bs-toggle="collapse" href="#reportsMenu">
+                                <i class="fas fa-chart-pie"></i>
+                                <p>الإحصائيات والتقارير</p>
+                                <span class="caret"></span>
+                            </a>
+                            <div class="collapse" id="reportsMenu">
+                                <ul class="nav nav-collapse">
+                                    <li><a asp-action="Statistics" asp-controller="DashBoard"><span class="sub-item">لوحة الإحصائيات</span></a></li>
+                                    <li><a asp-action="ExportStatisticsCsv" asp-controller="DashBoard"><span class="sub-item">تقرير Excel</span></a></li>
+                                    <li><a asp-action="StatisticsReport" asp-controller="DashBoard"><span class="sub-item">تقرير PDF</span></a></li>
                                 </ul>
                             </div>
                         </li>
@@ -571,58 +599,15 @@
 
                         <li class="nav-item">
                             <a data-bs-toggle="collapse" href="#sidebarLayouts">
-                                <i class="fas fa-th-list"></i>
-                                <p>المستخدمون والصلاحيات</p>
+                                <i class="fas fa-users-cog"></i>
+                                <p>المستخدمون</p>
                                 <span class="caret"></span>
                             </a>
                             <div class="collapse" id="sidebarLayouts">
                                 <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="AddAdmin" asp-controller="Account">
-                                            <span class="sub-item">إضافة أدمن</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="Addrole" asp-controller="Account">
-                                            <span class="sub-item">إضافة رتبة</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="UserPermissions" asp-controller="Dashboard">
-                                            <span class="sub-item">صلاحيات المستخدمين</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="icon-menu.html">
-                                            <span class="sub-item">تغيير الرتبة</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="icon-menu.html">
-                                            <span class="sub-item">إدارة الأدمن</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#charts">
-                                <i class="fas fa-pen-square"></i>
-                                <p>الرتب</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="charts">
-                                <ul class="nav nav-collapse">
-                                    <li>
-                                        <a href="forms/forms.html">
-                                            <span class="sub-item">كل الرتب</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="forms/forms.html">
-                                            <span class="sub-item">إضافة رتبة</span>
-                                        </a>
-                                    </li>
+                                    <li><a asp-action="AddAdmin" asp-controller="Account"><span class="sub-item">إضافة أدمن</span></a></li>
+                                    <li><a asp-action="Addrole" asp-controller="Account"><span class="sub-item">إضافة رتبة</span></a></li>
+                                    <li><a asp-action="UserPermissions" asp-controller="Dashboard"><span class="sub-item">صلاحيات المستخدمين</span></a></li>
                                 </ul>
                             </div>
                         </li>

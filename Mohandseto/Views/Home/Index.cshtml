@@ -37,6 +37,105 @@
         font-size: 1rem;
     }
 
+    .home-services-section {
+        direction: rtl;
+        padding: 4.5rem 0;
+        background: linear-gradient(180deg, #ffffff 0%, #f3f3f3 100%);
+    }
+
+    .home-services-heading {
+        max-width: 720px;
+        margin: 0 auto 2.5rem;
+        text-align: center;
+    }
+
+    .home-services-heading .title-a {
+        margin-bottom: .85rem;
+        color: #111827;
+        font-weight: 900;
+    }
+
+    .home-services-heading p {
+        margin: 0;
+        color: #5b6472;
+        font-size: 1.05rem;
+        line-height: 1.9;
+    }
+
+    .home-services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .home-service-card {
+        position: relative;
+        min-height: 255px;
+        padding: 26px 24px 24px;
+        border: 1px solid rgba(42, 107, 193, .13);
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 16px 36px rgba(42, 107, 193, .08);
+        overflow: hidden;
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+
+    .home-service-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 5px;
+        background: #2A6BC1;
+    }
+
+    .home-service-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(42, 107, 193, .32);
+        box-shadow: 0 22px 45px rgba(42, 107, 193, .14);
+    }
+
+    .home-service-icon {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 18px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        background: linear-gradient(135deg, #2A6BC1, #4fa0ff);
+        font-size: 1.45rem;
+        box-shadow: 0 12px 22px rgba(42, 107, 193, .2);
+    }
+
+    .home-service-card h3 {
+        margin: 0 0 12px;
+        color: #111827;
+        font-size: 1.18rem;
+        font-weight: 900;
+    }
+
+    .home-service-card p {
+        margin: 0;
+        color: #4b5563;
+        line-height: 1.9;
+        font-size: .98rem;
+    }
+
+    .home-service-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        margin-top: 18px;
+        color: #2A6BC1;
+        font-weight: 800;
+    }
+
+    .home-service-link:hover {
+        color: #174f93;
+        text-decoration: none;
+    }
+
     .home-section-title {
         align-items: center;
         gap: 1rem;
@@ -64,6 +163,20 @@
     }
 
     @@media (max-width: 575.98px) {
+        .home-services-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .home-services-section {
+            padding: 3rem 0;
+        }
+
+        .home-service-card {
+            min-height: auto;
+            padding: 22px 18px;
+        }
+
         .home-section-title {
             display: flex !important;
             justify-content: space-between !important;
@@ -104,6 +217,12 @@
 
         .home-section-title .title-link a {
             font-size: .92rem;
+        }
+    }
+
+    @@media (min-width: 576px) and (max-width: 991.98px) {
+        .home-services-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
@@ -153,169 +272,60 @@
 </div>
 <!--/ Carousel end /-->
 <!--/ Services Star /-->
-<!--<section class="section-services section-t8" style="padding-top: 2rem">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="title-wrap home-section-title d-flex justify-content-between">
-                    <div class="title-box">
-                        <h2 class="title-a">خدماتنا</h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card-box-c foo">
-                    <div class="card-header-c d-flex">
-                        <div class="card-box-ico">
-                            <span class="fa fa-gamepad"></span>
-                        </div>
-                        <div class="card-title-c align-self-center">
-                            <h2 class="title-c">تسويق</h2>
-                        </div>
-                    </div>
-                    <div class="card-body-c">
-                        <p class="content-c">
-                            ** شركة مهندسيتو عقار **
-                            <br>
-                          نحن في شركتنا للتسويق العقاري نقدم استراتيجيات مبتكرة وفعالة لتعزيز مبيعات العقارات. من خلال استخدام أحدث التقنيات وأدوات التسويق الرقمي، نساعدك في الوصول إلى أكبر عدد من العملاء المحتملين. اترك لنا مهمة تسويق عقارك، وسنضمن لك أفضل النتائج بأسرع وقت ممكن.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-box-c foo">
-                    <div class="card-header-c d-flex">
-                        <div class="card-box-ico">
-                            <span class="fa fa-usd"></span>
-                        </div>
-                        <div class="card-title-c align-self-center">
-                            <h2 class="title-c">ايجار</h2>
-                        </div>
-                    </div>
-                    <div class="card-body-c">
-                        <p class="content-c">
-                            ** شركة مهندسيتو عقار **
-                            <br>
-                            تقدم شركتنا خدمات تسويق عقاري متميزة لمساعدتك في العثور على أفضل خيارات الإيجار. نعمل على توفير مجموعة متنوعة من العقارات التي تناسب جميع احتياجاتك، بدءًا من الشقق الفاخرة إلى المكاتب التجارية. تواصل معنا اليوم لتجد المكان المثالي الذي يلبي تطلعاتك ويحقق لك الراحة.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-box-c foo">
-                    <div class="card-header-c d-flex">
-                        <div class="card-box-ico">
-                            <span class="fa fa-home"></span>
-                        </div>
-                        <div class="card-title-c align-self-center">
-                            <h2 class="title-c">بيع</h2>
-                        </div>
-                    </div>
-                    <div class="card-body-c">
-                        <p class="content-c">
-                            ** شركة مهندسيتو عقار **
-                            <br>
-                            نسهم في تسريع عمليات البيع عبر تفاوض محترف وإبرام الصفقات بأسعار عادلة، مع مراعاة مصالح جميع الأطراف.
-                            نتميز بخدماتنا الشاملة: من التقييم والتسعير حتى الترويج والمتابعة، مع ضمان أعلى معايير الشفافية والمهنية.
-                            نهدف إلى تحقيق أعلى العوائد للعملاء عبر حلول مُخصصة تعكس متطلبات السوق المُتغيرة وتُحقق الرضا في كل صفقة.
-                        </p>
-                    </div>
-              
-                </div>
-            </div>
-        </div>
-    </div>
-</section> -->
-
-
 <!--***********************************************************-->
-<!-- Services Section - Fantastic Style -->
-<section class="section-services section-t8" style="padding-top: 4rem; background-color: #f9f9f9;">
+<!-- Services Section -->
+<section class="home-services-section">
     <div class="container">
-        <div class="row justify-content-center mb-5">
-            <div class="col-md-8 text-center">
-                <h2 class="title-a display-4">خدماتنا</h2>
-                <p class="lead text-muted">نقدم خدمات عقارية شاملة بجودة واحترافية عالية</p>
-            </div>
+        <div class="home-services-heading">
+            <h2 class="title-a">خدماتنا</h2>
+            <p>حلول عقارية متكاملة تساعدك تشتري، تبيع، تؤجر، أو تسوق عقارك بسرعة ووضوح وبأعلى مستوى من المتابعة.</p>
         </div>
 
-        <div class="row g-4">
-            <!-- Service Item 1 -->
-            <div class="col-md-4">
-                <div class="card-box-c shadow-sm hover-zoom">
-                    <div class="card-header-c d-flex align-items-center  text-white py-3 px-4 rounded-top">
-                        <div class="card-box-ico me-3">
-                            <span class="fa fa-gamepad fa-lg"></span>
-                        </div>
-                        <div class="card-title-c">
-                            <h3 class="title-c mb-0">تسويق</h3>
-                        </div>
-                    </div>
-                    <div class="card-body-c p-4">
-                        <p class="content-c text-dark">
-                            <strong>شركة مهندسيتو عقار</strong><br>
-                            نحن في شركتنا للتسويق العقاري نقدم استراتيجيات مبتكرة وفعالة لتعزيز مبيعات العقارات.
-                            من خلال استخدام أحدث التقنيات وأدوات التسويق الرقمي، نساعدك في الوصول إلى أكبر عدد من العملاء المحتملين.
-                        </p>
-                    </div>
-                </div>
-            </div>
+        <div class="home-services-grid">
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
+                <h3>البحث عن عقار مناسب</h3>
+                <p>نساعدك تصل للعقار الأقرب لاحتياجك حسب المنطقة، السعر، المساحة، ونوع الاستخدام بدون مجهود زائد.</p>
+                <a class="home-service-link" asp-action="Aqarsell" asp-controller="Aqar">استعرض العقارات <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
 
-            <!-- Service Item 2 -->
-            <div class="col-md-4">
-                <div class="card-box-c shadow-sm hover-zoom">
-                    <div class="card-header-c d-flex align-items-center  text-white py-3 px-4 rounded-top">
-                        <div class="card-box-ico me-3">
-                            <span class="fa fa-usd fa-lg"></span>
-                        </div>
-                        <div class="card-title-c">
-                            <h3 class="title-c  mb-0">ايجار</h3>
-                        </div>
-                    </div>
-                    <div class="card-body-c p-4">
-                        <p class="content-c text-dark">
-                            <strong>شركة مهندسيتو عقار</strong><br>
-                            تقدم شركتنا خدمات تسويق عقاري متميزة لمساعدتك في العثور على أفضل خيارات الإيجار.
-                            نعمل على توفير مجموعة متنوعة من العقارات التي تناسب جميع احتياجاتك، بدءًا من الشقق الفاخرة إلى المكاتب التجارية.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-home" aria-hidden="true"></i></span>
+                <h3>بيع العقارات</h3>
+                <p>عرض منظم للعقار بصور واضحة وبيانات قوية، مع متابعة جادة للوصول للمشتري المناسب بأفضل فرصة.</p>
+                <a class="home-service-link" asp-action="Aqarsell" asp-controller="Aqar">عقارات للبيع <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
 
-            <!-- Service Item 3 -->
-            <div class="col-md-4">
-                <div class="card-box-c shadow-sm hover-zoom">
-                    <div class="card-header-c d-flex align-items-center text-white py-3 px-4 rounded-top">
-                        <div class="card-box-ico me-3">
-                            <span class="fa fa-home fa-lg"></span>
-                        </div>
-                        <div class="card-title-c">
-                            <h3 class="title-c  mb-0">بيع</h3>
-                        </div>
-                    </div>
-                    <div class="card-body-c p-4">
-                        <p class="content-c text-dark">
-                            <strong>شركة مهندسيتو عقار</strong><br>
-                            نسهم في تسريع عمليات البيع عبر تفاوض محترف وإبرام الصفقات بأسعار عادلة، مع مراعاة مصالح جميع الأطراف.
-                            نتميز بخدماتنا الشاملة: من التقييم والتسعير حتى الترويج والمتابعة، مع ضمان أعلى معايير الشفافية والمهنية.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-key" aria-hidden="true"></i></span>
+                <h3>الإيجار السريع</h3>
+                <p>نرتب خيارات الإيجار السكني والتجاري بشكل سهل، مع تفاصيل واضحة تساعدك تقارن وتقرر بسرعة.</p>
+                <a class="home-service-link" asp-action="Aqarsell" asp-controller="Aqar">عقارات للإيجار <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-bullhorn" aria-hidden="true"></i></span>
+                <h3>تسويق عقاري</h3>
+                <p>خطة تسويق للعقار تبرز نقاط قوته وتساعده يظهر للمهتمين الحقيقيين من خلال عرض احترافي ومتابعة مستمرة.</p>
+                <a class="home-service-link" asp-action="Marketing" asp-controller="Aqar">اطلب تسويق عقارك <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-file-text-o" aria-hidden="true"></i></span>
+                <h3>طلبات الشراء</h3>
+                <p>سجل طلبك بالمواصفات المطلوبة، ونساعد الإدارة في مراجعته وربطه بالعروض المناسبة والمهتمين الجادين.</p>
+                <a class="home-service-link" asp-action="PurchaseRequests" asp-controller="Aqar">قدم طلب شراء <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="home-service-card">
+                <span class="home-service-icon"><i class="fa fa-comments-o" aria-hidden="true"></i></span>
+                <h3>استشارات ومتابعة</h3>
+                <p>فريقنا يساعدك في فهم الاختيارات، ترتيب الأولويات، ومتابعة خطواتك حتى الوصول للقرار الأنسب.</p>
+                <a class="home-service-link" asp-action="Contact" asp-controller="Home">تواصل معنا <i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            </article>
         </div>
     </div>
 </section>
-
-
-
-
-
-
-
-
-
 <!--/ Services End /-->
 <!--/ Property Star /-->
 <section class="section-property section-t8" style="padding-top: 2rem">

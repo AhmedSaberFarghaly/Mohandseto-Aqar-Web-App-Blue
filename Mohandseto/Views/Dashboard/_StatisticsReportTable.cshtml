@@ -1,0 +1,23 @@
+@model (string Title, List<Mohandseto.ViewModel.DashboardStatRow> Rows)
+
+<section>
+    <h2>@Model.Title</h2>
+    <table>
+        <thead>
+            <tr><th>البند</th><th>العدد</th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Any())
+            {
+                foreach (var row in Model.Rows)
+                {
+                    <tr><td>@row.Name</td><td>@row.Count</td></tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="2">لا توجد بيانات حالية</td></tr>
+            }
+        </tbody>
+    </table>
+</section>

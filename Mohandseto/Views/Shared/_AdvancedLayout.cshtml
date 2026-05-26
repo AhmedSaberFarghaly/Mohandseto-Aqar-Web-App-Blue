@@ -433,6 +433,319 @@
                 width: 100%;
             }
         }
+
+        .mohandseto-footer {
+            direction: rtl;
+            position: relative;
+            padding: 46px 18px 30px;
+            background:
+                linear-gradient(180deg, #ffffff 0%, #f3f3f3 42%, #edf4fc 100%);
+            color: #1f2937;
+            overflow: hidden;
+        }
+
+        .mohandseto-footer::before {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 190px;
+            background:
+                linear-gradient(to top, rgba(42, 107, 193, .11), transparent),
+                repeating-linear-gradient(90deg, rgba(42, 107, 193, .07) 0 1px, transparent 1px 58px);
+            opacity: .75;
+            pointer-events: none;
+        }
+
+        .mohandseto-footer-shell {
+            position: relative;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 34px;
+            border: 1px solid rgba(42, 107, 193, .14);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, .86);
+            box-shadow: 0 22px 55px rgba(42, 107, 193, .12), inset 0 1px 0 rgba(255, 255, 255, .86);
+            backdrop-filter: blur(8px);
+        }
+
+        .mohandseto-footer-main {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1.35fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .mohandseto-footer-col {
+            min-width: 0;
+        }
+
+        .mohandseto-footer-col:not(:last-child) {
+            border-left: 1px solid rgba(42, 107, 193, .16);
+            padding-left: 26px;
+        }
+
+        .footer-brand {
+            text-align: center;
+        }
+
+        .footer-brand-logo {
+            width: min(190px, 70%);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 14px 24px rgba(42, 107, 193, .18));
+        }
+
+        .footer-brand-title {
+            margin: 12px 0 8px;
+            color: #2A6BC1;
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .footer-brand-subtitle {
+            color: #2A6BC1;
+            font-size: .95rem;
+            font-weight: 800;
+            letter-spacing: .18rem;
+            text-transform: uppercase;
+        }
+
+        .footer-brand-line,
+        .footer-title::after {
+            content: "";
+            display: block;
+            width: 48px;
+            height: 3px;
+            margin: 12px auto 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #2A6BC1, transparent);
+        }
+
+        .footer-brand-text {
+            max-width: 310px;
+            margin: 22px auto 0;
+            color: #4b5563;
+            font-size: 1rem;
+            line-height: 2;
+        }
+
+        .footer-title {
+            margin: 0 0 24px;
+            color: #111827;
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        .footer-contact-link,
+        .footer-map-card {
+            border: 1px solid rgba(42, 107, 193, .13);
+            background: #f8fafc;
+            box-shadow: 0 10px 24px rgba(42, 107, 193, .06), inset 0 1px 0 rgba(255, 255, 255, .9);
+        }
+
+        .footer-contact-link:hover,
+        .footer-link-list a:hover {
+            transform: translateY(-2px);
+            border-color: rgba(42, 107, 193, .34);
+            background: #eef5ff;
+            color: #2A6BC1;
+            text-decoration: none;
+        }
+
+        .footer-link-icon,
+        .footer-contact-icon {
+            color: #4fa0ff;
+        }
+
+        .footer-link-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .footer-link-list li + li {
+            border-top: 1px solid rgba(42, 107, 193, .12);
+        }
+
+        .footer-link-list a {
+            min-height: 48px;
+            display: grid;
+            grid-template-columns: 34px 1fr 24px;
+            align-items: center;
+            gap: 10px;
+            color: #1f2937;
+            font-weight: 800;
+            transition: color .2s ease, transform .2s ease;
+        }
+
+        .footer-link-list .footer-link-arrow {
+            color: #7da9df;
+            font-size: .85rem;
+        }
+
+        .footer-contact-list {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .footer-contact-link {
+            width: 54px;
+            height: 54px;
+            padding: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #2A6BC1;
+            transition: transform .2s ease, border-color .2s ease, background .2s ease;
+        }
+
+        .footer-contact-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(42, 107, 193, .08);
+            font-size: 1.35rem;
+        }
+
+        .footer-contact-link:hover .footer-contact-icon {
+            background: #2A6BC1;
+            color: #ffffff;
+        }
+
+        .footer-location-title {
+            margin: 22px 0 10px;
+        }
+
+        .footer-location-text {
+            color: #4b5563;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.8;
+        }
+
+        .footer-map-card {
+            position: relative;
+            min-height: 128px;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                linear-gradient(135deg, rgba(42, 107, 193, .08), rgba(255, 255, 255, .94)),
+                repeating-linear-gradient(35deg, rgba(42, 107, 193, .06) 0 1px, transparent 1px 18px);
+        }
+
+        .footer-map-pin {
+            width: 56px;
+            height: 56px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            background: linear-gradient(135deg, #78b8ff, #2a6bc1);
+            box-shadow: 0 14px 30px rgba(42, 107, 193, .45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-map-pin::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+        }
+
+        .footer-map-button {
+            position: absolute;
+            left: 18px;
+            bottom: 16px;
+            padding: 7px 14px;
+            border: 1px solid rgba(42, 107, 193, .22);
+            border-radius: 999px;
+            color: #2A6BC1;
+            background: rgba(255, 255, 255, .86);
+            font-weight: 800;
+        }
+
+        .footer-bottom {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(42, 107, 193, .12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            color: #4b5563;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .footer-bottom-separator {
+            width: 1px;
+            height: 22px;
+            background: rgba(42, 107, 193, .2);
+        }
+
+        @@media (max-width: 1199.98px) {
+            .mohandseto-footer-main {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mohandseto-footer-col:nth-child(2) {
+                border-left: 0;
+                padding-left: 0;
+            }
+
+            .mohandseto-footer-col:last-child {
+                grid-column: 1 / -1;
+                border-left: 0;
+                padding-left: 0;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            .mohandseto-footer {
+                padding: 28px 10px 22px;
+            }
+
+            .mohandseto-footer-shell {
+                padding: 22px 16px;
+                border-radius: 20px;
+            }
+
+            .mohandseto-footer-main {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+
+            .mohandseto-footer-col {
+                border-left: 0 !important;
+                padding-left: 0 !important;
+            }
+
+            .footer-brand-title {
+                font-size: 1.45rem;
+            }
+
+            .footer-bottom {
+                font-size: .9rem;
+            }
+
+            .footer-bottom-separator {
+                display: none;
+            }
+        }
     </style>
 
 </head>
@@ -677,156 +990,54 @@
 
 
     <!--/ footer Star /-->
-    <section class="section-footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-sm-12 col-md-4">
-                    <div class="widget-a">
-                        <div class="w-header-a">
-                            <h3 class="w-title-a text-brand">Mohandseto Aqar</h3>
-                        </div>
-                        <div class="w-body-a">
-                            <p class="w-text-a color-text-a">
-                                مهندسيتو عقار منصة عقارية متخصصة في مدينة السادات، تجمع البيع والإيجار والتسويق العقاري في تجربة واضحة وسريعة للعميل والمالك.
-                            </p>
-                            <ul class="list-unstyled">
-                                <li class="item-list-a"><i class="fa fa-angle-right"></i> عقارات سكنية وتجارية وإدارية</li>
-                                <li class="item-list-a"><i class="fa fa-angle-right"></i> طلبات شراء وتسويق عقاري منظمة</li>
-                                <li class="item-list-a"><i class="fa fa-angle-right"></i> متابعة مباشرة حتى الوصول للعقار المناسب</li>
-                            </ul>
-                        </div>
-                        <div class="w-footer-a" dir="rtl" style="direction:rtl"> 
-                             <ul class="list-unstyled"> 
-                                 <li class="color-a"> 
-                                     <span class="color-text-a">location</span>
-                                     <br />
-                                    بيت الوطن , بجوار مول بيراميدز , مدينة السادات    
-                                 </li> 
-                                 <li class="color-a"> 
-                                     <span class="color-text-a">Phone .</span> 01208887744 
-                                 </li> 
-                                 <li class="color-a"> 
-                                     <span class="color-text-a">Email .</span> MohandsetAqar@gmail.com 
-                                 </li> 
-                             </ul> 
-                         </div>
-                    
+    <footer class="mohandseto-footer">
+        <div class="mohandseto-footer-shell">
+            <div class="mohandseto-footer-main">
+                <section class="mohandseto-footer-col footer-brand" aria-label="مهندسيتو عقار">
+                    <img class="footer-brand-logo" src="~/images/footer logo.png" asp-append-version="true" alt="Mohandseto Aqar" loading="eager" decoding="async" />
+                    <h2 class="footer-brand-title">مهندسيتو عقار</h2>
+                    <div class="footer-brand-subtitle">Mohandseto Aqar</div>
+                    <span class="footer-brand-line" aria-hidden="true"></span>
+                    <p class="footer-brand-text">
+                        منصة عقارية متخصصة في مدينة السادات تجمع بين الاحترافية والسرعة لتقدم لك أفضل فرص البيع والشراء والإيجار بأعلى مستوى من الثقة والشفافية.
+                    </p>
+                </section>
+
+                <section class="mohandseto-footer-col" aria-label="روابط سريعة">
+                    <h3 class="footer-title">روابط سريعة</h3>
+                    <ul class="footer-link-list">
+                        <li><a asp-action="Index" asp-controller="Home"><i class="fa fa-home footer-link-icon" aria-hidden="true"></i><span>الرئيسية</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="About" asp-controller="Home"><i class="fa fa-building footer-link-icon" aria-hidden="true"></i><span>عن الشركة</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="AqarSell" asp-controller="Aqar"><i class="fa fa-th-large footer-link-icon" aria-hidden="true"></i><span>العقارات المتاحة</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="Marketing" asp-controller="Aqar"><i class="fa fa-pencil-square-o footer-link-icon" aria-hidden="true"></i><span>طلب إعلان عقاري</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="PurchaseRequests" asp-controller="Aqar"><i class="fa fa-question-circle-o footer-link-icon" aria-hidden="true"></i><span>طلبات الشراء</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="Contact" asp-controller="Home"><i class="fa fa-phone footer-link-icon" aria-hidden="true"></i><span>تواصل معنا</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                    </ul>
+                </section>
+
+                <section class="mohandseto-footer-col" aria-label="تواصل معنا">
+                    <h3 class="footer-title">تواصل معنا</h3>
+                    <div class="footer-contact-list">
+                        <a class="footer-contact-link" href="https://wa.me/201020887744" target="_blank" rel="noopener noreferrer" aria-label="واتس اب 01020887744" title="واتس اب"><span class="footer-contact-icon"><i class="fa fa-whatsapp" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="https://www.facebook.com/profile.php?id=61575262206694" target="_blank" rel="noopener noreferrer" aria-label="فيس بوك" title="فيس بوك"><span class="footer-contact-icon"><i class="fa fa-facebook" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="https://www.instagram.com/mohandsetoaqar?igsh=NDhxMDN1cXZoaGhs" target="_blank" rel="noopener noreferrer" aria-label="انستجرام" title="انستجرام"><span class="footer-contact-icon"><i class="fa fa-instagram" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="mailto:MohandsetoAqar@gmail.com" aria-label="البريد الإلكتروني MohandsetoAqar@gmail.com" title="MohandsetoAqar@gmail.com"><span class="footer-contact-icon"><i class="fa fa-envelope" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="tel:01020887744" aria-label="اتصال 01020887744" title="01020887744"><span class="footer-contact-icon"><i class="fa fa-phone" aria-hidden="true"></i></span></a>
                     </div>
-                </div>
-                <div class="col-sm-12 col-md-4 section-md-t3">
-                    <div class="widget-a">
-                        <div class="w-header-a">
-                            <h3 class="w-title-a text-brand">مهندسيتو عقار</h3>
-                        </div>
-                        <div class="w-body-a">
-                            <div class="w-body-a">
-                                <p class="color-text-a">
-                                    هدفنا أن تجد العقار المناسب بأقل مجهود: بيانات واضحة، صور حقيقية، تواصل سريع، وخدمات تسويق تساعد عقارك يظهر بشكل أقوى.
-                                </p>
-                                <ul class="list-unstyled">
-                                    <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="https://wa.me/201208887744" aria-label="تواصل معنا عبر واتساب" alt="واتساب" target="_blank" rel="noopener noreferrer">   <i class="fa fa-whatsapp" aria-hidden="true"></i> واتس اب</a>
-                                    </li>
-                                    <li class="item-list-a">
-                                        
-                                        <i class="fa fa-angle-right"></i> <a href="https://www.facebook.com/profile.php?id=61575262206694" target="_blank" rel="noopener noreferrer"> <i class="fa fa-facebook" aria-hidden="true"></i>  فيس بوك</a>
-                                    </li>
-                                    <li class="item-list-a">
-                                        <i class="fa fa-angle-right"></i> <a href="https://www.instagram.com/mohandsetoaqar?igsh=NDhxMDN1cXZoaGhs" target="_blank" rel="noopener noreferrer">  <i class="fa fa-instagram" aria-hidden="true"></i> انستجرام</a>
-                                    </li>
-                                    
-                                    @* <li class="item-list-a"> *@
-                                    @*     <i class="fa fa-angle-right"></i> <a href="#">Affiliate</a> *@
-                                    @* </li> *@
-                                    @* <li class="item-list-a"> *@
-                                    @*     <i class="fa fa-angle-right"></i> <a href="#">Privacy Policy</a> *@
-                                    @* </li> *@
-                                </ul>
-                            </div>
-                        </div>
+
+                    <h3 class="footer-title footer-location-title">موقعنا</h3>
+                    <p class="footer-location-text"><i class="fa fa-map-marker footer-link-icon" aria-hidden="true"></i> بيت الوطن - بجوار مول بيراميدز - مدينة السادات</p>
+                    <div class="footer-map-card" aria-label="موقع مهندسيتو عقار">
+                        <span class="footer-map-pin" aria-hidden="true"></span>
+                        <a class="footer-map-button" href="https://maps.google.com/?q=مدينة السادات بيت الوطن مول بيراميدز" target="_blank" rel="noopener noreferrer">عرض على الخريطة <i class="fa fa-location-arrow" aria-hidden="true"></i></a>
                     </div>
-                </div>
-                <div class="col-sm-12 col-md-4 section-md-t3">
-                    <div class="widget-a">
-                        @* <div class="w-header-a">  *@
-                        @*     <h3 class="w-title-a text-brand">Logo</h3>  *@
-                        @*  </div> *@
-                        <div class="w-body-a">
-                          <img style="width:150px;height:150px" src="~/images/Mohandseto Aqar Logo.png" loading="lazy" decoding="async"/>
-                        </div>
-                    </div>
-                </div>
+                </section>
             </div>
-        </div>
-    </section>
-    <footer>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <nav class="nav-footer">
-                        <ul class="list-inline">
-                            <li class="list-inline-item">
-                                <a href="#">الرئيسية</a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a  asp-action="About" asp-controller="Home">نبذه عنا</a>
-                            </li>
-                            <li class="list-inline-item">
-                                <a  asp-action="Aqarsell" asp-controller="Aqar">عقارات</a>
-                            </li>
-                            @* <li class="list-inline-item"> *@
-                            @*     <a href="#">Blog</a> *@
-                            @* </li> *@
-                            <li class="list-inline-item">
-                                <a asp-action="Contact" asp-controller="Home">تواصل معنا</a>
-                            </li>
-                        </ul>
-                    </nav>
-                    @* <div class="socials-a"> *@
-                    @*     <ul class="list-inline"> *@
-                    @*         <li class="list-inline-item"> *@
-                    @*             <a href="#"> *@
-                    @*                 <i class="fa fa-facebook" aria-hidden="true"></i> *@
-                    @*             </a> *@
-                    @*         </li> *@
-                    @*         <li class="list-inline-item"> *@
-                    @*             <a href="#"> *@
-                    @*                 <i class="fa fa-twitter" aria-hidden="true"></i> *@
-                    @*             </a> *@
-                    @*         </li> *@
-                    @*         <li class="list-inline-item"> *@
-                    @*             <a href="#"> *@
-                    @*                 <i class="fa fa-instagram" aria-hidden="true"></i> *@
-                    @*             </a> *@
-                    @*         </li> *@
-                    @*         <li class="list-inline-item"> *@
-                    @*             <a href="#"> *@
-                    @*                 <i class="fa fa-pinterest-p" aria-hidden="true"></i> *@
-                    @*             </a> *@
-                    @*         </li> *@
-                    @*         <li class="list-inline-item"> *@
-                    @*             <a href="#"> *@
-                    @*                 <i class="fa fa-dribbble" aria-hidden="true"></i> *@
-                    @*             </a> *@
-                    @*         </li> *@
-                    @*     </ul> *@
-                    @* </div> *@
-                    <div class="copyright-footer">
-                        <p class="copyright color-text-a">
-                            &copy; Copyright
-                            <span class="color-a">Mohandseto Aqar</span> منصة مهندسيتو عقار للبيع والإيجار والتسويق العقاري.
-                        </p>
-                    </div>
-                    <div class="credits">
-                        <!--
-                          All the links in the footer should remain intact.
-                          You can delete the links only if you purchased the pro version.
-                          Licensing information: https://bootstrapmade.com/license/
-                          Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/buy/?theme=EstateAgency
-                        -->
-                        Designed by <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/ahmed.farghaly.5015983/">Eng Ahmed Farghaly</a>
-                    </div>
-                </div>
+
+            <div class="footer-bottom">
+                <span>مهندسيتو عقار، جميع الحقوق محفوظة © 2026</span>
+                <span class="footer-bottom-separator" aria-hidden="true"></span>
+                <span>تم تصميم وتطوير الموقع بعناية لتجربة عقارية أفضل <i class="fa fa-heart footer-link-icon" aria-hidden="true"></i></span>
             </div>
         </div>
     </footer>

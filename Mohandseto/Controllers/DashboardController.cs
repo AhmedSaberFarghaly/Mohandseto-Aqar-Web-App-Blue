@@ -13,6 +13,7 @@ using Mohandseto.Repository.OwnersRepository;
 using Mohandseto.Repository.StateRepository;
 using Mohandseto.Repository.TypesofAqarRepository;
 using Mohandseto.ViewModel;
+using System.Text;
 using System.Text.Json;
 
 namespace Mohandseto.Controllers
@@ -948,6 +949,105 @@ namespace Mohandseto.Controllers
             entity.IsFeatured = isFeatured;
             context.SaveChanges();
             return RedirectToAction("AllAqars", "Aqar");
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> Statistics()
+        {
+            return View(await BuildStatisticsAsync());
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> StatisticsReport()
+        {
+            return View(await BuildStatisticsAsync());
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> ExportStatisticsCsv()
+        {
+            var model = await BuildStatisticsAsync();
+            var csv = new StringBuilder();
+            csv.AppendLine("Section,Name,Count");
+            AppendCsvRows(csv, "Types", model.ByType);
+            AppendCsvRows(csv, "Offer Types", model.ByOfferType);
+            AppendCsvRows(csv, "Targets", model.ByTarget);
+            AppendCsvRows(csv, "Regions", model.ByRegion);
+            AppendCsvRows(csv, "Area Ranges", model.ByAreaRange);
+            AppendCsvRows(csv, "Price Ranges", model.ByPriceRange);
+
+            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+            return File(bytes, "text/csv; charset=utf-8", $"mohandseto-statistics-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+        }
+
+        private async Task<DashboardStatisticsViewModel> BuildStatisticsAsync()
+        {
+            var aqars = context.Aqars.AsNoTracking().Where(item => !item.SoftDelete);
+            var model = new DashboardStatisticsViewModel
+            {
+                TotalAqars = await aqars.CountAsync(),
+                FeaturedAqars = await aqars.CountAsync(item => item.IsFeatured),
+                PurchaseRequests = await context.PurchaseRequests.AsNoTracking().CountAsync(item => !item.SoftDelete),
+                MarketingRequests = await context.Marketing.AsNoTracking().CountAsync(item => !item.softDelete)
+            };
+
+            model.ByType = await aqars
+                .GroupBy(item => item.TypesOfAqar != null ? item.TypesOfAqar.Name : "غير محدد")
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .OrderByDescending(item => item.Count)
+                .ToListAsync();
+
+            model.ByOfferType = await aqars
+                .GroupBy(item => item.offerType != null ? item.offerType.Name : "غير محدد")
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .OrderByDescending(item => item.Count)
+                .ToListAsync();
+
+            model.ByTarget = await aqars
+                .GroupBy(item => string.IsNullOrWhiteSpace(item.Target) ? "غير محدد" : item.Target)
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .OrderByDescending(item => item.Count)
+                .ToListAsync();
+
+            model.ByRegion = await aqars
+                .GroupBy(item => string.IsNullOrWhiteSpace(item.Region) ? "غير محدد" : item.Region)
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .OrderByDescending(item => item.Count)
+                .ToListAsync();
+
+            model.ByAreaRange = await aqars
+                .GroupBy(item => item.Area < 100 ? "أقل من 100 م" :
+                                 item.Area < 200 ? "100 - 199 م" :
+                                 item.Area < 300 ? "200 - 299 م" :
+                                 item.Area < 500 ? "300 - 499 م" : "500 م فأكثر")
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .ToListAsync();
+
+            model.ByPriceRange = await aqars
+                .GroupBy(item => item.Price < 500000 ? "أقل من 500 ألف" :
+                                 item.Price < 1000000 ? "500 ألف - أقل من مليون" :
+                                 item.Price < 2000000 ? "مليون - أقل من 2 مليون" :
+                                 item.Price < 5000000 ? "2 مليون - أقل من 5 مليون" : "5 مليون فأكثر")
+                .Select(group => new DashboardStatRow { Name = group.Key, Count = group.Count() })
+                .ToListAsync();
+
+            return model;
+        }
+
+        private static void AppendCsvRows(StringBuilder csv, string section, IEnumerable<DashboardStatRow> rows)
+        {
+            foreach (var row in rows)
+            {
+                csv.AppendLine($"{Csv(section)},{Csv(row.Name)},{row.Count}");
+            }
+        }
+
+        private static string Csv(string value)
+        {
+            return $"\"{value.Replace("\"", "\"\"")}\"";
         }
 
         private static Dictionary<string, Dictionary<string, bool>> BuildPermissions(string? json)

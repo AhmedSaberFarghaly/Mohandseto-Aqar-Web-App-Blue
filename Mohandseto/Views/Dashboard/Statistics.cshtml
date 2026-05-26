@@ -1,0 +1,33 @@
+@model Mohandseto.ViewModel.DashboardStatisticsViewModel
+@{
+    Layout = "_DashboardLayout";
+}
+
+<div class="page-inner" dir="rtl">
+    <div class="d-flex align-items-md-center flex-column flex-md-row pt-2 pb-4 gap-3">
+        <div>
+            <h3 class="fw-bold mb-2">الإحصائيات والتقارير</h3>
+            <p class="text-muted mb-0">ملخص سريع لحركة العقارات والطلبات حسب النوع والهدف والمنطقة ورينجات المساحة والسعر.</p>
+        </div>
+        <div class="ms-md-auto d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-action="ExportStatisticsCsv" asp-controller="Dashboard">استخراج Excel</a>
+            <a class="btn btn-outline-primary" asp-action="StatisticsReport" asp-controller="Dashboard" target="_blank">تقرير PDF</a>
+        </div>
+    </div>
+
+    <div class="row dashboard-stat-grid">
+        <div class="col-sm-6 col-xl-3"><div class="card card-stats card-round"><div class="card-body"><p class="card-category">إجمالي العقارات</p><h4 class="card-title">@Model.TotalAqars</h4></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card card-stats card-round"><div class="card-body"><p class="card-category">عقارات مميزة</p><h4 class="card-title">@Model.FeaturedAqars</h4></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card card-stats card-round"><div class="card-body"><p class="card-category">طلبات الشراء</p><h4 class="card-title">@Model.PurchaseRequests</h4></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card card-stats card-round"><div class="card-body"><p class="card-category">طلبات التسويق</p><h4 class="card-title">@Model.MarketingRequests</h4></div></div></div>
+    </div>
+
+    <div class="row">
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب النوع", Model.ByType))
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب هدف العرض", Model.ByOfferType))
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب الهدف", Model.ByTarget))
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب المنطقة", Model.ByRegion))
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب المساحة", Model.ByAreaRange))
+        @await Html.PartialAsync("_StatisticsTable", ("العقارات حسب السعر", Model.ByPriceRange))
+    </div>
+</div>
