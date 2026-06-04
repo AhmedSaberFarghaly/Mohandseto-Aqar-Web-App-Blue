@@ -356,6 +356,12 @@ namespace Mohandseto.Controllers
                 .OrderBy(item => item.DisplayOrder)
                 .ThenBy(item => item.Name)
                 .ToList();
+            ViewBag.SadatMaps = context.SadatMaps
+                .AsNoTracking()
+                .Where(item => !item.SoftDelete)
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.RegionName)
+                .ToList();
             return View();
         }
 
@@ -831,6 +837,85 @@ namespace Mohandseto.Controllers
             return RedirectToAction("AdSlides");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> SaveSadatMap(SadatMap map, IFormFile? mapFile)
+        {
+            var hasNewFile = mapFile != null && mapFile.Length > 0;
+            if (hasNewFile)
+            {
+                ModelState.Remove(nameof(map.FilePath));
+            }
+
+            if (map.Id == 0 && !hasNewFile)
+            {
+                ModelState.AddModelError(nameof(map.FilePath), "اختر ملف الخريطة.");
+            }
+
+            if (string.IsNullOrWhiteSpace(map.RegionName))
+            {
+                ModelState.AddModelError(nameof(map.RegionName), "اكتب اسم المنطقة.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return RedirectToAction("navigation");
+            }
+
+            if (hasNewFile && mapFile != null)
+            {
+                var saved = await SaveDashboardMapFile(mapFile, "uploads/sadat-maps");
+                map.FilePath = saved.FilePath;
+                map.OriginalFileName = saved.OriginalFileName;
+                map.ContentType = saved.ContentType;
+                map.FileSize = saved.FileSize;
+            }
+
+            if (map.Id == 0)
+            {
+                map.RegionName = map.RegionName.Trim();
+                map.CreatedAt = DateTime.Now;
+                context.SadatMaps.Add(map);
+            }
+            else
+            {
+                var existing = context.SadatMaps.FirstOrDefault(item => item.Id == map.Id && !item.SoftDelete);
+                if (existing == null) return NotFound();
+
+                existing.RegionName = map.RegionName.Trim();
+                existing.Title = map.Title;
+                existing.Description = map.Description;
+                existing.DisplayOrder = map.DisplayOrder;
+                existing.IsActive = map.IsActive;
+                existing.UpdatedAt = DateTime.Now;
+
+                if (!string.IsNullOrWhiteSpace(map.FilePath))
+                {
+                    existing.FilePath = map.FilePath;
+                    existing.OriginalFileName = map.OriginalFileName;
+                    existing.ContentType = map.ContentType;
+                    existing.FileSize = map.FileSize;
+                }
+            }
+
+            context.SaveChanges();
+            return RedirectToAction("navigation");
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        public IActionResult DeleteSadatMap(int id)
+        {
+            var map = context.SadatMaps.FirstOrDefault(item => item.Id == id);
+            if (map == null) return NotFound();
+
+            map.SoftDelete = true;
+            map.UpdatedAt = DateTime.Now;
+            context.SaveChanges();
+
+            return RedirectToAction("navigation");
+        }
+
         private async Task<string> SaveDashboardImage(IFormFile file, string folderPath)
         {
             var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -871,6 +956,53 @@ namespace Mohandseto.Controllers
 
             return "/" + Path.Combine(folderPath, uniqueFileName).Replace("\\", "/");
         }
+
+        private async Task<SadatMapUploadResult> SaveDashboardMapFile(IFormFile file, string folderPath)
+        {
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".pdf"
+            };
+
+            var extension = Path.GetExtension(file.FileName);
+            if (!allowedExtensions.Contains(extension))
+            {
+                throw new InvalidOperationException("يجب رفع ملف PDF للخريطة.");
+            }
+
+            const long maxBytes = 25 * 1024 * 1024;
+            if (file.Length > maxBytes)
+            {
+                throw new InvalidOperationException("حجم ملف الخريطة كبير جداً.");
+            }
+
+            string uploadsRoot = Path.Combine(webHostEnvironment.WebRootPath, folderPath);
+            Directory.CreateDirectory(uploadsRoot);
+
+            string safeFileName = Path.GetFileNameWithoutExtension(file.FileName);
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+            {
+                safeFileName = safeFileName.Replace(invalid, '-');
+            }
+
+            string uniqueFileName = $"{Guid.NewGuid():N}_{safeFileName}{extension}";
+            string filePath = Path.Combine(uploadsRoot, uniqueFileName);
+
+            await using var stream = new FileStream(filePath, FileMode.Create);
+            await file.CopyToAsync(stream);
+
+            return new SadatMapUploadResult(
+                "/" + Path.Combine(folderPath, uniqueFileName).Replace("\\", "/"),
+                Path.GetFileName(file.FileName),
+                file.ContentType,
+                file.Length);
+        }
+
+        private sealed record SadatMapUploadResult(
+            string FilePath,
+            string OriginalFileName,
+            string? ContentType,
+            long FileSize);
 
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult DeleteAdSlide(int id)

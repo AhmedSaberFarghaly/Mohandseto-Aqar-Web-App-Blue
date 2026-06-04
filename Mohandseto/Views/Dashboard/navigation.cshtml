@@ -192,5 +192,88 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12">
+            <div class="card" id="sadat-maps">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">خرائط السادات</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="SaveSadatMap" asp-controller="Dashboard" method="post" enctype="multipart/form-data" class="row g-2 mb-4">
+                        <div class="col-md-2">
+                            <input name="RegionName" class="form-control" placeholder="اسم المنطقة" required />
+                        </div>
+                        <div class="col-md-2">
+                            <input name="Title" class="form-control" placeholder="عنوان اختياري" />
+                        </div>
+                        <div class="col-md-3">
+                            <input name="Description" class="form-control" placeholder="وصف مختصر" />
+                        </div>
+                        <div class="col-md-2">
+                            <input name="mapFile" type="file" class="form-control" accept=".pdf,application/pdf" required />
+                        </div>
+                        <div class="col-md-1">
+                            <input name="DisplayOrder" type="number" class="form-control" value="0" />
+                        </div>
+                        <div class="col-md-1 d-flex align-items-center justify-content-center">
+                            <input type="hidden" name="IsActive" value="false" />
+                            <label class="form-check mb-0">
+                                <input name="IsActive" value="true" type="checkbox" class="form-check-input" checked />
+                                <span class="form-check-label">ظاهر</span>
+                            </label>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-primary w-100" type="submit">إضافة</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>المنطقة</th>
+                                    <th>العنوان</th>
+                                    <th>الوصف</th>
+                                    <th>الملف</th>
+                                    <th>الترتيب</th>
+                                    <th>الحالة</th>
+                                    <th>تحكم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.SadatMaps)
+                                {
+                                    <tr>
+                                        <form asp-action="SaveSadatMap" asp-controller="Dashboard" method="post" enctype="multipart/form-data">
+                                            <input type="hidden" name="Id" value="@item.Id" />
+                                            <td><input name="RegionName" value="@item.RegionName" class="form-control form-control-sm" required /></td>
+                                            <td><input name="Title" value="@item.Title" class="form-control form-control-sm" /></td>
+                                            <td><input name="Description" value="@item.Description" class="form-control form-control-sm" /></td>
+                                            <td style="min-width: 220px;">
+                                                <div class="d-flex flex-column gap-2">
+                                                    <a class="btn btn-outline-primary btn-sm" href="@item.FilePath" target="_blank" rel="noopener">فتح الملف</a>
+                                                    <input name="mapFile" type="file" class="form-control form-control-sm" accept=".pdf,application/pdf" />
+                                                </div>
+                                            </td>
+                                            <td><input name="DisplayOrder" value="@item.DisplayOrder" type="number" class="form-control form-control-sm" /></td>
+                                            <td>
+                                                <input type="hidden" name="IsActive" value="false" />
+                                                <input name="IsActive" value="true" type="checkbox" class="form-check-input" checked="@item.IsActive" />
+                                            </td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                                    <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                                                    <a class="btn btn-secondary btn-sm" asp-action="DeleteSadatMap" asp-controller="Dashboard" asp-route-id="@item.Id">حذف</a>
+                                                </div>
+                                            </td>
+                                        </form>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

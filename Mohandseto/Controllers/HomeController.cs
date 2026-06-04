@@ -111,6 +111,21 @@ public class HomeController : Controller
 
         return View();
     }
+
+    public IActionResult SadatMaps()
+    {
+        var maps = context.SadatMaps
+            .AsNoTracking()
+            .Where(item => !item.SoftDelete && item.IsActive)
+            .OrderBy(item => item.DisplayOrder)
+            .ThenBy(item => item.RegionName)
+            .ToList();
+
+        PopulateDropdowns();
+
+        return View(maps);
+    }
+
     public IActionResult PropertyGrid()
     {
         return View();

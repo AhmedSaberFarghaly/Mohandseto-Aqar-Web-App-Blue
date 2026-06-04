@@ -1,0 +1,86 @@
+@model Aqar
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebHostEnvironment
+@{
+    var imageUrl = Model.Image1 ?? string.Empty;
+    if (string.IsNullOrWhiteSpace(imageUrl))
+    {
+        imageUrl = Url.Content("~/Templete/img/property-1.jpg");
+    }
+    else if (imageUrl.StartsWith("/", StringComparison.Ordinal))
+    {
+        imageUrl = Url.Content("~" + imageUrl);
+    }
+    else if (!imageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+    {
+        imageUrl = Url.Content("~/" + imageUrl.TrimStart('~', '/'));
+    }
+
+    if (!imageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+    {
+        var localImagePath = imageUrl.TrimStart('~', '/').Replace('/', System.IO.Path.DirectorySeparatorChar);
+        var absoluteImagePath = System.IO.Path.Combine(WebHostEnvironment.WebRootPath, localImagePath);
+        if (!System.IO.File.Exists(absoluteImagePath))
+        {
+            imageUrl = Url.Content("~/Templete/img/property-1.jpg");
+        }
+    }
+
+    var region = string.IsNullOrWhiteSpace(Model.Region) ? "المنطقة غير محددة" : Model.Region;
+    var offer = string.IsNullOrWhiteSpace(Model.offerType?.Name) ? "عقار" : Model.offerType.Name;
+    var meterPrice = Model.MeterPrice.HasValue ? Model.MeterPrice.Value.ToString("N0") : "0";
+}
+
+<div class="carousel-item-b">
+    <article class="home-real-card">
+        <div class="home-real-media">
+            <img src="@imageUrl" alt="صورة العقار" decoding="async" width="640" height="420" onerror="this.onerror=null;this.src='@Url.Content("~/Templete/img/property-1.jpg")';">
+            <div class="home-real-shade"></div>
+
+            <span class="home-real-region">@region</span>
+            <span class="home-real-favorite" aria-hidden="true">
+                <i class="fa fa-heart-o"></i>
+            </span>
+
+            <div class="home-real-price">
+                <span>@offer</span>
+                <strong>LE @meterPrice</strong>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Benefit))
+            {
+                <span class="home-real-badge">
+                    <i class="fa fa-diamond" aria-hidden="true"></i>
+                    @Model.Benefit
+                </span>
+            }
+        </div>
+
+        <ul class="home-real-info">
+            <li>
+                <i class="fa fa-columns" aria-hidden="true"></i>
+                <span>المساحة</span>
+                <strong>@Model.Area m<sup>2</sup></strong>
+            </li>
+            <li>
+                <i class="fa fa-bed" aria-hidden="true"></i>
+                <span>عدد الغرف</span>
+                <strong>@Model.NoOfRooms</strong>
+            </li>
+            <li>
+                <i class="fa fa-bath" aria-hidden="true"></i>
+                <span>عدد الحمامات</span>
+                <strong>@Model.NOOfBaths</strong>
+            </li>
+            <li>
+                <i class="fa fa-television" aria-hidden="true"></i>
+                <span>عدد الصالات</span>
+                <strong>@Model.NoOfHalls</strong>
+            </li>
+        </ul>
+
+        <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@Model.Id" class="home-real-details">
+            عرض التفاصيل
+            <span class="ion-ios-arrow-back" aria-hidden="true"></span>
+        </a>
+    </article>
+</div>

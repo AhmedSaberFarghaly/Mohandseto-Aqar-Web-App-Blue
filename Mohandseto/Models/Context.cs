@@ -25,6 +25,7 @@ namespace Mohandseto.Models
         public virtual DbSet<AdSlide> AdSlides { get; set; }
         public virtual DbSet<AqarTarget> AqarTargets { get; set; }
         public virtual DbSet<AqarRegion> AqarRegions { get; set; }
+        public virtual DbSet<SadatMap> SadatMaps { get; set; }
 
         public virtual DbSet<FeedBack> FeedBacks { get; set; }
        
@@ -101,6 +102,9 @@ namespace Mohandseto.Models
 
             modelBuilder.Entity<AqarRegion>()
                 .HasIndex(item => new { item.SoftDelete, item.DisplayOrder });
+
+            modelBuilder.Entity<SadatMap>()
+                .HasIndex(item => new { item.SoftDelete, item.IsActive, item.DisplayOrder });
 
         }
         public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;

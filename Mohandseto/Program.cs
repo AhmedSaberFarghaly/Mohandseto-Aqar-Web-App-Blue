@@ -162,6 +162,29 @@ namespace Mohandseto
                 context.Response.Headers["X-XSS-Protection"] = "0";
                 await next();
             });
+
+            var aqarImageFallbackPath = Path.Combine(app.Environment.WebRootPath, "Templete", "img", "property-1.jpg");
+            app.Use(async (context, next) =>
+            {
+                var requestPath = context.Request.Path.Value ?? string.Empty;
+                if (requestPath.StartsWith("/photos/AqarImages/", StringComparison.OrdinalIgnoreCase))
+                {
+                    var relativePath = requestPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                    var physicalPath = Path.Combine(app.Environment.WebRootPath, relativePath);
+
+                    if (!File.Exists(physicalPath) && File.Exists(aqarImageFallbackPath))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status200OK;
+                        context.Response.ContentType = "image/jpeg";
+                        context.Response.Headers[HeaderNames.CacheControl] = "public,max-age=86400";
+                        await context.Response.SendFileAsync(aqarImageFallbackPath);
+                        return;
+                    }
+                }
+
+                await next();
+            });
+
             app.UseStaticFiles(new StaticFileOptions
             {
                 OnPrepareResponse = ctx =>

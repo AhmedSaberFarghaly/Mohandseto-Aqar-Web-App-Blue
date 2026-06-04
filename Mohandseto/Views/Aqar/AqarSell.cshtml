@@ -58,156 +58,199 @@
     .aqar-slider-carousel .carousel-item-b {
         width: 100%;
         height: 100%;
-        padding: .2rem;
+        padding: .15rem;
     }
 
-    .aqar-slider-card {
+    .aqar-slider-carousel .home-real-card {
+        direction: rtl;
+        overflow: hidden;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 14px 34px rgba(13, 44, 87, .10);
+        border: 1px solid rgba(20, 75, 150, .08);
+    }
+
+    .aqar-slider-carousel .home-real-media {
         position: relative;
-        width: 100%;
+        height: 310px;
         overflow: hidden;
-        border-radius: 0;
+        background: #e8eef6;
     }
 
-    .aqar-slider-card .img-box-a {
-        height: 430px;
-        width: 100%;
-        overflow: hidden;
-    }
-
-    .aqar-slider-card .img-box-a img {
+    .aqar-slider-carousel .home-real-media img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-    }
-
-    .aqar-slider-card .card-overlay,
-    .aqar-slider-card .card-overlay-a-content {
-        left: 0;
-        right: 0;
-        width: 100%;
-    }
-
-    .aqar-slider-card .card-overlay-a-content {
-        bottom: 0 !important;
-        padding: 0 !important;
-        direction: rtl;
-        text-align: right;
-    }
-
-    .aqar-slider-card .card-header-a {
-        padding: 0 1rem .3rem;
-    }
-
-    .aqar-slider-card .card-title-a {
-        margin: 0;
-        display: flex;
-        justify-content: flex-start;
-    }
-
-    .aqar-slider-card .card-title-a a:hover {
-        text-decoration: none;
-    }
-
-    .card-region-pill {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        max-width: 100%;
-        padding: .48rem .95rem;
-        border: 2px solid #2A6BC1;
-        border-radius: 999px;
-        color: #fff;
-        font-size: 1rem;
-        font-weight: 900;
-        line-height: 1.25;
-        background: rgba(42, 107, 193, .18);
-        backdrop-filter: blur(2px);
-    }
-
-    .aqar-slider-card .card-body-a {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: .28rem;
-        padding: 0 1rem 3.45rem;
-    }
-
-    .aqar-slider-card .link-a {
-        display: inline-flex;
-        align-items: center;
-        gap: .35rem;
-        padding: .35rem .85rem;
-        border-radius: 999px;
-        color: #fff !important;
-        background: rgba(42, 107, 193, .72);
-        font-weight: 900;
-        line-height: 1.2;
-        text-shadow: none;
-        box-shadow: 0 10px 22px rgba(42, 107, 193, .22);
-    }
-
-    .aqar-slider-card .link-a:hover {
-        background: #2A6BC1;
-        text-decoration: none;
-    }
-
-    .aqar-slider-card .price-box {
-        padding-bottom: 0;
-        margin: 0;
-    }
-
-    .aqar-slider-card .price-a {
-        color: #fff;
-        border-color: #2A6BC1;
-        background: rgba(42, 107, 193, .12);
-    }
-
-    .aqar-slider-card .card-footer-a {
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100% !important;
-        box-sizing: border-box;
-    }
-
-    .aqar-slider-card .card-info {
-        width: 100%;
-        gap: .2rem;
-        margin: 0;
-        padding: .55rem .35rem !important;
-        background: #2A6BC1;
-    }
-
-    .aqar-slider-card .card-info li {
-        min-width: 0;
-        text-align: center;
-    }
-
-    .aqar-slider-card .card-info-title {
-        color: rgba(255, 255, 255, .82);
-        font-size: .76rem !important;
-        line-height: 1.2 !important;
-        white-space: normal;
-    }
-
-    .aqar-slider-card .card-info span {
         display: block;
+    }
+
+    .aqar-slider-carousel .home-real-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(3, 20, 42, .08) 38%, rgba(3, 20, 42, .75) 100%);
+        pointer-events: none;
+    }
+
+    .aqar-slider-carousel .home-real-region,
+    .aqar-slider-carousel .home-real-badge {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
         color: #fff;
         font-weight: 900;
+        line-height: 1;
+        box-shadow: 0 10px 20px rgba(26, 93, 184, .22);
+    }
+
+    .aqar-slider-carousel .home-real-region {
+        top: 16px;
+        right: 16px;
+        padding: .62rem 1rem;
         font-size: .92rem;
     }
 
-    .card-offer-label {
+    .aqar-slider-carousel .home-real-favorite {
         position: absolute;
-        top: 12px;
-        right: 12px;
-        z-index: 4;
-        border-radius: 8px;
-        padding: .45rem .8rem;
+        top: 14px;
+        left: 16px;
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .38);
         color: #fff;
-        background: #ef4444;
+        font-size: 1.35rem;
+        backdrop-filter: blur(8px);
+    }
+
+    .aqar-slider-carousel .home-real-price {
+        position: absolute;
+        right: 18px;
+        left: 18px;
+        bottom: 22px;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        color: #fff;
+    }
+
+    .aqar-slider-carousel .home-real-price span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: .42rem 1rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
+        color: #fff;
+        font-size: .86rem;
         font-weight: 900;
-        box-shadow: 0 10px 22px rgba(239, 68, 68, .24);
+        line-height: 1;
+        box-shadow: 0 8px 18px rgba(26, 93, 184, .24);
+    }
+
+    .aqar-slider-carousel .home-real-price strong {
+        direction: ltr;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: .45rem 1rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
+        color: #fff;
+        font-size: 1.08rem;
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: 0;
+        box-shadow: 0 8px 18px rgba(26, 93, 184, .24);
+        text-shadow: none;
+    }
+
+    .aqar-slider-carousel .home-real-badge {
+        right: 18px;
+        bottom: 18px;
+        padding: .5rem .82rem;
+        font-size: .84rem;
+        transform: translateY(42px);
+    }
+
+    .aqar-slider-carousel .home-real-info {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        list-style: none;
+        margin: 0;
+        padding: 1rem .78rem .82rem;
+        background: #fff;
+    }
+
+    .aqar-slider-carousel .home-real-info li {
+        min-width: 0;
+        text-align: center;
+        border-left: 1px solid #dce6f2;
+    }
+
+    .aqar-slider-carousel .home-real-info li:first-child {
+        border-left: 0;
+    }
+
+    .aqar-slider-carousel .home-real-info i {
+        display: block;
+        margin-bottom: .4rem;
+        color: #1763c9;
+        font-size: 1.08rem;
+        line-height: 1;
+    }
+
+    .aqar-slider-carousel .home-real-info span {
+        display: block;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 700;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    .aqar-slider-carousel .home-real-info strong {
+        display: block;
+        margin-top: .38rem;
+        color: #0e2a55;
+        font-size: .9rem;
+        font-weight: 900;
+        line-height: 1.15;
+    }
+
+    .aqar-slider-carousel .home-real-info sup {
+        font-size: .7em;
+    }
+
+    .aqar-slider-carousel .home-real-details {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        margin: 0 1rem 1rem;
+        min-height: 46px;
+        border-radius: 8px;
+        background: #f4f7fb;
+        color: #1763c9;
+        font-size: 1.02rem;
+        font-weight: 900;
+        text-decoration: none;
+        box-shadow: inset 0 0 0 1px rgba(23, 99, 201, .04);
+    }
+
+    .aqar-slider-carousel .home-real-details:hover {
+        color: #0d4ea8;
+        background: #edf4ff;
+        text-decoration: none;
     }
 
     .aqar-slider-carousel .owl-nav {
@@ -253,12 +296,8 @@
             font-size: .92rem;
         }
 
-        .aqar-slider-card .img-box-a {
-            height: 420px;
-        }
-
-        .aqar-slider-card .card-body-a {
-            padding-bottom: 3.35rem;
+        .aqar-slider-carousel .home-real-media {
+            height: 290px;
         }
     }
 </style>
@@ -305,7 +344,7 @@
                 <div class="aqar-slider-carousel owl-carousel owl-theme">
                     @foreach (var item in allAqars)
                     {
-                        @await Html.PartialAsync("_AqarSliderCard", item)
+                        @await Html.PartialAsync("~/Views/Home/_HomePropertyCard.cshtml", item)
                     }
                 </div>
             </div>
@@ -321,7 +360,7 @@
                 <div class="aqar-slider-carousel owl-carousel owl-theme">
                     @foreach (var item in saleAqars)
                     {
-                        @await Html.PartialAsync("_AqarSliderCard", item)
+                        @await Html.PartialAsync("~/Views/Home/_HomePropertyCard.cshtml", item)
                     }
                 </div>
             </div>
@@ -337,7 +376,7 @@
                 <div class="aqar-slider-carousel owl-carousel owl-theme">
                     @foreach (var item in rentAqars)
                     {
-                        @await Html.PartialAsync("_AqarSliderCard", item)
+                        @await Html.PartialAsync("~/Views/Home/_HomePropertyCard.cshtml", item)
                     }
                 </div>
             </div>
@@ -353,7 +392,7 @@
                 <div class="aqar-slider-carousel owl-carousel owl-theme">
                     @foreach (var item in group.Value)
                     {
-                        @await Html.PartialAsync("_AqarSliderCard", item)
+                        @await Html.PartialAsync("~/Views/Home/_HomePropertyCard.cshtml", item)
                     }
                 </div>
             </div>
@@ -370,7 +409,7 @@
                 $carousel.owlCarousel({
                     rtl: true,
                     loop: itemCount > 3,
-                    margin: 24,
+                    margin: 18,
                     nav: true,
                     dots: false,
                     lazyLoad: true,
@@ -385,7 +424,7 @@
                     responsive: {
                         0: { items: 1 },
                         768: { items: 2 },
-                        1200: { items: 3 }
+                        992: { items: 3 }
                     }
                 });
             });
