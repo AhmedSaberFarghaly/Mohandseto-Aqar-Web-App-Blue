@@ -1,7 +1,6 @@
-@model List<Mohandseto.Models.PurchaseRequest>
+@model List<Mohandseto.Services.CrmPublicPurchaseRequest>
 @{
     Layout = "_AdvancedLayout";
-    var currentUserId = ViewBag.CurrentUserId as string ?? string.Empty;
 }
 
 <style>
@@ -60,6 +59,14 @@
         {
             <div class="alert alert-success">@TempData["PurchaseRequestSuccess"]</div>
         }
+        @if (TempData["PurchaseRequestError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["PurchaseRequestError"]</div>
+        }
+        @if (ViewBag.RequestsError != null)
+        {
+            <div class="alert alert-danger">@ViewBag.RequestsError</div>
+        }
 
         <div class="row">
             @if (Model == null || !Model.Any())
@@ -73,25 +80,25 @@
             {
                 foreach (var item in Model)
                 {
-                    var isInterested = item.Interests.Any(interest => interest.UserId == currentUserId);
+                    var requestCode = item.Id.Length > 8 ? item.Id[..8].ToUpperInvariant() : item.Id.ToUpperInvariant();
                     <div class="col-md-6 col-lg-4 mb-4">
                         <div class="purchase-request-card p-3">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                                <span class="request-code">PR-@item.Id.ToString("D5")</span>
+                                <span class="request-code">PR-@requestCode</span>
                                 <span class="interest-pill">
                                     <i class="fa fa-heart"></i>
-                                    @item.Interests.Count مهتم
+                                    @item.InterestedCount مهتم
                                 </span>
                             </div>
 
-                            <div class="request-details mb-3">@item.Description</div>
+                            <div class="request-details mb-3">@item.PropertyDetails</div>
 
                             <div class="row small text-muted mb-3">
                                 <div class="col-6 mb-2"><strong>المنطقة:</strong> @item.Region</div>
-                                <div class="col-6 mb-2"><strong>النوع:</strong> @item.TypeOfAqar</div>
-                                <div class="col-6 mb-2"><strong>الهدف:</strong> @item.OfferType</div>
+                                <div class="col-6 mb-2"><strong>النوع:</strong> @item.Type</div>
+                                <div class="col-6 mb-2"><strong>الهدف:</strong> @item.Target</div>
                                 <div class="col-6 mb-2"><strong>المساحة:</strong> @(item.MinArea?.ToString() ?? "-") م²</div>
-                                <div class="col-12"><strong>تاريخ النشر:</strong> @item.CreatedAt.ToString("yyyy-MM-dd")</div>
+                                <div class="col-12"><strong>تاريخ النشر:</strong> @item.CreatedAtDisplay</div>
                             </div>
 
                             @if (!string.IsNullOrWhiteSpace(item.AdminNote))
@@ -101,9 +108,9 @@
 
                             <form asp-action="TogglePurchaseRequestInterest" asp-controller="Aqar" method="post">
                                 <input type="hidden" name="id" value="@item.Id" />
-                                <button type="submit" class="btn @(isInterested ? "btn-primary" : "btn-outline-primary") w-100">
-                                    <i class="fa @(isInterested ? "fa-heart" : "fa-heart-o")"></i>
-                                    @(isInterested ? "إلغاء الاهتمام" : "مهتم")
+                                <button type="submit" class="btn @(item.IsInterested ? "btn-primary" : "btn-outline-primary") w-100">
+                                    <i class="fa @(item.IsInterested ? "fa-heart" : "fa-heart-o")"></i>
+                                    @(item.IsInterested ? "إلغاء الاهتمام" : "مهتم")
                                 </button>
                             </form>
                         </div>

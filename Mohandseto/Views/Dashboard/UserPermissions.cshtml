@@ -1,11 +1,18 @@
+@using Mohandseto.Services
 @model Mohandseto.ViewModel.UserPermissionsViewModel
 @{
     Layout = "_DashboardLayout";
     var users = ViewBag.Users;
+    var granted = AppPermissions.CountGranted(Model.Permissions);
 }
 
 <div class="page-inner">
-    <h3 class="mb-3">صلاحيات المستخدمين</h3>
+    <h3 class="mb-1">صلاحيات المستخدمين</h3>
+    <p class="text-muted small mb-3">
+        نفس أقسام التطبيق (@AppPermissions.Modules.Length قسمًا).
+        الحسابات المشتركة مع التطبيق تُدار من الـ CRM، وأي تعديل هناك يصل إلى هنا تلقائيًا
+        ويستبدل ما يُحفظ في هذه الصفحة.
+    </p>
     <form asp-action="UserPermissions" asp-controller="Dashboard" method="get" class="mb-3">
         <select name="userId" class="form-select" onchange="this.form.submit()">
             @foreach (var user in users)
@@ -24,8 +31,11 @@
                     <tbody>
                         @foreach (var feature in Model.Permissions)
                         {
+                            var label = AppPermissions.ModuleLabels.TryGetValue(feature.Key, out var name)
+                                ? name
+                                : feature.Key;
                             <tr class="text-center">
-                                <td class="fw-bold">@feature.Key</td>
+                                <td class="fw-bold text-end">@label</td>
                                 @foreach (var action in feature.Value)
                                 {
                                     var fieldName = $"perm_{feature.Key}_{action.Key}";
@@ -36,7 +46,10 @@
                     </tbody>
                 </table>
             </div>
-            <button type="submit" class="btn btn-primary">حفظ الصلاحيات</button>
+            <div class="d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">حفظ الصلاحيات</button>
+                <span class="text-muted small">@granted من @AppPermissions.TotalPermissions صلاحية</span>
+            </div>
         </form>
     }
 </div>

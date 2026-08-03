@@ -1,0 +1,43 @@
+@model List<Mohandseto.Services.CrmSlide>
+@{
+    Layout = "_AdvancedLayout";
+    ViewData["Title"] = "العروض";
+}
+
+<style>
+    .offers-page { direction:rtl; padding:145px 0 80px; background:#f6f9fe; min-height:70vh; }
+    .offers-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+    .offer-card { overflow:hidden; background:#fff; border:1px solid #dce8f8; border-radius:10px; box-shadow:0 14px 35px rgba(8,42,93,.08); }
+    .offer-card img { width:100%; height:240px; object-fit:cover; }
+    .offer-card div { padding:20px; } .offer-card h2 { color:#082a5d; font-size:1.3rem; font-weight:800; }
+    @@media(max-width:991px){.offers-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @@media(max-width:640px){.offers-grid{grid-template-columns:1fr}.offers-page{padding-top:120px;}}
+</style>
+
+<main class="offers-page">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div><h1 class="font-weight-bold text-primary">العروض</h1><p class="text-muted mb-0">العروض التي سمحت الإدارة بنشرها على الويب</p></div>
+            <strong class="text-primary">@Model.Count عرض</strong>
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">لا توجد عروض منشورة حاليًا.</div>
+        }
+        else
+        {
+            <div class="offers-grid">
+                @foreach (var offer in Model)
+                {
+                    <article class="offer-card">
+                        @if (!string.IsNullOrWhiteSpace(offer.ImageUrl))
+                        {
+                            <img src="@offer.ImageUrl" alt="@offer.Title" loading="lazy" decoding="async" />
+                        }
+                        <div><h2>@offer.Title</h2><p class="mb-0">@offer.Description</p></div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</main>

@@ -12,6 +12,7 @@ using Mohandseto.Repository.OurPartenersRepository;
 using Mohandseto.Repository.OwnersRepository;
 using Mohandseto.Repository.StateRepository;
 using Mohandseto.Repository.TypesofAqarRepository;
+using Mohandseto.Services;
 using Mohandseto.ViewModel;
 using System.Text;
 using System.Text.Json;
@@ -33,6 +34,8 @@ namespace Mohandseto.Controllers
         private readonly Context context;
         private readonly IWebHostEnvironment webHostEnvironment;
         private readonly IMemoryCache cache;
+        private readonly CrmContentMirror crmMirror;
+        private readonly CrmCatalogService crmCatalogService;
 
         public DashboardController(
                                    IOwnersRepository owners,
@@ -45,9 +48,13 @@ namespace Mohandseto.Controllers
                                    IMarketingRepository marketing,
                                    Context context,
                                    IWebHostEnvironment webHostEnvironment,
-                                   IMemoryCache cache
+                                   IMemoryCache cache,
+                                   CrmContentMirror crmMirror,
+                                   CrmCatalogService crmCatalogService
             )
         {
+            this.crmMirror = crmMirror;
+            this.crmCatalogService = crmCatalogService;
             this.owners = owners;
             this.partners = partners;
             this.feedback = feedback;
@@ -64,10 +71,25 @@ namespace Mohandseto.Controllers
         {
             try
             {
-                ViewData["Available"] = states.GetAvailableCount();
-                ViewData["UnAvailable"] = states.GetUnavailableCount();
-                ViewData["solid"] = states.GetSoldCount();
-               
+                // One grouped query for the three status tiles, which each used to run their
+                // own COUNT with a join to the states table.
+                var statusCounts = await context.Aqars
+                    .AsNoTracking()
+                    .Where(a => a.state != null && (!a.SoftDelete || a.state.Name == "تم البيع"))
+                    .GroupBy(a => new { a.state.Name, a.SoftDelete })
+                    .Select(group => new { group.Key.Name, group.Key.SoftDelete, Count = group.Count() })
+                    .ToListAsync();
+
+                ViewData["Available"] = statusCounts
+                    .Where(row => row.Name == "متاح" && !row.SoftDelete)
+                    .Sum(row => row.Count);
+                ViewData["UnAvailable"] = statusCounts
+                    .Where(row => row.Name == "غير متاح" && !row.SoftDelete)
+                    .Sum(row => row.Count);
+                ViewData["solid"] = statusCounts
+                    .Where(row => row.Name == "تم البيع")
+                    .Sum(row => row.Count);
+
                 var totalUsers = await userManager.Users.CountAsync();
 
                 ViewData["AccountsNumber"] =totalUsers;
@@ -192,6 +214,7 @@ namespace Mohandseto.Controllers
         //**************************************** Parteners ***********************
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("partners", "view")]
         public IActionResult AllParteners(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
@@ -218,6 +241,7 @@ namespace Mohandseto.Controllers
         }
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("partners", "add")]
         public IActionResult AddPartener()
         {
             return View();
@@ -225,12 +249,14 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AddPartener(OurParteners PartenerData)
+        [RequirePermission("partners", "add")]
+        public async Task<IActionResult> AddPartener(OurParteners PartenerData)
         {
             if (ModelState.IsValid == true)
             {
                 partners.Add(PartenerData);
                 partners.Save();
+                await PublishPartnerAsync(PartenerData);
                 return RedirectToAction("AllParteners");
             }
             else
@@ -241,6 +267,7 @@ namespace Mohandseto.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("partners", "edit")]
         public IActionResult UpdatePartener(int partenerId)
         {
             OurParteners data = partners.GetById(partenerId);
@@ -249,12 +276,14 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdatePartener(OurParteners partenerData)
+        [RequirePermission("partners", "edit")]
+        public async Task<IActionResult> UpdatePartener(OurParteners partenerData)
         {
             if (ModelState.IsValid == true)
             {
                 partners.Update(partenerData);
                 partners.Save();
+                await PublishPartnerAsync(partenerData);
                 return RedirectToAction("AllParteners");
             }
             else
@@ -263,16 +292,25 @@ namespace Mohandseto.Controllers
             }
         }
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("partners", "delete")]
         public IActionResult PartenerConfirmDelete(int PartenerId)
         {
             OurParteners data = partners.GetById(PartenerId);
             return View("PartenerConfirmDelete", data);
         }
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeletePartener(int PartenerId)
+        [RequirePermission("partners", "delete")]
+        public async Task<IActionResult> DeletePartener(int PartenerId)
         {
+            var removed = partners.GetById(PartenerId);
+            if (removed == null) return NotFound();
             partners.Delete(PartenerId);
             partners.Save();
+            var result = await crmMirror.DeleteAsync(
+                "partners",
+                removed.Id,
+                removed.CompanyName ?? removed.Name ?? string.Empty);
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
             return RedirectToAction("AllParteners");
         }
 
@@ -368,7 +406,8 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AddTarget(AqarTarget target)
+        [RequirePermission("targets", "add")]
+        public async Task<IActionResult> AddTarget(AqarTarget target)
         {
             if (!string.IsNullOrWhiteSpace(target.Name))
             {
@@ -376,6 +415,8 @@ namespace Mohandseto.Controllers
                 context.AqarTargets.Add(target);
                 context.SaveChanges();
                 ClearLookupCache();
+                // Saved locally first, then published so the app and the CRM see it too.
+                await PublishLookupAsync("targets", target.Id, target.Name, target.DisplayOrder);
             }
 
             return RedirectToAction("navigation");
@@ -384,7 +425,8 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateTarget(AqarTarget target)
+        [RequirePermission("targets", "edit")]
+        public async Task<IActionResult> UpdateTarget(AqarTarget target)
         {
             var existing = context.AqarTargets.FirstOrDefault(item => item.Id == target.Id && !item.SoftDelete);
             if (existing == null) return NotFound();
@@ -393,11 +435,13 @@ namespace Mohandseto.Controllers
             existing.DisplayOrder = target.DisplayOrder;
             context.SaveChanges();
             ClearLookupCache();
+            await PublishLookupAsync("targets", existing.Id, existing.Name, existing.DisplayOrder);
             return RedirectToAction("navigation");
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeleteTarget(int id)
+        [RequirePermission("targets", "delete")]
+        public async Task<IActionResult> DeleteTarget(int id)
         {
             var target = context.AqarTargets.FirstOrDefault(item => item.Id == id);
             if (target == null) return NotFound();
@@ -405,13 +449,15 @@ namespace Mohandseto.Controllers
             target.SoftDelete = true;
             context.SaveChanges();
             ClearLookupCache();
+            await PublishLookupDeleteAsync("targets", target.Id, target.Name);
             return RedirectToAction("navigation");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AddRegion(AqarRegion region)
+        [RequirePermission("regions", "add")]
+        public async Task<IActionResult> AddRegion(AqarRegion region)
         {
             if (!string.IsNullOrWhiteSpace(region.Name))
             {
@@ -419,6 +465,7 @@ namespace Mohandseto.Controllers
                 context.AqarRegions.Add(region);
                 context.SaveChanges();
                 ClearLookupCache();
+                await PublishLookupAsync("regions", region.Id, region.Name, region.DisplayOrder);
             }
 
             return RedirectToAction("navigation");
@@ -427,7 +474,8 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateRegion(AqarRegion region)
+        [RequirePermission("regions", "edit")]
+        public async Task<IActionResult> UpdateRegion(AqarRegion region)
         {
             var existing = context.AqarRegions.FirstOrDefault(item => item.Id == region.Id && !item.SoftDelete);
             if (existing == null) return NotFound();
@@ -436,11 +484,13 @@ namespace Mohandseto.Controllers
             existing.DisplayOrder = region.DisplayOrder;
             context.SaveChanges();
             ClearLookupCache();
+            await PublishLookupAsync("regions", existing.Id, existing.Name, existing.DisplayOrder);
             return RedirectToAction("navigation");
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeleteRegion(int id)
+        [RequirePermission("regions", "delete")]
+        public async Task<IActionResult> DeleteRegion(int id)
         {
             var region = context.AqarRegions.FirstOrDefault(item => item.Id == id);
             if (region == null) return NotFound();
@@ -448,6 +498,7 @@ namespace Mohandseto.Controllers
             region.SoftDelete = true;
             context.SaveChanges();
             ClearLookupCache();
+            await PublishLookupDeleteAsync("regions", region.Id, region.Name);
             return RedirectToAction("navigation");
         }
 
@@ -464,12 +515,14 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AddType(TypesOfAqar TypeData)
+        [RequirePermission("types", "add")]
+        public async Task<IActionResult> AddType(TypesOfAqar TypeData)
         {
             if (ModelState.IsValid==true)
             {
                 types.Add(TypeData);
                 types.Save();
+                await PublishLookupAsync("types", TypeData.Id, TypeData.Name, 0);
                 return RedirectToAction("navigation");
             }
             return View(TypeData);
@@ -484,12 +537,14 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateType(TypesOfAqar Typedata)
+        [RequirePermission("types", "edit")]
+        public async Task<IActionResult> UpdateType(TypesOfAqar Typedata)
         {
             if (ModelState.IsValid == true)
             {
                 types.Update(Typedata);
                 types.Save();
+                await PublishLookupAsync("types", Typedata.Id, Typedata.Name, 0);
                 return RedirectToAction("Navigation");
             }
             return View(Typedata);
@@ -502,10 +557,15 @@ namespace Mohandseto.Controllers
          
         }
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeleteType(int Id)
+        [RequirePermission("types", "delete")]
+        public async Task<IActionResult> DeleteType(int Id)
         {
+            // Read before deleting: the name is what matches the Firestore document when
+            // this row was never stamped with a webId.
+            var removedName = types.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             types.Delete(Id);
             types.Save();
+            await PublishLookupDeleteAsync("types", Id, removedName);
             return RedirectToAction("Navigation");
         }
 
@@ -763,6 +823,7 @@ namespace Mohandseto.Controllers
 
         //******************************** Slider *************************
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("adSlides", "view")]
         public IActionResult AdSlides(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
@@ -791,6 +852,8 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> SaveAdSlide(AdSlide slide, IFormFile? imageFile)
         {
+            if (!await CanAsync("adSlides", slide.Id == 0 ? "add" : "edit")) return Forbid();
+
             if (imageFile != null && imageFile.Length > 0)
             {
                 ModelState.Remove(nameof(slide.ImageUrl));
@@ -811,10 +874,12 @@ namespace Mohandseto.Controllers
                 slide.ImageUrl = await SaveDashboardImage(imageFile, "photos/slider");
             }
 
+            AdSlide savedSlide;
             if (slide.Id == 0)
             {
                 slide.CreatedAt = DateTime.Now;
                 context.AdSlides.Add(slide);
+                savedSlide = slide;
             }
             else
             {
@@ -831,9 +896,11 @@ namespace Mohandseto.Controllers
                 existing.DisplayOrder = slide.DisplayOrder;
                 existing.IsActive = slide.IsActive;
                 existing.UpdatedAt = DateTime.Now;
+                savedSlide = existing;
             }
 
             context.SaveChanges();
+            await PublishSlideAsync(savedSlide);
             return RedirectToAction("AdSlides");
         }
 
@@ -900,11 +967,15 @@ namespace Mohandseto.Controllers
             }
 
             context.SaveChanges();
+            var savedMap = map.Id == 0
+                ? map
+                : context.SadatMaps.AsNoTracking().First(item => item.Id == map.Id);
+            await PublishMapAsync(savedMap);
             return RedirectToAction("navigation");
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeleteSadatMap(int id)
+        public async Task<IActionResult> DeleteSadatMap(int id)
         {
             var map = context.SadatMaps.FirstOrDefault(item => item.Id == id);
             if (map == null) return NotFound();
@@ -912,6 +983,8 @@ namespace Mohandseto.Controllers
             map.SoftDelete = true;
             map.UpdatedAt = DateTime.Now;
             context.SaveChanges();
+            var result = await crmMirror.DeleteAsync("sadatMaps", map.Id, map.RegionName);
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
 
             return RedirectToAction("navigation");
         }
@@ -1005,19 +1078,23 @@ namespace Mohandseto.Controllers
             long FileSize);
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult DeleteAdSlide(int id)
+        public async Task<IActionResult> DeleteAdSlide(int id)
         {
+            if (!await CanAsync("adSlides", "delete")) return Forbid();
             var slide = context.AdSlides.FirstOrDefault(item => item.Id == id);
             if (slide == null) return NotFound();
 
             slide.SoftDelete = true;
             slide.UpdatedAt = DateTime.Now;
             context.SaveChanges();
+            var result = await crmMirror.DeleteAsync("slides", slide.Id, slide.Title);
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
             return RedirectToAction("AdSlides");
         }
 
         //******************************** Permissions *************************
         [Authorize(Roles = "Admin")]
+        [RequirePermission("users", "view")]
         public async Task<IActionResult> UserPermissions(string? userId)
         {
             var users = await userManager.Users
@@ -1048,6 +1125,7 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
+        [RequirePermission("users", "edit")]
         public async Task<IActionResult> SaveUserPermissions(string userId, IFormCollection form)
         {
             var user = await userManager.FindByIdAsync(userId);
@@ -1062,7 +1140,10 @@ namespace Mohandseto.Controllers
                 }
             }
 
-            user.PermissionsJson = JsonSerializer.Serialize(permissions);
+            // NormalizeGrant applies the same rule the app's own screen uses: any write
+            // action implies view, and clearing view clears the module. Saving the raw
+            // checkboxes would otherwise allow "may edit but may not see".
+            user.PermissionsJson = AppPermissions.Serialize(AppPermissions.NormalizeGrant(permissions));
             await userManager.UpdateAsync(user);
             return RedirectToAction("UserPermissions", new { userId });
         }
@@ -1136,21 +1217,21 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> Statistics()
         {
-            return View(await BuildStatisticsAsync());
+            return View(await GetStatisticsAsync());
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> StatisticsReport()
         {
-            return View(await BuildStatisticsAsync());
+            return View(await GetStatisticsAsync());
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> ExportStatisticsCsv()
         {
-            var model = await BuildStatisticsAsync();
+            var model = await GetStatisticsAsync();
             var csv = new StringBuilder();
             csv.AppendLine("Section,Name,Count");
             AppendCsvRows(csv, "Types", model.ByType);
@@ -1164,13 +1245,36 @@ namespace Mohandseto.Controllers
             return File(bytes, "text/csv; charset=utf-8", $"mohandseto-statistics-{DateTime.Now:yyyyMMdd-HHmm}.csv");
         }
 
+        /// <summary>
+        /// Ten grouped queries back this page, and three actions render it. Holding the
+        /// result briefly keeps a dashboard refresh from re-running the whole set; the
+        /// window is short enough that the figures still read as live.
+        /// </summary>
+        private Task<DashboardStatisticsViewModel> GetStatisticsAsync() =>
+            cache.GetOrCreateAsync("dashboard:statistics", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(60);
+                return BuildStatisticsAsync();
+            })!;
+
         private async Task<DashboardStatisticsViewModel> BuildStatisticsAsync()
         {
             var aqars = context.Aqars.AsNoTracking().Where(item => !item.SoftDelete);
+
+            // One pass for both property totals instead of two full counts.
+            var aqarTotals = await aqars
+                .GroupBy(item => 1)
+                .Select(group => new
+                {
+                    Total = group.Count(),
+                    Featured = group.Count(item => item.IsFeatured)
+                })
+                .FirstOrDefaultAsync();
+
             var model = new DashboardStatisticsViewModel
             {
-                TotalAqars = await aqars.CountAsync(),
-                FeaturedAqars = await aqars.CountAsync(item => item.IsFeatured),
+                TotalAqars = aqarTotals?.Total ?? 0,
+                FeaturedAqars = aqarTotals?.Featured ?? 0,
                 PurchaseRequests = await context.PurchaseRequests.AsNoTracking().CountAsync(item => !item.SoftDelete),
                 MarketingRequests = await context.Marketing.AsNoTracking().CountAsync(item => !item.softDelete)
             };
@@ -1231,57 +1335,490 @@ namespace Mohandseto.Controllers
             return $"\"{value.Replace("\"", "\"\"")}\"";
         }
 
-        private static Dictionary<string, Dictionary<string, bool>> BuildPermissions(string? json)
+        /// <summary>
+        /// Publishes a lookup edit to the CRM, which writes it into Firestore where the
+        /// mobile app and the CRM's own dashboard read it. The local row is already saved
+        /// by the time this runs, so a failure here is reported rather than thrown: the
+        /// operator keeps their change and is told it has not been shared yet.
+        /// </summary>
+        private async Task PublishLookupAsync(string resource, int webId, string name, int order)
         {
-            var permissions = EmptyPermissions();
-            if (string.IsNullOrWhiteSpace(json)) return permissions;
-
-            try
+            var result = await crmMirror.UpsertAsync(resource, webId, new
             {
-                var saved = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, bool>>>(json);
-                if (saved == null) return permissions;
+                name,
+                order,
+                isActive = true,
+                publishToApp = true,
+                publishToWeb = true
+            });
 
-                foreach (var feature in permissions.Keys.ToList())
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private async Task PublishLookupDeleteAsync(string resource, int webId, string name)
+        {
+            var result = await crmMirror.DeleteAsync(resource, webId, name);
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private async Task PublishPartnerAsync(OurParteners partner)
+        {
+            var companyName = string.IsNullOrWhiteSpace(partner.CompanyName)
+                ? partner.Name?.Trim() ?? string.Empty
+                : partner.CompanyName.Trim();
+            var result = await crmMirror.UpsertAsync("partners", partner.Id, new
+            {
+                name = partner.Name?.Trim() ?? companyName,
+                companyName,
+                contactPerson = partner.Name?.Trim() ?? string.Empty,
+                phone = partner.Phone > 0 ? partner.Phone.ToString() : string.Empty,
+                notes = partner.CompanyDescription ?? string.Empty,
+                kind = "owner",
+                isActive = !partner.delete,
+                order = 0,
+                publishToApp = true,
+                publishToWeb = true
+            });
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private async Task PublishSlideAsync(AdSlide slide)
+        {
+            var result = await crmMirror.UpsertAsync("slides", slide.Id, new
+            {
+                title = slide.Title.Trim(),
+                description = slide.Subtitle ?? string.Empty,
+                imageUrl = AbsoluteDashboardUrl(slide.ImageUrl),
+                order = Math.Max(0, slide.DisplayOrder),
+                isActive = slide.IsActive && !slide.SoftDelete,
+                publishToApp = true,
+                publishToWeb = true,
+                placement = "main",
+                targetType = string.IsNullOrWhiteSpace(slide.LinkUrl) ? "none" : "url",
+                targetUrl = slide.LinkUrl ?? string.Empty
+            });
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private async Task PublishMapAsync(SadatMap map)
+        {
+            var result = await crmMirror.UpsertAsync("sadatMaps", map.Id, new
+            {
+                name = map.RegionName.Trim(),
+                fileName = string.IsNullOrWhiteSpace(map.OriginalFileName)
+                    ? Path.GetFileName(map.FilePath)
+                    : map.OriginalFileName,
+                fileUrl = AbsoluteDashboardUrl(map.FilePath),
+                fileSizeBytes = Math.Max(0, map.FileSize),
+                isVisible = map.IsActive && !map.SoftDelete,
+                publishToApp = true,
+                publishToWeb = true,
+                order = Math.Max(0, map.DisplayOrder)
+            });
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private string AbsoluteDashboardUrl(string value)
+        {
+            if (Uri.TryCreate(value, UriKind.Absolute, out var absolute)) return absolute.ToString();
+            var path = value.Replace('\\', '/').TrimStart('/');
+            return $"{Request.Scheme}://{Request.Host}{Request.PathBase}/{path}";
+        }
+
+        private async Task<bool> CanAsync(string module, string action)
+        {
+            if (User.IsInRole("Admin")) return true;
+            var user = await userManager.GetUserAsync(User);
+            if (user is null) return false;
+            var stored = AppPermissions.Parse(user.PermissionsJson);
+            var effective = AppPermissions.CountGranted(stored) == 0
+                ? AppPermissions.ForRole(AppPermissions.RoleModerator)
+                : stored;
+            return AppPermissions.Allows(AppPermissions.RoleModerator, effective, module, action);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SharedLookups()
+        {
+            if (!await CanAsync("dashboard", "view")) return Forbid();
+            var catalog = await crmCatalogService.GetDashboardCatalogAsync(HttpContext.RequestAborted);
+            if (catalog is null)
+            {
+                TempData["ErrorMessage"] = "تعذر تحميل البيانات المشتركة من CRM.";
+                return RedirectToAction("navigation");
+            }
+
+            return View(new SharedLookupsViewModel
+            {
+                Sections =
+                [
+                    SharedSection("types", "أنواع العقارات", catalog.Types),
+                    SharedSection("regions", "المناطق", catalog.Regions),
+                    SharedSection("targets", "الأهداف (بيع / إيجار)", catalog.Targets),
+                    SharedSection("statuses", "الحالات", catalog.Statuses),
+                    SharedSection("partners", "الشركاء والملاك", catalog.Partners),
+                    SharedSection("categories", "فئات التوريدات", catalog.Categories),
+                    SharedSection("units", "وحدات القياس", catalog.Units)
+                ]
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSharedLookup(
+            string resource,
+            string? sharedId,
+            string name,
+            int order,
+            bool isActive,
+            bool publishToApp,
+            bool publishToWeb)
+        {
+            if (!SharedLookupResources.Contains(resource)) return BadRequest("Unsupported shared lookup");
+            var action = string.IsNullOrWhiteSpace(sharedId) ? "add" : "edit";
+            if (!await CanAsync(SharedPermissionModule(resource), action)) return Forbid();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                TempData["ErrorMessage"] = "أدخل اسم العنصر.";
+                return RedirectToAction(nameof(SharedLookups), "Dashboard", null, resource);
+            }
+
+            var payload = SharedLookupPayload(
+                resource,
+                name.Trim(),
+                Math.Max(0, order),
+                isActive,
+                publishToApp,
+                publishToWeb);
+            var result = string.IsNullOrWhiteSpace(sharedId)
+                ? await crmMirror.CreateSharedAsync(resource, payload, HttpContext.RequestAborted)
+                : await crmMirror.UpsertSharedAsync(resource, sharedId, payload, HttpContext.RequestAborted);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded
+                    ? "تم حفظ العنصر في CRM والويب والموبايل."
+                    : result.Warning ?? "تعذر حفظ العنصر المشترك.";
+            return RedirectToAction(nameof(SharedLookups), "Dashboard", null, resource);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSharedLookup(
+            string resource,
+            string sharedId,
+            string? replacementSharedId,
+            string? newReplacementName)
+        {
+            if (!SharedLookupResources.Contains(resource)) return BadRequest("Unsupported shared lookup");
+            if (!await CanAsync(SharedPermissionModule(resource), "delete")) return Forbid();
+
+            object data;
+            if (!string.IsNullOrWhiteSpace(replacementSharedId))
+            {
+                data = new { replacementSharedId };
+            }
+            else if (!string.IsNullOrWhiteSpace(newReplacementName))
+            {
+                data = new
                 {
-                    if (!saved.TryGetValue(feature, out var featurePermissions)) continue;
-                    foreach (var action in permissions[feature].Keys.ToList())
-                    {
-                        if (featurePermissions.TryGetValue(action, out var allowed))
-                        {
-                            permissions[feature][action] = allowed;
-                        }
-                    }
-                }
+                    replacement = SharedLookupPayload(
+                        resource,
+                        newReplacementName.Trim(),
+                        0,
+                        true,
+                        true,
+                        true)
+                };
             }
-            catch
+            else
             {
-                return permissions;
+                data = new { };
             }
 
-            return permissions;
+            var result = await crmMirror.DeleteSharedAsync(
+                resource,
+                sharedId,
+                data,
+                HttpContext.RequestAborted);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded
+                    ? "تم حذف العنصر وتحديث جميع الارتباطات في CRM والويب والموبايل."
+                    : result.Warning ?? "العنصر مرتبط ببيانات أخرى؛ اختر بديلاً أو أدخل اسم بديل جديد.";
+            return RedirectToAction(nameof(SharedLookups), "Dashboard", null, resource);
         }
 
-        private static Dictionary<string, Dictionary<string, bool>> EmptyPermissions()
+        private static readonly HashSet<string> SharedLookupResources =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                "types", "regions", "targets", "statuses", "partners", "categories", "units"
+            };
+
+        private static SharedLookupSectionViewModel SharedSection(
+            string resource,
+            string label,
+            IEnumerable<CrmLookup>? items) =>
+            new()
+            {
+                Resource = resource,
+                Label = label,
+                Items = (items ?? Enumerable.Empty<CrmLookup>())
+                    .OrderBy(item => item.Order)
+                    .ThenBy(item => item.Name)
+                    .ToList()
+            };
+
+        private static string SharedPermissionModule(string resource) => resource switch
         {
-            string[] features =
-            [
-                "dashboard",
-                "properties",
-                "adSlides",
-                "purchaseRequests",
-                "marketingRequests",
-                "users",
-                "partners",
-                "owners",
-                "feedback",
-                "lookups"
-            ];
-            string[] actions = ["view", "add", "edit", "delete"];
+            "statuses" => "targets",
+            _ => resource
+        };
 
-            return features.ToDictionary(
-                feature => feature,
-                feature => actions.ToDictionary(action => action, _ => false));
+        private static object SharedLookupPayload(
+            string resource,
+            string name,
+            int order,
+            bool isActive,
+            bool publishToApp,
+            bool publishToWeb) => resource switch
+        {
+            "partners" => new
+            {
+                name,
+                companyName = name,
+                contactPerson = "",
+                phone = "",
+                email = "",
+                notes = "",
+                kind = "owner",
+                logoUrl = "",
+                isActive,
+                order,
+                publishToApp,
+                publishToWeb
+            },
+            "types" => new { name, slug = "", isActive, order, publishToApp, publishToWeb },
+            "regions" => new { name, city = "مدينة السادات", isActive, order, publishToApp, publishToWeb },
+            "targets" => new { name, label = name, isActive, order, publishToApp, publishToWeb },
+            "statuses" => new { name, colorCode = "#2563EB", isActive, order, publishToApp, publishToWeb },
+            "units" => new { name, categoryIds = Array.Empty<string>(), isActive, order, publishToApp, publishToWeb },
+            _ => new { name, isActive, order, publishToApp, publishToWeb }
+        };
+
+        // Both of these used to define a list of their own — ten features that only
+        // partly overlapped the mobile app's fifteen. A grant made in the CRM for, say,
+        // supplies or booking requests had nowhere to land here. They now delegate to
+        // AppPermissions so the site, the app and the CRM all describe the same grid.
+        [HttpGet]
+        public async Task<IActionResult> SharedContentHub()
+        {
+            if (!await CanAsync("dashboard", "view")) return Forbid();
+            var catalog = await crmCatalogService.GetDashboardCatalogAsync(HttpContext.RequestAborted);
+            if (catalog is null)
+            {
+                TempData["ErrorMessage"] = "تعذر تحميل المحتوى المشترك من CRM.";
+                return RedirectToAction("Index");
+            }
+            return View(new SharedContentHubViewModel
+            {
+                Slides = (catalog.Slides ?? new List<CrmSlide>()).OrderBy(item => item.Order).ToList(),
+                Offers = (catalog.Offers ?? new List<CrmSlide>()).OrderBy(item => item.Order).ToList(),
+                Maps = (catalog.Maps ?? new List<CrmMap>()).OrderBy(item => item.Order).ToList(),
+                Supplies = (catalog.Supplies ?? new List<CrmSupply>()).OrderBy(item => item.Order).ToList(),
+                Categories = (catalog.Categories ?? new List<CrmLookup>()).OrderBy(item => item.Order).ToList(),
+                Units = (catalog.Units ?? new List<CrmLookup>()).OrderBy(item => item.Order).ToList(),
+                Settings = catalog.Settings ?? new CrmPublicSettings()
+            });
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSharedSlide(
+            string resource,
+            string? sharedId,
+            string title,
+            string? description,
+            string? imageUrl,
+            int order,
+            bool isActive,
+            bool publishToApp,
+            bool publishToWeb,
+            string? placement)
+        {
+            if (resource is not ("slides" or "offers")) return BadRequest("Unsupported media resource");
+            if (!await CanAsync("adSlides", string.IsNullOrWhiteSpace(sharedId) ? "add" : "edit")) return Forbid();
+            object payload = resource == "slides"
+                ? new
+                {
+                    title = title.Trim(),
+                    description = description?.Trim() ?? string.Empty,
+                    imageUrl = imageUrl?.Trim() ?? string.Empty,
+                    order = Math.Max(0, order),
+                    isActive,
+                    publishToApp,
+                    publishToWeb,
+                    placement = placement == "side" ? "side" : "main",
+                    targetType = "none",
+                    targetId = "",
+                    targetUrl = ""
+                }
+                : new
+                {
+                    title = title.Trim(),
+                    description = description?.Trim() ?? string.Empty,
+                    imageUrl = imageUrl?.Trim() ?? string.Empty,
+                    order = Math.Max(0, order),
+                    isActive,
+                    publishToApp,
+                    publishToWeb
+                };
+            await SaveSharedContentResult(resource, sharedId, payload);
+            return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, resource);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSharedMap(
+            string? sharedId,
+            string name,
+            string fileName,
+            string fileUrl,
+            long fileSizeBytes,
+            int order,
+            bool isVisible,
+            bool publishToApp,
+            bool publishToWeb)
+        {
+            if (!await CanAsync("regions", string.IsNullOrWhiteSpace(sharedId) ? "add" : "edit")) return Forbid();
+            await SaveSharedContentResult("sadatMaps", sharedId, new
+            {
+                name = name.Trim(),
+                fileName = fileName.Trim(),
+                fileUrl = fileUrl.Trim(),
+                fileSizeBytes = Math.Max(0, fileSizeBytes),
+                order = Math.Max(0, order),
+                isVisible,
+                publishToApp,
+                publishToWeb
+            });
+            return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "maps");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSharedSupply(
+            string? sharedId,
+            string name,
+            string? description,
+            string category,
+            string unit,
+            double price,
+            string? image,
+            int order,
+            bool isVisible,
+            bool publishToApp,
+            bool publishToWeb)
+        {
+            if (!await CanAsync("supplies", string.IsNullOrWhiteSpace(sharedId) ? "add" : "edit")) return Forbid();
+            await SaveSharedContentResult("supplies", sharedId, new
+            {
+                name = name.Trim(),
+                description = description?.Trim() ?? string.Empty,
+                category,
+                unit,
+                price = Math.Max(0, price),
+                image = image?.Trim() ?? string.Empty,
+                order = Math.Max(0, order),
+                isVisible,
+                publishToApp,
+                publishToWeb
+            });
+            return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "supplies");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSharedHomeSettings(
+            string sharedId,
+            string companyName,
+            string? homeTitle,
+            string? homeSubtitle,
+            bool homeShowMainSlider,
+            bool homeShowSideSlider,
+            bool homeShowFeatured,
+            bool homeShowOffers,
+            bool homeShowCategories,
+            bool homeShowSupplies,
+            bool homeShowMaps,
+            string homePropertyCardStyle,
+            int homePropertyColumns,
+            bool maintenanceModeApp,
+            bool maintenanceModeWeb,
+            bool allowNewRegistrations)
+        {
+            if (!await CanAsync("dashboard", "edit")) return Forbid();
+            var result = await crmMirror.UpsertSharedAsync("settings", sharedId, new
+            {
+                companyName = companyName.Trim(),
+                homeTitle = homeTitle?.Trim() ?? string.Empty,
+                homeSubtitle = homeSubtitle?.Trim() ?? string.Empty,
+                homeShowMainSlider,
+                homeShowSideSlider,
+                homeShowFeatured,
+                homeShowOffers,
+                homeShowCategories,
+                homeShowSupplies,
+                homeShowMaps,
+                homePropertyCardStyle = homePropertyCardStyle == "list" ? "list" : "grid",
+                homePropertyColumns = Math.Clamp(homePropertyColumns, 1, 4),
+                maintenanceModeApp,
+                maintenanceModeWeb,
+                allowNewRegistrations
+            }, HttpContext.RequestAborted);
+            SetSharedResult(result, "تم تحديث إعدادات الصفحة الرئيسية في الويب والموبايل.");
+            return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "settings");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSharedContent(string resource, string sharedId)
+        {
+            var module = resource switch
+            {
+                "slides" or "offers" => "adSlides",
+                "sadatMaps" => "regions",
+                "supplies" => "supplies",
+                _ => ""
+            };
+            if (string.IsNullOrEmpty(module)) return BadRequest("Unsupported media resource");
+            if (!await CanAsync(module, "delete")) return Forbid();
+            var result = await crmMirror.DeleteSharedAsync(
+                resource,
+                sharedId,
+                new { },
+                HttpContext.RequestAborted);
+            SetSharedResult(result, "تم حذف العنصر من CRM والويب والموبايل.");
+            var fragment = resource == "sadatMaps" ? "maps" : resource;
+            return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, fragment);
+        }
+
+        private async Task SaveSharedContentResult(string resource, string? sharedId, object payload)
+        {
+            var result = string.IsNullOrWhiteSpace(sharedId)
+                ? await crmMirror.CreateSharedAsync(resource, payload, HttpContext.RequestAborted)
+                : await crmMirror.UpsertSharedAsync(resource, sharedId, payload, HttpContext.RequestAborted);
+            SetSharedResult(result, "تم حفظ التعديل في CRM والويب والموبايل.");
+        }
+
+        private void SetSharedResult(MirrorResult result, string success)
+        {
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded ? success : result.Warning ?? "تعذر حفظ التعديل المشترك.";
+        }
+
+        private static Dictionary<string, Dictionary<string, bool>> BuildPermissions(string? json) =>
+            AppPermissions.Parse(json);
+
+        private static Dictionary<string, Dictionary<string, bool>> EmptyPermissions() =>
+            AppPermissions.Empty();
 
     }
 

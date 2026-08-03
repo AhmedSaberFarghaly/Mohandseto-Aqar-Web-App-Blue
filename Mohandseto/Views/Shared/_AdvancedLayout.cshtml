@@ -1,5 +1,59 @@
 ﻿@using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService AuthorizationService
+@inject Mohandseto.Services.CrmCatalogService CrmCatalogService
+
+@{
+    var layoutCatalog = await CrmCatalogService.GetCatalogAsync(Context.RequestAborted);
+    var layoutSettings = layoutCatalog?.Settings ?? new Mohandseto.Services.CrmPublicSettings();
+    var layoutCompanyName = string.IsNullOrWhiteSpace(layoutSettings.CompanyName) ? "مهندسيتو عقار" : layoutSettings.CompanyName;
+    var layoutPhone = string.IsNullOrWhiteSpace(layoutSettings.Phone) ? "01020887744" : layoutSettings.Phone;
+    var layoutWhatsapp = string.IsNullOrWhiteSpace(layoutSettings.Whatsapp) ? layoutPhone : layoutSettings.Whatsapp;
+    var layoutEmail = string.IsNullOrWhiteSpace(layoutSettings.Email) ? "MohandsetoAqar@gmail.com" : layoutSettings.Email;
+    var layoutAddress = string.IsNullOrWhiteSpace(layoutSettings.Address) ? "بيت الوطن - بجوار مول بيراميدز - مدينة السادات" : layoutSettings.Address;
+    var layoutAbout = string.IsNullOrWhiteSpace(layoutSettings.About)
+        ? "منصة عقارية متخصصة في مدينة السادات تجمع بين الاحترافية والسرعة لتقدم لك أفضل فرص البيع والشراء والإيجار بأعلى مستوى من الثقة والشفافية."
+        : layoutSettings.About;
+    var layoutMediaOrigin = layoutCatalog?.MediaOrigin;
+    var layoutPhoneDigits = new string(layoutPhone.Where(char.IsDigit).ToArray());
+    var layoutWhatsappDigits = new string(layoutWhatsapp.Where(char.IsDigit).ToArray());
+    if (layoutWhatsappDigits.StartsWith("00", StringComparison.Ordinal))
+    {
+        layoutWhatsappDigits = layoutWhatsappDigits.Substring(2);
+    }
+    else if (layoutWhatsappDigits.StartsWith("0", StringComparison.Ordinal))
+    {
+        layoutWhatsappDigits = $"20{layoutWhatsappDigits.Substring(1)}";
+    }
+    var layoutWhatsappMessage = Uri.EscapeDataString("مرحباً، أريد الاستفسار عن عقار على مهندسيتو عقار.");
+    var layoutWhatsappUrl = $"https://wa.me/{layoutWhatsappDigits}?text={layoutWhatsappMessage}";
+
+    // --- navbar active-state (server side, so it survives page loads) ---
+    var navController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var navAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    Func<string, string, bool> navIs = (c, a) =>
+        string.Equals(navController, c, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(navAction, a, StringComparison.OrdinalIgnoreCase);
+
+    var navHome = navIs("Home", "Index");
+    var navAqarSell = navIs("Aqar", "AqarSell");
+    var navOffers = navIs("Home", "Offers");
+    var navMaps = navIs("Home", "SadatMaps");
+    var navSupplies = navIs("Home", "Supplies");
+    var navMarketing = navIs("Aqar", "Marketing");
+    var navPurchase = navIs("Aqar", "PurchaseRequests");
+    var navDashboard = string.Equals(navController, "Dashboard", StringComparison.OrdinalIgnoreCase);
+    var navFavorites = navIs("Account", "Favorites");
+
+    var navPropertiesGroup = navAqarSell || navOffers || navMaps;
+    var navServicesGroup = navSupplies || navMarketing || navPurchase;
+
+    var navUserName = User.Identity?.Name ?? string.Empty;
+    var navUserInitial = string.IsNullOrWhiteSpace(navUserName) ? "?" : navUserName.Trim().Substring(0, 1).ToUpperInvariant();
+    // Read from the cookie's role claims rather than the database. This is the same source
+    // [Authorize(Roles = "Admin,Moderator")] uses to gate the dashboard itself, so the link
+    // now shows exactly when the page behind it is reachable — and costs no query.
+    var navCanAccessDashboard = User.IsInRole("Admin") || User.IsInRole("Moderator");
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -12,26 +66,32 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
 
-    <!-- Favicons -->
-    <link href="~/Templete/img/Mohandseto Aqar Logo.png" rel="icon">
-    <link href="~/Templete/img/Mohandseto Aqar Logo.png" rel="apple-touch-icon">
+    <!-- Brand icons -->
+    <link href="~/images/brand/mohandseto-aqar-favicon-64.png" rel="icon" type="image/png" asp-append-version="true">
+    <link href="~/images/brand/mohandseto-aqar-logo-192.png" rel="apple-touch-icon" asp-append-version="true">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @if (!string.IsNullOrWhiteSpace(layoutMediaOrigin))
+    {
+        <link rel="preconnect" href="@layoutMediaOrigin" crossorigin>
+        <link rel="dns-prefetch" href="@layoutMediaOrigin">
+    }
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Bootstrap CSS File -->
-    <link href="~/Templete/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/Templete/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true">
 
     <!-- Libraries CSS Files -->
-    <link href="~/Templete/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
-    <link href="~/Templete/lib/animate/animate.min.css" rel="stylesheet">
-    <link href="~/Templete/lib/ionicons/css/ionicons.min.css" rel="stylesheet">
-    <link href="~/Templete/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/Templete/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/Templete/lib/animate/animate.min.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/Templete/lib/ionicons/css/ionicons.min.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/Templete/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet" asp-append-version="true">
 
     <!-- Main Stylesheet File -->
-    <link href="~/Templete/css/style.css" rel="stylesheet">
+    <link href="~/Templete/css/style.css" rel="stylesheet" asp-append-version="true">
+    @await RenderSectionAsync("Head", required: false)
     @* <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> *@
 
     <!-- =======================================================
@@ -147,6 +207,216 @@
             color: var(--mohandseto-blue);
         }
 
+        .box-collapse {
+            width: min(620px, 100%);
+            max-width: 100%;
+            background:
+                radial-gradient(circle at 100% 0, rgba(42, 107, 193, .11), transparent 35%),
+                #fff;
+        }
+
+        .box-collapse-wrap {
+            padding-right: 34px;
+            padding-left: 34px;
+        }
+
+        .mhs-filter-intro {
+            display: flex;
+            align-items: center;
+            gap: .9rem;
+            margin-bottom: 1rem;
+            padding: .9rem 1rem;
+            border: 1px solid #dbe8fa;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f7fbff, #edf5ff);
+        }
+
+        .mhs-filter-intro-icon {
+            display: inline-flex;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            color: #fff;
+            background: linear-gradient(135deg, #2a6bc1, #1452a5);
+            box-shadow: 0 10px 22px rgba(42, 107, 193, .24);
+            font-size: 1.1rem;
+        }
+
+        .mhs-filter-intro strong,
+        .mhs-filter-intro span {
+            display: block;
+        }
+
+        .mhs-filter-intro strong {
+            margin-bottom: .15rem;
+            color: #102a50;
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .mhs-filter-intro span {
+            color: #63738a;
+            font-size: .84rem;
+            line-height: 1.55;
+        }
+
+        .mhs-filter-search {
+            position: relative;
+            margin-bottom: .85rem;
+        }
+
+        .mhs-filter-search > i {
+            position: absolute;
+            z-index: 2;
+            top: 50%;
+            right: 16px;
+            color: #2a6bc1;
+            font-size: 1rem;
+            transform: translateY(-50%);
+        }
+
+        .mhs-filter-search .form-control {
+            min-height: 50px;
+            padding-right: 45px;
+            border: 1px solid #d7e4f8;
+            border-radius: 14px;
+            background: #fff;
+            color: #172b47;
+            font-weight: 700;
+            box-shadow: 0 8px 22px rgba(26, 73, 133, .06);
+        }
+
+        .mhs-filter-search .form-control:focus,
+        .mhs-filter-field .form-control-a:focus {
+            border-color: #2a6bc1;
+            box-shadow: 0 0 0 .18rem rgba(42, 107, 193, .13);
+        }
+
+        .mhs-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .8rem;
+        }
+
+        .mhs-filter-field {
+            min-width: 0;
+            padding: .8rem;
+            border: 1px solid #e0e9f6;
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 8px 20px rgba(20, 60, 112, .045);
+        }
+
+        .mhs-filter-field-wide {
+            grid-column: 1 / -1;
+        }
+
+        .mhs-filter-label {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            margin-bottom: .5rem;
+            color: #18345d;
+            font-size: .88rem;
+            font-weight: 900;
+        }
+
+        .mhs-filter-label i {
+            color: #2a6bc1;
+        }
+
+        .mhs-filter-range {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .55rem;
+        }
+
+        .mhs-filter-field .form-control-a,
+        .box-collapse .mohandseto-select-toggle {
+            min-height: 46px;
+            border-radius: 11px;
+            font-size: .9rem;
+        }
+
+        .mhs-filter-actions {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            margin-top: 1rem;
+        }
+
+        .mhs-filter-actions .btn-b {
+            flex: 1 1 auto;
+            border-radius: 13px;
+            box-shadow: 0 11px 24px rgba(42, 107, 193, .22);
+        }
+
+        .mhs-filter-reset {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            padding: .65rem 1rem;
+            border: 1px solid #d7e4f8;
+            border-radius: 13px;
+            color: #51657e;
+            background: #fff;
+            font-weight: 800;
+        }
+
+        .mhs-filter-reset:hover {
+            color: #2a6bc1;
+            background: #f3f8ff;
+            text-decoration: none;
+        }
+
+        .mhs-whatsapp-float {
+            position: fixed;
+            z-index: 1035;
+            left: max(18px, env(safe-area-inset-left));
+            bottom: 10vh;
+            display: inline-flex;
+            width: 58px;
+            height: 58px;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, .94);
+            border-radius: 50%;
+            color: #fff !important;
+            background: linear-gradient(145deg, #2bd66f, #16a84f);
+            box-shadow: 0 15px 34px rgba(24, 168, 78, .34);
+            font-size: 1.8rem;
+            text-decoration: none !important;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .mhs-whatsapp-float::after {
+            position: absolute;
+            inset: -7px;
+            z-index: -1;
+            border: 1px solid rgba(37, 211, 102, .35);
+            border-radius: 50%;
+            content: "";
+            animation: mhsWhatsappPulse 2.3s ease-out infinite;
+        }
+
+        .mhs-whatsapp-float:hover,
+        .mhs-whatsapp-float:focus {
+            color: #fff;
+            outline: none;
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 19px 38px rgba(24, 168, 78, .42);
+        }
+
+        @@keyframes mhsWhatsappPulse {
+            0% { opacity: .75; transform: scale(.88); }
+            75%, 100% { opacity: 0; transform: scale(1.28); }
+        }
+
         .nav-search {
             color: var(--mohandseto-blue) !important;
             border: 1px solid #c8ddfb !important;
@@ -169,75 +439,334 @@
             font-weight: 800;
         }
 
-        .navbar-default {
-            padding-top: 8px !important;
-            padding-bottom: 8px !important;
+        /* ==========================================================
+           Navbar — Mohandseto (scoped under .mhs-nav)
+           ========================================================== */
+        .mhs-nav {
+            padding-top: 10px !important;
+            padding-bottom: 10px !important;
+            background: #fff;
+            border-bottom: 1px solid #eef3fb;
+            box-shadow: 0 6px 24px rgba(16, 42, 80, .08);
         }
 
-        .navbar-default .navbar-brand,
+        .mhs-nav .container {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .mhs-nav .navbar-brand,
         .text-brand {
             font-weight: 900 !important;
             letter-spacing: 0 !important;
         }
 
-        .navbar-default .navbar-collapse {
-            flex-grow: 0;
+        .mhs-nav .navbar-brand {
+            display: inline-flex;
+            width: auto;
+            min-width: 164px;
+            height: auto;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            margin-left: .75rem;
+            margin-right: 0;
+            padding: .3rem 0;
+            overflow: visible;
+            border-radius: 0;
+            color: #172b47;
+            font-family: "Poppins", "Cairo", sans-serif;
+            font-size: 1.28rem;
+            line-height: 1;
+            white-space: nowrap;
         }
 
-        .navbar-default .navbar-nav {
+        .mhs-brand-name {
+            display: inline-flex;
+            align-items: baseline;
+            gap: .28rem;
+        }
+
+        .mhs-brand-name .mhs-brand-accent {
+            color: #2A6BC1;
+        }
+
+        .mhs-nav .navbar-brand img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .mhs-nav .navbar-collapse {
+            flex-grow: 1;
+        }
+
+        .mhs-nav .navbar-nav {
             align-items: center;
             flex-wrap: nowrap;
         }
 
-        .navbar-default .nav-item {
-            margin-left: .35rem !important;
+        .mhs-nav-main {
+            margin-right: auto;
+            margin-left: auto;
         }
 
-        .navbar-default .nav-link {
-            padding: .45rem .55rem !important;
-            line-height: 1.25 !important;
-            white-space: nowrap;
-            font-size: 1rem;
+        .mhs-nav .nav-item {
+            position: relative;
+            padding: 0 !important;
+            margin: 0 .1rem !important;
+        }
+
+        .mhs-nav .nav-link {
+            padding: .5rem .9rem !important;
+            border-radius: 999px;
+            font-size: .98rem;
             font-weight: 700;
+            line-height: 1.3 !important;
+            letter-spacing: 0 !important;
+            color: #1f2a3a !important;
+            white-space: nowrap;
+            transition: background-color .18s ease, color .18s ease;
         }
 
-        .navbar-default .btn-b-n {
-            min-width: 42px;
+        /* kill the template's sliding underline */
+        .mhs-nav .nav-link::before {
+            display: none !important;
+            content: none !important;
+        }
+
+        .mhs-nav .nav-link:hover,
+        .mhs-nav .nav-link:focus {
+            background: var(--mohandseto-blue-soft);
+            color: var(--mohandseto-blue) !important;
+            text-decoration: none;
+        }
+
+        .mhs-nav .nav-item.active > .nav-link,
+        .mhs-nav .nav-link.active {
+            background: var(--mohandseto-blue);
+            color: #fff !important;
+            box-shadow: 0 8px 18px rgba(42, 107, 193, .25);
+        }
+
+        .mhs-nav .dropdown-toggle::after {
+            margin-right: .4rem;
+            margin-left: 0;
+            vertical-align: .16em;
+            transition: transform .2s ease;
+        }
+
+        .mhs-nav .nav-item.dropdown.show .dropdown-toggle::after {
+            transform: rotate(180deg);
+        }
+
+        /* --- dropdown panels --- */
+        .mhs-nav .dropdown .dropdown-menu {
+            margin: .5rem 0 0;
+            padding: .4rem;
+            min-width: 232px;
+            border: 1px solid #e7effb !important;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 18px 40px rgba(16, 42, 80, .14);
+            text-align: right;
+            transform: none;
+            opacity: 1;
+            visibility: visible;
+            transition: none;
+        }
+
+        .mhs-nav .dropdown .dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            min-width: 0;
+            padding: .6rem .75rem !important;
+            border-radius: 10px;
+            font-size: .95rem;
+            font-weight: 700;
+            color: #26364d !important;
+            transition: background-color .15s ease, color .15s ease !important;
+        }
+
+        .mhs-nav .dropdown .dropdown-menu .dropdown-item i {
+            width: 18px;
+            text-align: center;
+            color: var(--mohandseto-blue);
+        }
+
+        .mhs-nav .dropdown .dropdown-menu .dropdown-item:hover,
+        .mhs-nav .dropdown .dropdown-menu .dropdown-item:focus,
+        .mhs-nav .dropdown .dropdown-menu .dropdown-item.active {
+            background-color: var(--mohandseto-blue-soft) !important;
+            color: var(--mohandseto-blue) !important;
+        }
+
+        .mhs-nav .dropdown-menu .dropdown-divider {
+            margin: .35rem .25rem;
+            border-top-color: #eef3fb;
+        }
+
+        /* --- action cluster (search / auth / user) --- */
+        .mhs-nav-actions {
+            gap: .4rem;
+        }
+
+        .mhs-nav .mhs-icon-btn {
+            width: 42px;
             height: 42px;
             padding: 0 !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            border-radius: 50%;
+            border: 1px solid #dbe7fa !important;
+            background: #f4f8ff !important;
+            color: var(--mohandseto-blue) !important;
+            font-size: 1rem;
+            transition: all .18s ease;
         }
 
-        .navbar-default .navbar-toggler {
+        .mhs-nav .mhs-icon-btn:hover,
+        .mhs-nav .mhs-icon-btn:focus {
+            background: var(--mohandseto-blue) !important;
+            border-color: var(--mohandseto-blue) !important;
+            color: #fff !important;
+            box-shadow: 0 10px 22px rgba(42, 107, 193, .22);
+            text-decoration: none;
+        }
+
+        .mhs-nav .mhs-btn-login {
+            background: var(--mohandseto-blue) !important;
+            color: #fff !important;
+            padding: .5rem 1.15rem !important;
+            font-weight: 800;
+            box-shadow: 0 10px 22px rgba(42, 107, 193, .22);
+        }
+
+        .mhs-nav .mhs-btn-login:hover,
+        .mhs-nav .mhs-btn-login:focus {
+            background: var(--mohandseto-blue-dark) !important;
+            color: #fff !important;
+        }
+
+        .mhs-nav .mhs-btn-register {
+            border: 1.5px solid #cfe0fa;
+            padding: .45rem 1rem !important;
+            color: var(--mohandseto-blue) !important;
+            font-weight: 800;
+        }
+
+        .mhs-nav .mhs-user-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            max-width: 200px;
+            padding: .3rem .8rem .3rem .35rem !important;
+            background: #f4f8ff;
+            border: 1px solid #e2ecfb;
+        }
+
+        .mhs-nav .mhs-user-toggle:hover {
+            background: var(--mohandseto-blue-soft);
+        }
+
+        .mhs-nav .mhs-dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .5rem .8rem !important;
+            background: #eef5ff;
+            border: 1px solid #d7e7ff;
+            color: var(--mohandseto-blue) !important;
+            font-weight: 800;
+        }
+
+        .mhs-nav .mhs-dashboard-link:hover,
+        .mhs-nav .mhs-dashboard-link.active {
+            background: var(--mohandseto-blue) !important;
+            border-color: var(--mohandseto-blue);
+            color: #fff !important;
+        }
+
+        .mhs-nav .mhs-favorites-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: .32rem;
+            padding: .38rem .58rem !important;
+            border: 1px solid #ecd9de;
+            background: #fdf7f8;
+            color: #a9566b !important;
+            font-size: .76rem;
+            font-weight: 800;
+        }
+
+        .mhs-nav .mhs-favorites-link:hover,
+        .mhs-nav .mhs-favorites-link.active {
+            border-color: #b8677a;
+            background: #b8677a !important;
+            color: #fff !important;
+        }
+
+        .mhs-nav .mhs-favorites-link i {
+            font-size: .82rem;
+        }
+
+        .mhs-user-avatar {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--mohandseto-blue);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: .9rem;
+            line-height: 1;
+        }
+
+        .mhs-user-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 800;
+            color: var(--mohandseto-blue);
+        }
+
+        /* --- hamburger --- */
+        .mhs-nav .navbar-toggler {
             border: 0;
             width: 44px;
             height: 44px;
             padding: 8px;
         }
 
-        .navbar-default .navbar-toggler:focus,
-        .navbar-default .navbar-toggler:active {
+        .mhs-nav .navbar-toggler:focus,
+        .mhs-nav .navbar-toggler:active {
             outline: 0;
             box-shadow: 0 0 0 .18rem rgba(42, 107, 193, .14);
         }
 
-        .navbar-default .navbar-toggler span {
+        .mhs-nav .navbar-toggler span {
             background-color: var(--mohandseto-blue) !important;
             border-radius: 999px;
             transition: background-color .2s ease, transform .35s ease-in-out, opacity .2s ease;
         }
 
-        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(1),
-        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(3),
-        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(1),
-        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(3) {
+        .mhs-nav .navbar-toggler:not(.collapsed) span:nth-child(1),
+        .mhs-nav .navbar-toggler:not(.collapsed) span:nth-child(3),
+        .mhs-nav .navbar-toggler[aria-expanded="true"] span:nth-child(1),
+        .mhs-nav .navbar-toggler[aria-expanded="true"] span:nth-child(3) {
             background-color: #dc2626 !important;
         }
 
-        .navbar-default .navbar-toggler:not(.collapsed) span:nth-child(2),
-        .navbar-default .navbar-toggler[aria-expanded="true"] span:nth-child(2) {
+        .mhs-nav .navbar-toggler:not(.collapsed) span:nth-child(2),
+        .mhs-nav .navbar-toggler[aria-expanded="true"] span:nth-child(2) {
             background-color: transparent !important;
         }
 
@@ -331,78 +860,91 @@
             line-height: 1.2;
         }
 
+        /* Desktop: dropdowns float, open on hover or click */
+        @@media (min-width: 992px) {
+            .mhs-nav .dropdown .dropdown-menu {
+                position: absolute;
+                top: calc(100% - 1px);
+                right: 0;
+                left: auto;
+                display: block;
+                margin-top: 0;
+                padding-top: .65rem;
+                z-index: 1100;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateY(5px);
+                transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+            }
+
+            .mhs-nav .nav-item.dropdown:hover > .dropdown-menu,
+            .mhs-nav .nav-item.dropdown:focus-within > .dropdown-menu,
+            .mhs-nav .nav-item.dropdown.show > .dropdown-menu,
+            .mhs-nav .dropdown-menu.show {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: translateY(0);
+            }
+        }
+
         @@media (min-width: 992px) and (max-width: 1199.98px) {
-            .navbar-default .container {
+            .mhs-nav .container {
                 max-width: 100%;
                 padding-left: 16px;
                 padding-right: 16px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: .6rem;
-                flex-wrap: nowrap;
             }
 
-            .navbar-default .navbar-brand {
-                font-size: 1.85rem;
-                margin-left: 0;
+            .mhs-nav .navbar-brand {
+                width: auto;
+                min-width: 138px;
+                height: auto;
+                flex-basis: auto;
+                margin-left: .4rem;
+                font-size: 1.08rem;
             }
 
-            .navbar-default .nav-link {
-                font-size: .94rem;
-                padding-left: .42rem !important;
-                padding-right: .42rem !important;
-            }
-        }
-
-        @@media (min-width: 992px) and (max-width: 1080px) {
-            .navbar-default .navbar-brand {
-                font-size: 1.55rem;
+            .mhs-nav .nav-link {
+                font-size: .92rem;
+                padding: .45rem .7rem !important;
             }
 
-            .navbar-default .nav-link {
-                font-size: .86rem;
-                padding-left: .32rem !important;
-                padding-right: .32rem !important;
-            }
-
-            .navbar-default .btn-b-n {
-                min-width: 38px;
-                width: 38px;
-                height: 38px;
+            .mhs-nav .mhs-user-toggle {
+                max-width: 150px;
             }
         }
 
+        /* Mobile / tablet: stacked panel */
         @@media (max-width: 991.98px) {
-            .navbar .container {
+            .mhs-nav .container {
                 display: grid;
                 grid-template-columns: 44px minmax(0, 1fr) 44px;
                 align-items: center;
                 gap: 8px;
             }
 
-            .navbar-toggler {
+            .mhs-nav .navbar-toggler {
                 grid-column: 1;
                 grid-row: 1;
-                width: 44px;
-                height: 44px;
                 margin: 0;
             }
 
-            .navbar-brand {
+            .mhs-nav .navbar-brand {
                 grid-column: 2;
                 grid-row: 1;
                 justify-self: center;
+                width: auto;
+                min-width: 0;
+                height: auto;
+                flex-basis: auto;
                 margin: 0;
-                font-size: 1.08rem;
+                padding: .4rem 0;
+                font-size: 1.12rem;
                 line-height: 1.1;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 100%;
             }
 
-            .nav-search.navbar-toggle-box-collapse {
+            .mhs-nav .nav-search.navbar-toggle-box-collapse {
                 grid-column: 3;
                 grid-row: 1;
                 justify-self: end;
@@ -415,7 +957,7 @@
                 border-radius: 50%;
             }
 
-            #navbarDefault .navbar-toggle-box-collapse {
+            #navbarDefault .mhs-icon-btn {
                 display: none !important;
             }
 
@@ -425,12 +967,95 @@
                 width: 100%;
             }
 
-            .navbar-nav {
-                padding: .75rem 0;
+            .mhs-nav .navbar-nav {
+                flex-wrap: wrap;
+                align-items: stretch;
+                width: 100%;
+                padding: .5rem 0;
+            }
+
+            .mhs-nav-main,
+            .mhs-nav-actions {
+                margin: 0;
+                flex-direction: column;
+            }
+
+            .mhs-nav .nav-item {
+                margin: .1rem 0 !important;
+                width: 100%;
+            }
+
+            .mhs-nav .nav-link {
+                border-radius: 12px;
+                padding: .7rem .9rem !important;
+                font-size: 1rem;
+            }
+
+            .mhs-nav .dropdown .dropdown-menu {
+                position: static;
+                float: none;
+                width: 100%;
+                margin: .1rem 0 .3rem;
+                padding: .25rem;
+                border: 0 !important;
+                border-radius: 12px;
+                background: #f7faff;
+                box-shadow: none;
+            }
+
+            .mhs-nav .dropdown .dropdown-menu .dropdown-item {
+                padding: .65rem 1rem !important;
+            }
+
+            .mhs-nav-actions {
+                width: 100%;
+                margin-top: .4rem;
+                padding-top: .5rem;
+                border-top: 1px solid #eef3fb;
+            }
+
+            .mhs-nav .mhs-btn-login,
+            .mhs-nav .mhs-btn-register {
+                text-align: center;
+            }
+
+            .mhs-nav .mhs-user-toggle {
+                max-width: 100%;
+            }
+
+            .mhs-nav .mhs-dashboard-link,
+            .mhs-nav .mhs-favorites-link {
+                width: 100%;
+                justify-content: center;
             }
 
             .box-collapse .btn-b {
                 width: 100%;
+            }
+
+            .box-collapse-wrap {
+                padding-right: 20px;
+                padding-left: 20px;
+            }
+
+            .mhs-filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mhs-filter-field-wide {
+                grid-column: auto;
+            }
+
+            .mhs-filter-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .mhs-whatsapp-float {
+                left: max(12px, env(safe-area-inset-left));
+                width: 54px;
+                height: 54px;
+                font-size: 1.65rem;
             }
         }
 
@@ -779,108 +1404,112 @@
         <div class="box-collapse-wrap form">
             <form asp-action="AqarSell" asp-controller="Aqar" method="get" class="form-a">
                 @{
-                    var layoutOfferTypes = ViewBag.OfferTypes as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
-                    var layoutAqarTypes = ViewBag.TypeOfAqars as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
-                    var layoutRegions = ViewBag.Regions as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
-                    var layoutTargets = ViewBag.Targets as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+                    var layoutOfferTypes = layoutCatalog?.Targets?
+                        .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                        .OrderBy(item => item.Order)
+                        .Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(item.Name, item.Name))
+                        ?? (ViewBag.OfferTypes as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+                            ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>());
+                    var layoutAqarTypes = layoutCatalog?.Types?
+                        .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                        .OrderBy(item => item.Order)
+                        .Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(item.Name, item.Name))
+                        ?? (ViewBag.TypeOfAqars as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+                            ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>());
+                    var layoutRegions = layoutCatalog?.Regions?
+                        .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                        .OrderBy(item => item.Order)
+                        .Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(item.Name, item.Name))
+                        ?? (ViewBag.Regions as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+                            ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>());
+                    var layoutSelectedSearch = Context.Request.Query["search"].ToString();
+                    var layoutSelectedOfferType = Context.Request.Query["offerType"].ToString();
+                    var layoutSelectedAqarType = Context.Request.Query["typeOfAqar"].ToString();
+                    var layoutSelectedRegion = Context.Request.Query["region"].ToString();
+                    var layoutSelectedMinArea = Context.Request.Query["minArea"].ToString();
+                    var layoutSelectedMaxArea = Context.Request.Query["maxArea"].ToString();
+                    var layoutSelectedMinPrice = Context.Request.Query["minPrice"].ToString();
+                    var layoutSelectedMaxPrice = Context.Request.Query["maxPrice"].ToString();
                 }
-                <div class="row">
-                    @* <div class="col-md-12 mb-2"> *@
-                    @*     <div class="form-group"> *@
-                    @*         <label for="Type">Keyword</label> *@
-                    @*         <input type="text" class="form-control form-control-lg form-control-a" placeholder="Keyword"> *@
-                    @*     </div> *@
-                    @* </div> *@
-                    <!-- Offer Type -->
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="OfferType">نوع العرض</label>
-                            <select name="offerType" class="form-control form-control-lg form-control-a">
-                                <option value="All">جميع العقارات</option>
-                                @foreach (var item in layoutOfferTypes.Where(item => item.Text != "All"))
-                                {
-                                    <option value="@item.Text">@item.Text</option>
-                                }
-                            </select>
+                <div class="mhs-filter-intro">
+                    <span class="mhs-filter-intro-icon" aria-hidden="true"><i class="fa fa-sliders"></i></span>
+                    <div>
+                        <strong>ابحث عن العقار المناسب لك</strong>
+                        <span>نفس خيارات البحث الموجودة في تطبيق مهندسيتو عقار.</span>
+                    </div>
+                </div>
+
+                <div class="mhs-filter-search">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input name="search" type="search" value="@layoutSelectedSearch" class="form-control"
+                           placeholder="ابحث بالمنطقة، النوع، أو اسم العقار" aria-label="البحث عن عقار" />
+                </div>
+
+                <div class="mhs-filter-grid">
+                    <div class="mhs-filter-field">
+                        <label class="mhs-filter-label" for="mhsOfferType"><i class="fa fa-tag" aria-hidden="true"></i> النوع</label>
+                        <select id="mhsOfferType" name="offerType" class="form-control form-control-lg form-control-a">
+                            <option value="All" selected="@(string.IsNullOrWhiteSpace(layoutSelectedOfferType) || layoutSelectedOfferType == "All")">الكل</option>
+                            @foreach (var item in layoutOfferTypes.Where(item => item.Text != "All"))
+                            {
+                                <option value="@item.Text" selected="@(string.Equals(layoutSelectedOfferType, item.Text, StringComparison.OrdinalIgnoreCase))">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mhs-filter-field">
+                        <label class="mhs-filter-label" for="mhsAqarType"><i class="fa fa-home" aria-hidden="true"></i> نوع العقار</label>
+                        <select id="mhsAqarType" name="typeOfAqar" class="form-control form-control-lg form-control-a">
+                            <option value="All" selected="@(string.IsNullOrWhiteSpace(layoutSelectedAqarType) || layoutSelectedAqarType == "All")">كل الأنواع</option>
+                            @foreach (var item in layoutAqarTypes.Where(item => item.Text != "All"))
+                            {
+                                <option value="@item.Text" selected="@(string.Equals(layoutSelectedAqarType, item.Text, StringComparison.OrdinalIgnoreCase))">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mhs-filter-field">
+                        <span class="mhs-filter-label"><i class="fa fa-money" aria-hidden="true"></i> السعر</span>
+                        <div class="mhs-filter-range">
+                            <input name="minPrice" value="@layoutSelectedMinPrice" type="number" min="0" inputmode="numeric"
+                                   class="form-control form-control-lg form-control-a" placeholder="من" aria-label="أقل سعر" />
+                            <input name="maxPrice" value="@layoutSelectedMaxPrice" type="number" min="0" inputmode="numeric"
+                                   class="form-control form-control-lg form-control-a" placeholder="إلى" aria-label="أعلى سعر" />
                         </div>
                     </div>
-                    <!-- Type of Aqar -->
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="TypeOfAqar">النوع</label>
-                            <select name="typeOfAqar" class="form-control form-control-lg form-control-a">
-                                <option value="All">كل الأنواع</option>
-                                @foreach (var item in layoutAqarTypes.Where(item => item.Text != "All"))
-                                {
-                                    <option value="@item.Text">@item.Text</option>
-                                }
-                            </select>
+
+                    <div class="mhs-filter-field">
+                        <span class="mhs-filter-label"><i class="fa fa-expand" aria-hidden="true"></i> المساحة</span>
+                        <div class="mhs-filter-range">
+                            <input name="minArea" value="@layoutSelectedMinArea" type="number" min="0" inputmode="numeric"
+                                   class="form-control form-control-lg form-control-a" placeholder="من م²" aria-label="أقل مساحة" />
+                            <input name="maxArea" value="@layoutSelectedMaxArea" type="number" min="0" inputmode="numeric"
+                                   class="form-control form-control-lg form-control-a" placeholder="إلى م²" aria-label="أعلى مساحة" />
                         </div>
                     </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="region">المنطقة</label>
-                            <select name="region" class="form-control form-control-lg form-control-a">
-                                <option value="All">كل المناطق</option>
-                                @foreach (var item in layoutRegions.Where(item => item.Text != "All"))
-                                {
-                                    <option value="@item.Text">@item.Text</option>
-                                }
-                            </select>
-                        </div>
+
+                    <div class="mhs-filter-field mhs-filter-field-wide">
+                        <label class="mhs-filter-label" for="mhsRegion"><i class="fa fa-map-marker" aria-hidden="true"></i> المنطقة</label>
+                        <select id="mhsRegion" name="region" class="form-control form-control-lg form-control-a">
+                            <option value="All" selected="@(string.IsNullOrWhiteSpace(layoutSelectedRegion) || layoutSelectedRegion == "All")">جميع المناطق</option>
+                            @foreach (var item in layoutRegions.Where(item => item.Text != "All"))
+                            {
+                                <option value="@item.Text" selected="@(string.Equals(layoutSelectedRegion, item.Text, StringComparison.OrdinalIgnoreCase))">@item.Text</option>
+                            }
+                        </select>
                     </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="target">الهدف</label>
-                            <select name="target" class="form-control form-control-lg form-control-a">
-                                <option value="All">كل الأهداف</option>
-                                @foreach (var item in layoutTargets.Where(item => item.Text != "All"))
-                                {
-                                    <option value="@item.Text">@item.Text</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="minArea">المساحة من</label>
-                            <input name="minArea" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="متر">
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="maxArea">المساحة إلى</label>
-                            <input name="maxArea" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="متر">
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="minPrice">السعر من</label>
-                            <input name="minPrice" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="جنيه">
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="form-group">
-                            <label for="maxPrice">السعر إلى</label>
-                            <input name="maxPrice" type="number" min="0" class="form-control form-control-lg form-control-a" placeholder="جنيه">
-                        </div>
-                    </div>
-                    <div class="col-md-12 mb-2">
-                        <label class="d-flex align-items-center" style="gap:.5rem;">
-                            <input name="featuredOnly" type="checkbox" value="true">
-                            البحث في العقارات المميزة
-                        </label>
-                    </div>
-                    <div class="col-md-12">
-                        <button type="submit" class="btn btn-b">بحث</button>
-                    </div>
+                </div>
+
+                <div class="mhs-filter-actions">
+                    <button type="submit" class="btn btn-b"><i class="fa fa-search ml-2" aria-hidden="true"></i> عرض العقارات</button>
+                    <a class="mhs-filter-reset" asp-action="AqarSell" asp-controller="Aqar"><i class="fa fa-refresh" aria-hidden="true"></i> مسح الفلاتر</a>
                 </div>
             </form>
         </div>
     </div>
     <!--/ Form Search End /-->
     <!--/ Nav Star /-->
-    <nav style="padding-top:13px;padding-bottom:13px" dir="rtl" class="navbar navbar-default navbar-trans navbar-expand-lg fixed-top">
+    <nav dir="rtl" class="navbar navbar-default navbar-trans navbar-expand-lg fixed-top mhs-nav">
         <div class="container">
             <button class="navbar-toggler collapsed" type="button" data-toggle="collapse" data-target="#navbarDefault"
             aria-controls="navbarDefault" aria-expanded="false" aria-label="Toggle navigation">
@@ -888,114 +1517,118 @@
                 <span></span>
                 <span></span>
             </button>
-            <a class="navbar-brand text-brand" href="#">MohandSeto<span class="color-b">Aqar</span></a>
+            <a class="navbar-brand" asp-action="Index" asp-controller="Home" aria-label="مهندسيتو عقار - الرئيسية">
+                <span class="mhs-brand-name" dir="ltr">
+                    <span>Mohandseto</span>
+                    <span class="mhs-brand-accent">Aqar</span>
+                </span>
+            </a>
             <button type="button" class="btn btn-link nav-search navbar-toggle-box-collapse d-lg-none" data-toggle="collapse"
-            data-target="#navbarTogglerDemo01" aria-expanded="false">
+            data-target="#navbarTogglerDemo01" aria-expanded="false" aria-label="بحث">
                 <span class="fa fa-search" aria-hidden="true"></span>
             </button>
-            <div class="navbar-collapse collapse justify-content-center" id="navbarDefault">
-                <ul class="navbar-nav">
+            <div class="navbar-collapse collapse" id="navbarDefault">
+                <!-- Primary links -->
+                <ul class="navbar-nav mhs-nav-main">
                     @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-action="Index" asp-controller="Dashboard">Dashboard</a>
+                        <li class="nav-item @(navDashboard ? "active" : "")">
+                            <a class="nav-link" asp-action="Index" asp-controller="Dashboard">
+                                <i class="fa fa-tachometer" aria-hidden="true"></i> لوحة التحكم
+                            </a>
                         </li>
                     }
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="Index" asp-controller="Home">الصفحة الرئيسية</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="AqarSell" asp-controller="Aqar">عقارات</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="SadatMaps" asp-controller="Home">خرائط السادات</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="Marketing" asp-controller="Aqar">طلب تسويق</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-action="PurchaseRequests" asp-controller="Aqar">طلبات الشراء</a>
+                    <li class="nav-item @(navHome ? "active" : "")">
+                        <a class="nav-link" asp-action="Index" asp-controller="Home">الرئيسية</a>
                     </li>
 
+                    <li class="nav-item dropdown @(navPropertiesGroup ? "active" : "")">
+                        <a class="nav-link dropdown-toggle" href="#" id="navPropertiesMenu" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">العقارات</a>
+                        <div class="dropdown-menu" aria-labelledby="navPropertiesMenu">
+                            <a class="dropdown-item @(navAqarSell ? "active" : "")" asp-action="AqarSell" asp-controller="Aqar">
+                                <i class="fa fa-th-large" aria-hidden="true"></i> كل العقارات
+                            </a>
+                            <a class="dropdown-item @(navOffers ? "active" : "")" asp-action="Offers" asp-controller="Home">
+                                <i class="fa fa-tags" aria-hidden="true"></i> العروض
+                            </a>
+                            <a class="dropdown-item @(navMaps ? "active" : "")" asp-action="SadatMaps" asp-controller="Home">
+                                <i class="fa fa-map-o" aria-hidden="true"></i> خرائط السادات
+                            </a>
+                        </div>
+                    </li>
 
-                  
-                    @if (User.Identity.IsAuthenticated)
-                    {
-                      
-                        <li>
-                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-lg-block" data-toggle="collapse"
-                            data-target="#navbarTogglerDemo01" aria-expanded="false"> 
-                                <span class="fa fa-search" aria-hidden="true"></span> 
-                            </button>
-                        </li>
-                    }
-                    @* @if (!User.Identity.IsAuthenticated) *@
-                    @* { *@
-                    @*     <li class="nav-item d-lg-none"> *@
-                    @*         <a class="nav-link" asp-action="Register" asp-controller="Account">حساب جديد</a> *@
-                    @*     </li> *@
-                    @*     <li class="nav-item d-lg-none"> *@
-                    @*         <a class="nav-link" asp-action="Login" asp-controller="Account">تسجيل دخول</a> *@
-                    @*     </li> *@
-                    @* } *@
+                    <li class="nav-item dropdown @(navServicesGroup ? "active" : "")">
+                        <a class="nav-link dropdown-toggle" href="#" id="navServicesMenu" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">خدماتنا</a>
+                        <div class="dropdown-menu" aria-labelledby="navServicesMenu">
+                            <a class="dropdown-item @(navMarketing ? "active" : "")" asp-action="Marketing" asp-controller="Aqar">
+                                <i class="fa fa-bullhorn" aria-hidden="true"></i> طلب تسويق
+                            </a>
+                            <a class="dropdown-item @(navPurchase ? "active" : "")" asp-action="PurchaseRequests" asp-controller="Aqar">
+                                <i class="fa fa-handshake-o" aria-hidden="true"></i> طلبات الشراء
+                            </a>
+                            <a class="dropdown-item @(navSupplies ? "active" : "")" asp-action="Supplies" asp-controller="Home">
+                                <i class="fa fa-truck" aria-hidden="true"></i> التوريدات
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+
+                <!-- Actions -->
+                <ul class="navbar-nav mhs-nav-actions">
+                    <li class="nav-item">
+                        <button type="button" class="btn mhs-icon-btn navbar-toggle-box-collapse" data-toggle="collapse"
+                                data-target="#navbarTogglerDemo01" aria-expanded="false" aria-label="بحث">
+                            <span class="fa fa-search" aria-hidden="true"></span>
+                        </button>
+                    </li>
+
                     @if (!User.Identity.IsAuthenticated)
                     {
-                        <!-- Show Register and Login Only When User Is NOT Logged In -->
-                        <li class="nav-item">
-                            <a class="nav-link" asp-action="Register" asp-controller="Account">حساب جديد</a>
-                        </li>
-                        <li class="nav-item" >
-                            <a class="nav-link" asp-action="Login" asp-controller="Account">تسجيل دخول</a>
-                        </li>
-                        <li>
-                            <button type="button" class="btn btn-b-n navbar-toggle-box-collapse d-none d-lg-block" data-toggle="collapse"
-                                    data-target="#navbarTogglerDemo01" aria-expanded="false">
-                                <span class="fa fa-search" aria-hidden="true"></span>
-                            </button>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link mhs-btn-login dropdown-toggle" href="#" id="navGuestMenu" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-user-o" aria-hidden="true"></i> الدخول
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navGuestMenu">
+                                <a class="dropdown-item" asp-action="Login" asp-controller="Account">
+                                    <i class="fa fa-sign-in" aria-hidden="true"></i> تسجيل الدخول
+                                </a>
+                                <a class="dropdown-item" asp-action="Register" asp-controller="Account">
+                                    <i class="fa fa-user-plus" aria-hidden="true"></i> إنشاء حساب جديد
+                                </a>
+                            </div>
                         </li>
                     }
                     else
                     {
-                        <!-- Desktop Dropdown -->
-                        <li class="nav-item dropdown d-none d-lg-block">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown"
-                               class="user-greeting"
-                               style="padding: 10px 15px;">
-                                Hi, @User.Identity.Name
+                        <li class="nav-item">
+                            <a class="nav-link mhs-favorites-link @(navFavorites ? "active" : "")"
+                               asp-action="Favorites"
+                               asp-controller="Account"
+                               aria-label="عرض العقارات المفضلة">
+                                <i class="fa fa-heart" aria-hidden="true"></i>
+                                <span>المفضلة</span>
                             </a>
-                            <div class="dropdown-menu" style="background-color: #fff; border: 1px solid rgba(0,0,0,.15);
-                                    border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.175); min-width: 160px;
-                                    position: absolute; right: 0; left: auto; text-align: right;">
-                                @* <li class="nav-item"> *@
-                                @*     <a class="nav-link" asp-action="Contact" asp-controller="Home">تواصل معنا</a> *@
-                                @* </li> *@
-                                <a class="dropdown-item" asp-action="Contact" asp-controller="Home"
-                                    style="color: #333; padding: 8px 20px;">
-                                     تواصل معنا
-                                </a>
-                       
-                                <a class="dropdown-item" asp-action="About" asp-controller="Home"
-                                   style="color: #333; padding: 8px 20px;">
-                                    نبذة عنا
-                                 </a>
-                       
-                                <a class="dropdown-item" asp-action="Logout" asp-controller="Account"
-                                   style="color: #333; padding: 8px 20px;">
-                                    تسجيل خروج
-                                </a>
-                            </div>
                         </li>
-
-                        <!-- Mobile Items -->
-                        <li class="nav-item d-lg-none">
-                            <a class="nav-link" asp-action="About" asp-controller="Home">نبذة عنا</a>
+                        <li class="nav-item">
+                            <a class="nav-link mhs-user-toggle"
+                               asp-action="Profile"
+                               asp-controller="Account"
+                               aria-label="فتح الملف الشخصي">
+                                <span class="mhs-user-avatar" aria-hidden="true">@navUserInitial</span>
+                                <span class="mhs-user-name">@navUserName</span>
+                            </a>
                         </li>
-                        <li class="nav-item d-lg-none">
-                            <a class="nav-link user-greeting">Hi, @User.Identity.Name</a>
-                        </li>
-                      
-                        <li class="nav-item d-lg-none">
-                            <a class="nav-link" asp-action="Logout" asp-controller="Account">تسجيل خروج</a>
+                        <li class="nav-item">
+                            <a class="nav-link mhs-icon-btn"
+                               asp-action="Logout"
+                               asp-controller="Account"
+                               aria-label="تسجيل الخروج"
+                               title="تسجيل الخروج">
+                                <i class="fa fa-sign-out" aria-hidden="true"></i>
+                            </a>
                         </li>
                     }
                 </ul>
@@ -1003,6 +1636,27 @@
         </div>
     </nav>
     <!--/ Nav End /-->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form id="favoriteAntiForgery" hidden aria-hidden="true">
+            @Html.AntiForgeryToken()
+        </form>
+    }
+    @if (layoutSettings.MaintenanceModeWeb)
+    {
+        <div class="alert alert-warning text-center mb-0" style="position:relative;z-index:20;margin-top:84px;border-radius:0" role="status">
+            وضع صيانة الموقع مفعّل من الـCRM. المحتوى متاح للمعاينة، واستقبال الطلبات قد يكون متوقفًا مؤقتًا.
+        </div>
+    }
+
+    <a class="mhs-whatsapp-float"
+       href="@layoutWhatsappUrl"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="تواصل مباشرة عبر واتساب"
+       title="تواصل معنا عبر واتساب">
+        <i class="fa fa-whatsapp" aria-hidden="true"></i>
+    </a>
 
  
 
@@ -1018,12 +1672,12 @@
         <div class="mohandseto-footer-shell">
             <div class="mohandseto-footer-main">
                 <section class="mohandseto-footer-col footer-brand" aria-label="مهندسيتو عقار">
-                    <img class="footer-brand-logo" src="~/images/footer logo.png" asp-append-version="true" alt="Mohandseto Aqar" loading="eager" decoding="async" />
-                    <h2 class="footer-brand-title">مهندسيتو عقار</h2>
+                    <img class="footer-brand-logo" src="~/images/brand/mohandseto-aqar-mark.png" asp-append-version="true" alt="مهندسيتو عقار - Mohandseto Aqar" loading="lazy" decoding="async" width="375" height="422" />
+                    <h2 class="footer-brand-title">@layoutCompanyName</h2>
                     <div class="footer-brand-subtitle">Mohandseto Aqar</div>
                     <span class="footer-brand-line" aria-hidden="true"></span>
                     <p class="footer-brand-text">
-                        منصة عقارية متخصصة في مدينة السادات تجمع بين الاحترافية والسرعة لتقدم لك أفضل فرص البيع والشراء والإيجار بأعلى مستوى من الثقة والشفافية.
+                        @layoutAbout
                     </p>
                 </section>
 
@@ -1035,6 +1689,7 @@
                         <li><a asp-action="AqarSell" asp-controller="Aqar"><i class="fa fa-th-large footer-link-icon" aria-hidden="true"></i><span>العقارات المتاحة</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
                         <li><a asp-action="Marketing" asp-controller="Aqar"><i class="fa fa-pencil-square-o footer-link-icon" aria-hidden="true"></i><span>طلب إعلان عقاري</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
                         <li><a asp-action="PurchaseRequests" asp-controller="Aqar"><i class="fa fa-question-circle-o footer-link-icon" aria-hidden="true"></i><span>طلبات الشراء</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
+                        <li><a asp-action="Supplies" asp-controller="Home"><i class="fa fa-truck footer-link-icon" aria-hidden="true"></i><span>التوريدات</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
                         <li><a asp-action="Contact" asp-controller="Home"><i class="fa fa-phone footer-link-icon" aria-hidden="true"></i><span>تواصل معنا</span><i class="fa fa-chevron-left footer-link-arrow" aria-hidden="true"></i></a></li>
                     </ul>
                 </section>
@@ -1042,18 +1697,18 @@
                 <section class="mohandseto-footer-col" aria-label="تواصل معنا">
                     <h3 class="footer-title">تواصل معنا</h3>
                     <div class="footer-contact-list">
-                        <a class="footer-contact-link" href="https://wa.me/201020887744" target="_blank" rel="noopener noreferrer" aria-label="واتس اب 01020887744" title="واتس اب"><span class="footer-contact-icon"><i class="fa fa-whatsapp" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="https://wa.me/@layoutWhatsappDigits" target="_blank" rel="noopener noreferrer" aria-label="واتس اب @layoutWhatsapp" title="واتس اب"><span class="footer-contact-icon"><i class="fa fa-whatsapp" aria-hidden="true"></i></span></a>
                         <a class="footer-contact-link" href="https://www.facebook.com/profile.php?id=61575262206694" target="_blank" rel="noopener noreferrer" aria-label="فيس بوك" title="فيس بوك"><span class="footer-contact-icon"><i class="fa fa-facebook" aria-hidden="true"></i></span></a>
                         <a class="footer-contact-link" href="https://www.instagram.com/mohandsetoaqar?igsh=NDhxMDN1cXZoaGhs" target="_blank" rel="noopener noreferrer" aria-label="انستجرام" title="انستجرام"><span class="footer-contact-icon"><i class="fa fa-instagram" aria-hidden="true"></i></span></a>
-                        <a class="footer-contact-link" href="mailto:MohandsetoAqar@gmail.com" aria-label="البريد الإلكتروني MohandsetoAqar@gmail.com" title="MohandsetoAqar@gmail.com"><span class="footer-contact-icon"><i class="fa fa-envelope" aria-hidden="true"></i></span></a>
-                        <a class="footer-contact-link" href="tel:01020887744" aria-label="اتصال 01020887744" title="01020887744"><span class="footer-contact-icon"><i class="fa fa-phone" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="mailto:@layoutEmail" aria-label="البريد الإلكتروني @layoutEmail" title="@layoutEmail"><span class="footer-contact-icon"><i class="fa fa-envelope" aria-hidden="true"></i></span></a>
+                        <a class="footer-contact-link" href="tel:@layoutPhoneDigits" aria-label="اتصال @layoutPhone" title="@layoutPhone"><span class="footer-contact-icon"><i class="fa fa-phone" aria-hidden="true"></i></span></a>
                     </div>
 
                     <h3 class="footer-title footer-location-title">موقعنا</h3>
-                    <p class="footer-location-text"><i class="fa fa-map-marker footer-link-icon" aria-hidden="true"></i> بيت الوطن - بجوار مول بيراميدز - مدينة السادات</p>
+                    <p class="footer-location-text"><i class="fa fa-map-marker footer-link-icon" aria-hidden="true"></i> @layoutAddress</p>
                     <div class="footer-map-card" aria-label="موقع مهندسيتو عقار">
                         <span class="footer-map-pin" aria-hidden="true"></span>
-                        <a class="footer-map-button" href="https://maps.google.com/?q=مدينة السادات بيت الوطن مول بيراميدز" target="_blank" rel="noopener noreferrer">عرض على الخريطة <i class="fa fa-location-arrow" aria-hidden="true"></i></a>
+                        <a class="footer-map-button" href="https://maps.google.com/?q=@Uri.EscapeDataString(layoutAddress)" target="_blank" rel="noopener noreferrer">عرض على الخريطة <i class="fa fa-location-arrow" aria-hidden="true"></i></a>
                     </div>
                 </section>
             </div>
@@ -1071,24 +1726,81 @@
     <div id="preloader"></div>
 
     <!-- JavaScript Libraries -->
-    <script src="~/Templete/lib/jquery/jquery.min.js"></script>
-    <script src="~/Templete/lib/popper/popper.min.js"></script>
-    <script src="~/Templete/lib/bootstrap/js/bootstrap.min.js"></script>
-    <script src="~/Templete/lib/easing/easing.min.js"></script>
-    <script src="~/Templete/lib/owlcarousel/owl.carousel.min.js"></script>
-    <script src="~/Templete/lib/scrollreveal/scrollreveal.min.js"></script>
+    <script src="~/Templete/lib/jquery/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/Templete/lib/popper/popper.min.js" asp-append-version="true"></script>
+    <script src="~/Templete/lib/bootstrap/js/bootstrap.min.js" asp-append-version="true"></script>
+    <script src="~/Templete/lib/easing/easing.min.js" asp-append-version="true"></script>
+    <script src="~/Templete/lib/owlcarousel/owl.carousel.min.js" asp-append-version="true"></script>
     <!-- Template Main Javascript File -->
-    <script src="~/Templete/js/main.js"></script>
-    <script src="~/js/mohandseto-selects.js"></script>
+    <script src="~/Templete/js/main.js" asp-append-version="true"></script>
+    <script src="~/js/mohandseto-selects.js" asp-append-version="true"></script>
     <script>
-         $(document).ready(function () {
-          $('.nav-link').on('click', function () {
-            // Remove the 'active' class from all items
-            $('.nav-link').removeClass('active');
+        // Navbar active state is rendered server-side from the current route.
+        // Dropdowns stay open while moving the pointer and also toggle reliably on click.
+        $(document).ready(function () {
+            var $navDropdowns = $('.mhs-nav .nav-item.dropdown');
+            var desktopBreakpoint = 992;
 
-            // Add the 'active' class to the clicked item
-            $(this).addClass('active');
-          });
+            function setDropdownOpen($dropdown, shouldOpen) {
+                var closeTimer = $dropdown.data('mhs-close-timer');
+                if (closeTimer) {
+                    window.clearTimeout(closeTimer);
+                    $dropdown.removeData('mhs-close-timer');
+                }
+
+                $dropdown.toggleClass('show', shouldOpen);
+                $dropdown.children('.dropdown-menu').toggleClass('show', shouldOpen);
+                $dropdown.children('.dropdown-toggle').attr('aria-expanded', shouldOpen ? 'true' : 'false');
+            }
+
+            function closeOtherDropdowns($current) {
+                $navDropdowns.not($current).each(function () {
+                    setDropdownOpen($(this), false);
+                });
+            }
+
+            $navDropdowns.children('.dropdown-toggle').on('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                var $dropdown = $(this).parent('.dropdown');
+                var shouldOpen = !$dropdown.hasClass('show');
+                closeOtherDropdowns($dropdown);
+                setDropdownOpen($dropdown, shouldOpen);
+            });
+
+            $navDropdowns.on('mouseenter', function () {
+                if (window.innerWidth < desktopBreakpoint) return;
+
+                var $dropdown = $(this);
+                closeOtherDropdowns($dropdown);
+                setDropdownOpen($dropdown, true);
+            });
+
+            $navDropdowns.on('mouseleave', function () {
+                if (window.innerWidth < desktopBreakpoint) return;
+
+                var $dropdown = $(this);
+                var closeTimer = window.setTimeout(function () {
+                    setDropdownOpen($dropdown, false);
+                }, 220);
+                $dropdown.data('mhs-close-timer', closeTimer);
+            });
+
+            $navDropdowns.on('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+
+                setDropdownOpen($(this), false);
+                $(this).children('.dropdown-toggle').trigger('focus');
+            });
+
+            $(document).on('click.mhsNavDropdown', function (event) {
+                if ($(event.target).closest('.mhs-nav .nav-item.dropdown').length) return;
+
+                $navDropdowns.each(function () {
+                    setDropdownOpen($(this), false);
+                });
+            });
         });
     </script>
     <script>
@@ -1142,6 +1854,166 @@
 
             window.addEventListener('pageshow', finishLoading);
             window.addEventListener('load', finishLoading);
+        })();
+    </script>
+    <script>
+        (function () {
+            var storageKey = 'mohandseto-favorite-properties';
+            var migrationKey = 'mohandseto-account-favorites-migrated';
+            var isAuthenticated = @((User.Identity?.IsAuthenticated == true).ToString().ToLowerInvariant());
+            var favoriteKeysUrl = '@Url.Action("FavoriteKeys", "Account")';
+            var toggleFavoriteUrl = '@Url.Action("ToggleFavorite", "Account")';
+            var syncFavoritesUrl = '@Url.Action("SyncFavorites", "Account")';
+
+            function readFavorites() {
+                try {
+                    var saved = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+                    return new Set(Array.isArray(saved) ? saved : []);
+                } catch (_) {
+                    return new Set();
+                }
+            }
+
+            function saveFavorites(favorites) {
+                try {
+                    window.localStorage.setItem(storageKey, JSON.stringify(Array.from(favorites)));
+                } catch (_) {
+                    // Keep the current-page interaction available if browser storage is blocked.
+                }
+            }
+
+            function renderFavoriteButton(button, isFavorite) {
+                button.classList.toggle('is-active', isFavorite);
+                button.setAttribute('aria-pressed', isFavorite ? 'true' : 'false');
+                button.setAttribute('aria-label', isFavorite ? 'إزالة العقار من المفضلة' : 'إضافة العقار إلى المفضلة');
+                button.title = isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة';
+
+                var icon = button.querySelector('i');
+                if (icon) {
+                    icon.classList.toggle('fa-heart', isFavorite);
+                    icon.classList.toggle('fa-heart-o', !isFavorite);
+                }
+            }
+
+            function syncFavoriteButtons(favorites) {
+                document.querySelectorAll('[data-favorite-button]').forEach(function (button) {
+                    renderFavoriteButton(button, favorites.has(button.dataset.favoriteKey));
+                });
+            }
+
+            var favorites = readFavorites();
+            syncFavoriteButtons(favorites);
+
+            function getAntiForgeryToken() {
+                var input = document.querySelector('#favoriteAntiForgery input[name="__RequestVerificationToken"]');
+                return input ? input.value : '';
+            }
+
+            function postFavoriteJson(url, body) {
+                return fetch(url, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': getAntiForgeryToken()
+                    },
+                    body: JSON.stringify(body)
+                }).then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Favorite request failed: ' + response.status);
+                    }
+                    return response.json();
+                });
+            }
+
+            function applyAccountFavorites(keys, count) {
+                favorites = new Set(Array.isArray(keys) ? keys : []);
+                saveFavorites(favorites);
+                syncFavoriteButtons(favorites);
+            }
+
+            if (isAuthenticated) {
+                fetch(favoriteKeysUrl, {
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Could not load account favorites.');
+                        }
+                        return response.json();
+                    })
+                    .then(function (accountData) {
+                        var shouldMigrate = !window.localStorage.getItem(migrationKey) && favorites.size > 0;
+                        if (!shouldMigrate) {
+                            return accountData;
+                        }
+
+                        return postFavoriteJson(syncFavoritesUrl, {
+                            propertyKeys: Array.from(favorites)
+                        }).then(function (syncedData) {
+                            window.localStorage.setItem(migrationKey, '1');
+                            return syncedData;
+                        });
+                    })
+                    .then(function (data) {
+                        applyAccountFavorites(data.keys, data.count);
+                    })
+                    .catch(function () {
+                        // Keep local favorites usable if the account service is temporarily unavailable.
+                        syncFavoriteButtons(favorites);
+                    });
+            }
+
+            document.addEventListener('click', function (event) {
+                var button = event.target.closest && event.target.closest('[data-favorite-button]');
+                if (!button) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                var propertyKey = button.dataset.favoriteKey;
+                if (!propertyKey) return;
+
+                if (!isAuthenticated) {
+                    var localIsFavorite = !favorites.has(propertyKey);
+                    if (localIsFavorite) {
+                        favorites.add(propertyKey);
+                    } else {
+                        favorites.delete(propertyKey);
+                    }
+
+                    saveFavorites(favorites);
+                    syncFavoriteButtons(favorites);
+                    document.dispatchEvent(new CustomEvent('mohandseto:favorite-changed', {
+                        detail: { propertyKey: propertyKey, isFavorite: localIsFavorite, count: favorites.size }
+                    }));
+                    return;
+                }
+
+                button.disabled = true;
+                postFavoriteJson(toggleFavoriteUrl, { propertyKey: propertyKey })
+                    .then(function (data) {
+                        if (data.isFavorite) {
+                            favorites.add(data.propertyKey);
+                        } else {
+                            favorites.delete(data.propertyKey);
+                        }
+
+                        saveFavorites(favorites);
+                        syncFavoriteButtons(favorites);
+                        document.dispatchEvent(new CustomEvent('mohandseto:favorite-changed', {
+                            detail: {
+                                propertyKey: data.propertyKey,
+                                isFavorite: data.isFavorite,
+                                count: data.count
+                            }
+                        }));
+                    })
+                    .finally(function () {
+                        button.disabled = false;
+                    });
+            });
         })();
     </script>
 

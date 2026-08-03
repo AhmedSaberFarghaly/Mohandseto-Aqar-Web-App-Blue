@@ -1,0 +1,122 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Mohandseto.ViewModel.SharedPropertyViewModel
+@{
+    Layout = "_DashboardLayout";
+}
+
+<h3>تعديل العقار في جميع الواجهات</h3>
+<div class="page-inner">
+    <form asp-action="UpdateSharedProperty" method="post" class="card shadow-sm">
+        <input asp-for="SharedId" type="hidden" />
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="NoOfAqar" class="form-label">رقم العقار</label>
+                    <input asp-for="NoOfAqar" class="form-control" />
+                    <span asp-validation-for="NoOfAqar" class="text-danger"></span>
+                </div>
+                <div class="col-md-9">
+                    <label asp-for="Title" class="form-label">العنوان</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Type" class="form-label">النوع</label>
+                    <select asp-for="Type" asp-items="@(ViewBag.SharedTypes as IEnumerable<SelectListItem>)" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Target" class="form-label">الهدف</label>
+                    <select asp-for="Target" asp-items="@(ViewBag.SharedTargets as IEnumerable<SelectListItem>)" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Region" class="form-label">المنطقة</label>
+                    <select asp-for="Region" asp-items="@(ViewBag.SharedRegions as IEnumerable<SelectListItem>)" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PartnerId" class="form-label">الشريك/المالك</label>
+                    <select asp-for="PartnerId" asp-items="@(ViewBag.SharedPartners as IEnumerable<SelectListItem>)" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Area" class="form-label">المساحة</label>
+                    <input asp-for="Area" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MinPrice" class="form-label">السعر</label>
+                    <input asp-for="MinPrice" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PricePerMeter" class="form-label">سعر المتر</label>
+                    <input asp-for="PricePerMeter" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SortOrder" class="form-label">الترتيب</label>
+                    <input asp-for="SortOrder" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NoOfRooms" class="form-label">الغرف</label>
+                    <input asp-for="NoOfRooms" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NoOfBaths" class="form-label">الحمامات</label>
+                    <input asp-for="NoOfBaths" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NoOfHalls" class="form-label">الصالات</label>
+                    <input asp-for="NoOfHalls" class="form-control" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">الوصف</label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Benefit" class="form-label">المميزات</label>
+                    <textarea asp-for="Benefit" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                    <label asp-for="ImageUrls" class="form-label">روابط الصور — رابط كامل في كل سطر</label>
+                    <textarea asp-for="ImageUrls" class="form-control" rows="5" dir="ltr"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="VideoUrl" class="form-label">رابط الفيديو</label>
+                    <input asp-for="VideoUrl" class="form-control" dir="ltr" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LocationImageUrl" class="form-label">رابط صورة الموقع</label>
+                    <input asp-for="LocationImageUrl" class="form-control" dir="ltr" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Status" class="form-label">الحالة</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="active">متاح</option>
+                        <option value="reserved">محجوز</option>
+                        <option value="sold">تم البيع</option>
+                        <option value="hidden">مخفي</option>
+                    </select>
+                </div>
+                <div class="col-md-9 d-flex flex-wrap align-items-end gap-4 pb-2">
+                    <label class="form-check"><input asp-for="IsVisible" class="form-check-input" /> ظاهر</label>
+                    <label class="form-check"><input asp-for="PublishToApp" class="form-check-input" /> نشر في الموبايل</label>
+                    <label class="form-check"><input asp-for="PublishToWeb" class="form-check-input" /> نشر في الويب</label>
+                    <label class="form-check"><input asp-for="IsFeatured" class="form-check-input" /> عقار مميز</label>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SeoTitle" class="form-label">عنوان SEO</label>
+                    <input asp-for="SeoTitle" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SeoDescription" class="form-label">وصف SEO</label>
+                    <input asp-for="SeoDescription" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">حفظ في الجميع</button>
+            <a asp-action="AllAqars" class="btn btn-outline-secondary">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

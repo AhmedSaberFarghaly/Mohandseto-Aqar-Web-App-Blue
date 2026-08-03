@@ -1,0 +1,667 @@
+@model List<Mohandseto.Services.CrmSupply>
+@{
+    Layout = "_AdvancedLayout";
+    ViewData["Title"] = "أسعار التوريدات";
+
+    var categories = (ViewBag.Categories as IEnumerable<Mohandseto.Services.CrmLookup>
+        ?? Enumerable.Empty<Mohandseto.Services.CrmLookup>())
+        .Where(item => !string.IsNullOrWhiteSpace(item.Id))
+        .ToDictionary(item => item.Id!, item => item.Name ?? item.Id!);
+    var units = (ViewBag.Units as IEnumerable<Mohandseto.Services.CrmLookup>
+        ?? Enumerable.Empty<Mohandseto.Services.CrmLookup>())
+        .Where(item => !string.IsNullOrWhiteSpace(item.Id))
+        .ToDictionary(item => item.Id!, item => item.Name ?? item.Id!);
+
+    string ResolveCategory(Mohandseto.Services.CrmSupply item) =>
+        !string.IsNullOrWhiteSpace(item.Category) &&
+        categories.TryGetValue(item.Category, out var name)
+            ? name
+            : string.IsNullOrWhiteSpace(item.Category) ? "توريدات أخرى" : item.Category;
+
+    string ResolveUnit(Mohandseto.Services.CrmSupply item) =>
+        !string.IsNullOrWhiteSpace(item.Unit) &&
+        units.TryGetValue(item.Unit, out var name)
+            ? name
+            : string.IsNullOrWhiteSpace(item.Unit) ? "غير محددة" : item.Unit;
+
+    var groupedSupplies = Model
+        .GroupBy(ResolveCategory)
+        .OrderBy(group => group.Key)
+        .ToList();
+}
+
+@functions {
+    private static string CategoryIcon(string? category)
+    {
+        var value = category?.ToLowerInvariant() ?? string.Empty;
+        if (value.Contains("حديد") || value.Contains("iron") || value.Contains("steel")) return "fa-industry";
+        if (value.Contains("أسمنت") || value.Contains("اسمنت") || value.Contains("cement") || value.Contains("asmant")) return "fa-building";
+        if (value.Contains("خشب") || value.Contains("wood")) return "fa-tree";
+        if (value.Contains("كهرب") || value.Contains("electric")) return "fa-bolt";
+        if (value.Contains("سباك") || value.Contains("water")) return "fa-tint";
+        return "fa-cubes";
+    }
+}
+
+<style>
+    .supplies-page {
+        direction: rtl;
+        min-height: 70vh;
+        padding: 145px 0 82px;
+        color: #172b45;
+        background:
+            radial-gradient(circle at 88% 8%, rgba(42, 107, 193, .08), transparent 25%),
+            #f6f8fc;
+    }
+
+    .supplies-shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+    }
+
+    .supplies-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+    .supplies-heading-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 9px;
+        color: #2a6bc1;
+        font-size: .78rem;
+        font-weight: 900;
+    }
+
+    .supplies-heading h1 {
+        margin: 0;
+        color: #102e56;
+        font-size: clamp(30px, 4vw, 46px);
+        font-weight: 900;
+        line-height: 1.15;
+    }
+
+    .supplies-heading p {
+        max-width: 650px;
+        margin: 9px 0 0;
+        color: #718096;
+        font-size: .9rem;
+        line-height: 1.7;
+    }
+
+    .supplies-summary {
+        display: flex;
+        gap: 9px;
+        flex: 0 0 auto;
+    }
+
+    .supplies-summary span {
+        min-width: 88px;
+        padding: 10px 13px;
+        border: 1px solid #deE8f5;
+        border-radius: 13px;
+        color: #63738a;
+        background: #fff;
+        text-align: center;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    .supplies-summary strong {
+        display: block;
+        margin-bottom: 2px;
+        color: #1e5fae;
+        font-size: 1.15rem;
+        font-weight: 900;
+    }
+
+    .supplies-tools {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) auto;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding: 14px;
+        border: 1px solid #e0e8f3;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 10px 28px rgba(15, 47, 87, .055);
+    }
+
+    .supplies-search {
+        position: relative;
+    }
+
+    .supplies-search i {
+        position: absolute;
+        top: 50%;
+        right: 17px;
+        color: #708198;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .supplies-search input {
+        width: 100%;
+        height: 52px;
+        padding: 10px 46px 10px 16px;
+        border: 1px solid #d9e3ef;
+        border-radius: 14px;
+        color: #1f3552;
+        background: #fbfcfe;
+        font-size: .86rem;
+        outline: none;
+        transition: .2s ease;
+    }
+
+    .supplies-search input:focus {
+        border-color: #5a94d8;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(42, 107, 193, .08);
+    }
+
+    .supplies-filters {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .supplies-filter {
+        height: 40px;
+        padding: 7px 13px;
+        border: 1px solid #dbe6f2;
+        border-radius: 11px;
+        color: #53677f;
+        background: #fff;
+        font-size: .76rem;
+        font-weight: 900;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: .18s ease;
+    }
+
+    .supplies-filter:hover,
+    .supplies-filter.active {
+        border-color: #2a6bc1;
+        color: #fff;
+        background: #2a6bc1;
+        box-shadow: 0 7px 16px rgba(42, 107, 193, .18);
+    }
+
+    .supply-category-table {
+        overflow: hidden;
+        margin-bottom: 20px;
+        border: 1px solid #dfe8f3;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(15, 47, 87, .065);
+    }
+
+    .supply-category-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 17px 19px;
+        border-bottom: 1px solid #e5edf6;
+        background: linear-gradient(135deg, #f7faff, #fff 72%);
+    }
+
+    .supply-category-identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .supply-category-icon {
+        display: grid;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 13px;
+        color: #fff;
+        background: linear-gradient(145deg, #357bd1, #174c8e);
+        box-shadow: 0 9px 20px rgba(42, 107, 193, .2);
+    }
+
+    .supply-category-head h2 {
+        margin: 0 0 3px;
+        color: #102e56;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .supply-category-head p {
+        margin: 0;
+        color: #7b899d;
+        font-size: .72rem;
+    }
+
+    .supply-category-count {
+        padding: 7px 11px;
+        border-radius: 999px;
+        color: #1d5ca9;
+        background: #eaf2fd;
+        font-size: .7rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .supply-table-wrap {
+        overflow-x: auto;
+    }
+
+    .supply-table {
+        width: 100%;
+        min-width: 720px;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .supply-table th {
+        padding: 11px 17px;
+        border-bottom: 1px solid #e7edf5;
+        color: #708096;
+        background: #fbfcfe;
+        font-size: .7rem;
+        font-weight: 900;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .supply-table td {
+        padding: 13px 17px;
+        border-bottom: 1px solid #edf1f6;
+        color: #3e526b;
+        font-size: .8rem;
+        vertical-align: middle;
+    }
+
+    .supply-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .supply-table tbody tr {
+        transition: background .17s ease;
+    }
+
+    .supply-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .supply-product {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 270px;
+    }
+
+    .supply-product-media {
+        display: grid;
+        flex: 0 0 58px;
+        width: 58px;
+        height: 58px;
+        overflow: hidden;
+        place-items: center;
+        border: 1px solid #e3ebf4;
+        border-radius: 13px;
+        color: #2a6bc1;
+        background: #f3f7fc;
+        font-size: 1.2rem;
+    }
+
+    .supply-product-media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .supply-product strong,
+    .supply-product small {
+        display: block;
+    }
+
+    .supply-product strong {
+        margin-bottom: 4px;
+        color: #172f4e;
+        font-size: .86rem;
+        font-weight: 900;
+    }
+
+    .supply-product small {
+        max-width: 410px;
+        color: #7d8b9e;
+        font-size: .68rem;
+        line-height: 1.5;
+    }
+
+    .supply-unit {
+        display: inline-flex;
+        padding: 6px 9px;
+        border-radius: 8px;
+        color: #536982;
+        background: #f1f5f9;
+        font-size: .72rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .supply-price {
+        color: #14549e;
+        font-size: .95rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .supply-price small {
+        margin-right: 3px;
+        color: #7d8b9e;
+        font-size: .64rem;
+    }
+
+    .supply-change {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        font-size: .7rem;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .supply-change.up {
+        color: #14733a;
+        background: #e8f7ee;
+    }
+
+    .supply-change.down {
+        color: #a52d35;
+        background: #fcecef;
+    }
+
+    .supply-change.stable {
+        color: #63738a;
+        background: #f1f4f8;
+    }
+
+    .supplies-empty {
+        padding: 54px 20px;
+        border: 1px dashed #cbd9e9;
+        border-radius: 18px;
+        color: #728198;
+        background: #fff;
+        text-align: center;
+    }
+
+    .supplies-empty i {
+        display: block;
+        margin-bottom: 13px;
+        color: #2a6bc1;
+        font-size: 2rem;
+    }
+
+    #supplies-no-results {
+        display: none;
+    }
+
+    @@media (max-width: 860px) {
+        .supplies-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .supplies-tools {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .supplies-page {
+            padding-top: 118px;
+        }
+
+        .supplies-heading h1 {
+            font-size: 30px;
+        }
+
+        .supplies-summary {
+            width: 100%;
+        }
+
+        .supplies-summary span {
+            flex: 1;
+        }
+
+        .supplies-tools {
+            margin-right: -3px;
+            margin-left: -3px;
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .supply-category-table {
+            margin-right: -3px;
+            margin-left: -3px;
+            border-radius: 15px;
+        }
+
+        .supply-category-head {
+            padding: 14px;
+        }
+
+        .supply-category-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .supply-table {
+            min-width: 650px;
+        }
+
+        .supply-table th,
+        .supply-table td {
+            padding-right: 13px;
+            padding-left: 13px;
+        }
+    }
+</style>
+
+<main class="supplies-page">
+    <div class="supplies-shell">
+        <header class="supplies-heading">
+            <div>
+                <span class="supplies-heading-kicker">
+                    <i class="fa fa-cubes" aria-hidden="true"></i>
+                    دليل الأسعار
+                </span>
+                <h1>أسعار التوريدات</h1>
+                <p>كل فئة في جدول مستقل لسهولة مقارنة الأصناف والوحدات وآخر تغيّر في السعر.</p>
+            </div>
+            <div class="supplies-summary" aria-label="ملخص التوريدات">
+                <span><strong>@groupedSupplies.Count</strong>فئات</span>
+                <span><strong>@Model.Count</strong>صنف</span>
+            </div>
+        </header>
+
+        @if (!Model.Any())
+        {
+            <div class="supplies-empty">
+                <i class="fa fa-inbox" aria-hidden="true"></i>
+                لا توجد توريدات منشورة للويب حاليًا.
+            </div>
+        }
+        else
+        {
+            <section class="supplies-tools" aria-label="البحث وتصفية الفئات">
+                <label class="supplies-search">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="search" id="supplies-search" placeholder="ابحث باسم الصنف أو الوحدة..." autocomplete="off" />
+                </label>
+                <div class="supplies-filters" role="group" aria-label="تصفية حسب الفئة">
+                    <button type="button" class="supplies-filter active" data-supply-filter="all">كل الفئات</button>
+                    @for (var categoryIndex = 0; categoryIndex < groupedSupplies.Count; categoryIndex++)
+                    {
+                        <button type="button" class="supplies-filter" data-supply-filter="category-@categoryIndex">
+                            @groupedSupplies[categoryIndex].Key
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <div id="supplies-tables">
+                @for (var categoryIndex = 0; categoryIndex < groupedSupplies.Count; categoryIndex++)
+                {
+                    var group = groupedSupplies[categoryIndex];
+                    <section class="supply-category-table" data-supply-category="category-@categoryIndex">
+                        <header class="supply-category-head">
+                            <div class="supply-category-identity">
+                                <span class="supply-category-icon" aria-hidden="true">
+                                    <i class="fa @CategoryIcon(group.Key)"></i>
+                                </span>
+                                <div>
+                                    <h2>@group.Key</h2>
+                                    <p>أسعار الأصناف المنشورة داخل هذه الفئة</p>
+                                </div>
+                            </div>
+                            <span class="supply-category-count" data-category-count>@group.Count() أصناف</span>
+                        </header>
+                        <div class="supply-table-wrap">
+                            <table class="supply-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">الصنف</th>
+                                        <th scope="col">الوحدة</th>
+                                        <th scope="col">السعر الحالي</th>
+                                        <th scope="col">التغيّر</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in group.OrderBy(entry => entry.Order))
+                                    {
+                                        var unit = ResolveUnit(item);
+                                        var searchText = $"{item.Name} {item.Description} {unit} {group.Key}";
+                                        <tr data-supply-row data-search="@searchText">
+                                            <td>
+                                                <div class="supply-product">
+                                                    <span class="supply-product-media">
+                                                        @if (!string.IsNullOrWhiteSpace(item.Image))
+                                                        {
+                                                            <img src="@item.Image" alt="" loading="lazy" decoding="async" />
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="fa @CategoryIcon(group.Key)" aria-hidden="true"></i>
+                                                        }
+                                                    </span>
+                                                    <span>
+                                                        <strong>@item.Name</strong>
+                                                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                                                        {
+                                                            <small>@item.Description</small>
+                                                        }
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td><span class="supply-unit">@unit</span></td>
+                                            <td><span class="supply-price">@item.Price.ToString("N0") <small>ج.م</small></span></td>
+                                            <td>
+                                                @if (item.Change > 0)
+                                                {
+                                                    <span class="supply-change up">
+                                                        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+                                                        +@item.Change.ToString("N0")
+                                                    </span>
+                                                }
+                                                else if (item.Change < 0)
+                                                {
+                                                    <span class="supply-change down">
+                                                        <i class="fa fa-arrow-down" aria-hidden="true"></i>
+                                                        @item.Change.ToString("N0")
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="supply-change stable">
+                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                        ثابت
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                }
+            </div>
+
+            <div class="supplies-empty" id="supplies-no-results">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                لا توجد أصناف مطابقة لبحثك.
+            </div>
+        }
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        (() => {
+            const search = document.getElementById('supplies-search');
+            if (!search) return;
+
+            const filters = Array.from(document.querySelectorAll('[data-supply-filter]'));
+            const categories = Array.from(document.querySelectorAll('[data-supply-category]'));
+            const noResults = document.getElementById('supplies-no-results');
+            let activeCategory = 'all';
+
+            const normalize = value => (value || '')
+                .toLocaleLowerCase('ar')
+                .normalize('NFKD')
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .trim();
+
+            const applyFilters = () => {
+                const query = normalize(search.value);
+                let visibleCategories = 0;
+
+                categories.forEach(category => {
+                    const categoryMatches = activeCategory === 'all'
+                        || category.dataset.supplyCategory === activeCategory;
+                    let visibleRows = 0;
+
+                    category.querySelectorAll('[data-supply-row]').forEach(row => {
+                        const rowMatches = !query || normalize(row.dataset.search).includes(query);
+                        const visible = categoryMatches && rowMatches;
+                        row.hidden = !visible;
+                        if (visible) visibleRows++;
+                    });
+
+                    category.hidden = visibleRows === 0;
+                    const count = category.querySelector('[data-category-count]');
+                    if (count) count.textContent = `${visibleRows} ${visibleRows === 1 ? 'صنف' : 'أصناف'}`;
+                    if (visibleRows > 0) visibleCategories++;
+                });
+
+                if (noResults) noResults.style.display = visibleCategories ? 'none' : 'block';
+            };
+
+            search.addEventListener('input', applyFilters);
+            filters.forEach(button => {
+                button.addEventListener('click', () => {
+                    activeCategory = button.dataset.supplyFilter;
+                    filters.forEach(filter => filter.classList.toggle('active', filter === button));
+                    applyFilters();
+                });
+            });
+        })();
+    </script>
+}

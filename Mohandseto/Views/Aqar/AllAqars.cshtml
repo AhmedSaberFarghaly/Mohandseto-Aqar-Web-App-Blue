@@ -1,50 +1,51 @@
-@using Microsoft.AspNetCore.Authorization
-@inject IAuthorizationService AuthorizationService
-
 @{
     Layout = "_DashboardLayout";
+    bool isShared = ViewBag.IsSharedDashboard == true;
 }
 @model List<Aqar>
 
-<h3>إدارة العقارات والترتيب</h3>
+<h3>إدارة العقارات المشتركة</h3>
 <div class="page-inner">
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="text-muted">Total: @ViewBag.TotalItems</span>
-        <span class="text-muted">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+        <span class="text-muted">إجمالي العقارات: @ViewBag.TotalItems</span>
+        <span class="badge @(isShared ? "bg-success" : "bg-warning text-dark")">
+            @(isShared ? "بيانات موحّدة مباشرة" : "نسخة محلية مؤقتة - CRM غير متاح")
+        </span>
     </div>
-    <div class="alert alert-info">
-        عند حفظ ترتيب عقار، يتم ترتيب باقي العقارات داخل نفس المجموعة تلقائيًا حتى لا يتكرر نفس الرقم.
-        ترتيب البيع/الإيجار يعمل داخل نفس نوع العرض، وترتيب النوع داخل نفس النوع، وترتيب المنطقة داخل نفس المنطقة.
+
+    <div class="alert alert-info py-2">
+        أي تعديل هنا يُحفظ في المصدر المشترك ويظهر في CRM والويب والموبايل.
     </div>
 
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-primary">
                 <tr class="text-center">
-                    <th>TYPE</th>
-                    <th>AREA</th>
-                    <th>PRICE</th>
-                    <th>Region</th>
-                    <th>NoOfAqar</th>
-                    <th>Featured</th>
-                    <th>Ranks</th>
-                    <th>PostDate</th>
-                    <th>EndDate</th>
-                    <th>Update</th>
-                    <th>Delete</th>
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <th>HardDelete</th>
-                    }
+                    <th>النوع</th>
+                    <th>المساحة</th>
+                    <th>السعر</th>
+                    <th>المنطقة</th>
+                    <th>رقم العقار</th>
+                    <th>النشر</th>
+                    <th style="min-width:230px">التمييز والترتيب</th>
+                    <th>تعديل</th>
+                    <th>حذف</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model == null || !Model.Any())
                 {
                     <tr>
-                        <td colspan="@(User.IsInRole("Admin") ? 12 : 11)" class="text-center text-muted">
-                            لا توجد عقارات للعرض
-                        </td>
+                        <td colspan="9" class="text-center text-muted">لا توجد عقارات للعرض</td>
                     </tr>
                 }
                 else
@@ -57,41 +58,72 @@
                             <td>@item.Price</td>
                             <td>@item.Region</td>
                             <td>@item.NoOfAqar</td>
-                            <td>@(item.IsFeatured ? "Yes" : "No")</td>
-                            <td style="min-width:320px">
-                                <form asp-action="UpdateAqarRank" asp-controller="Dashboard" method="post">
-                                    <input type="hidden" name="id" value="@item.Id" />
-                                    <label class="form-check mb-2">
-                                        <input type="checkbox" name="isFeatured" value="true" checked="@item.IsFeatured" />
-                                        Featured
-                                    </label>
-                                    <div class="row g-2 text-start">
-                                        <div class="col-4">
-                                            <small class="text-muted d-block">العرض</small>
-                                            <input name="targetRank" value="@item.TargetRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب البيع/الإيجار" />
-                                        </div>
-                                        <div class="col-4">
-                                            <small class="text-muted d-block">النوع</small>
-                                            <input name="typeRank" value="@item.TypeRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب النوع" />
-                                        </div>
-                                        <div class="col-4">
-                                            <small class="text-muted d-block">المنطقة</small>
-                                            <input name="regionRank" value="@item.RegionRank" min="1" type="number" class="form-control form-control-sm" title="ترتيب المنطقة" />
-                                        </div>
-                                        <div class="col-12 mt-2">
-                                            <button type="submit" class="btn btn-primary btn-sm w-100">حفظ الترتيب</button>
-                                        </div>
+                            <td>
+                                @if (isShared)
+                                {
+                                    <div class="d-flex flex-wrap justify-content-center gap-1">
+                                        <span class="badge @(item.CatalogIsVisible ? "bg-success" : "bg-secondary")">ظاهر</span>
+                                        <span class="badge @(item.CatalogPublishToApp ? "bg-primary" : "bg-secondary")">موبايل</span>
+                                        <span class="badge @(item.CatalogPublishToWeb ? "bg-info text-dark" : "bg-secondary")">ويب</span>
+                                        <span class="badge bg-dark">@item.CatalogStatus</span>
                                     </div>
-                                </form>
+                                }
                             </td>
-                            <td>@item.PostDate?.ToString("yyyy-MM-dd")</td>
-                            <td>@item.EndDate?.ToString("yyyy-MM-dd")</td>
-                            <td><a class="btn btn-primary btn-sm" asp-action="UpdateAqar" asp-controller="Aqar" asp-route-AqarId="@item.Id">Update</a></td>
-                            <td><a class="btn btn-secondary btn-sm" asp-action="ConfirmDelete" asp-controller="Aqar" asp-route-AqarId="@item.Id">Delete</a></td>
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <td><a class="btn btn-danger btn-sm" asp-action="ConfirmHardDelete" asp-controller="Aqar" asp-route-AqarId="@item.Id">HardDelete</a></td>
-                            }
+                            <td>
+                                @if (isShared && !string.IsNullOrWhiteSpace(item.CatalogId))
+                                {
+                                    <form asp-action="UpdateSharedPropertyRank" asp-controller="Aqar" method="post">
+                                        <input type="hidden" name="sharedId" value="@item.CatalogId" />
+                                        <input type="hidden" name="noOfAqar" value="@item.NoOfAqar" />
+                                        <label class="form-check d-flex gap-2 justify-content-center mb-2">
+                                            <input class="form-check-input" type="checkbox" name="isFeatured" value="true" checked="@(item.IsFeatured ? "checked" : null)" />
+                                            <span>عقار مميز</span>
+                                        </label>
+                                        <div class="input-group input-group-sm">
+                                            <input name="sortOrder" value="@item.TypeRank" min="0" type="number" class="form-control" aria-label="الترتيب" />
+                                            <button type="submit" class="btn btn-primary">حفظ</button>
+                                        </div>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span>@(item.IsFeatured ? "مميز" : "عادي")</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isShared && !string.IsNullOrWhiteSpace(item.CatalogId))
+                                {
+                                    <a class="btn btn-primary btn-sm"
+                                       asp-action="UpdateSharedProperty"
+                                       asp-controller="Aqar"
+                                       asp-route-sharedId="@item.CatalogId">تعديل</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-primary btn-sm"
+                                       asp-action="UpdateAqar"
+                                       asp-controller="Aqar"
+                                       asp-route-AqarId="@item.Id">تعديل محلي</a>
+                                }
+                            </td>
+                            <td>
+                                @if (isShared && !string.IsNullOrWhiteSpace(item.CatalogId))
+                                {
+                                    <form asp-action="DeleteSharedProperty" asp-controller="Aqar" method="post"
+                                          onsubmit="return confirm('هل تريد حذف هذا العقار من CRM والويب والموبايل؟');">
+                                        <input type="hidden" name="sharedId" value="@item.CatalogId" />
+                                        <input type="hidden" name="noOfAqar" value="@item.NoOfAqar" />
+                                        <button type="submit" class="btn btn-danger btn-sm">حذف من الجميع</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-secondary btn-sm"
+                                       asp-action="ConfirmDelete"
+                                       asp-controller="Aqar"
+                                       asp-route-AqarId="@item.Id">حذف محلي</a>
+                                }
+                            </td>
                         </tr>
                     }
                 }
@@ -101,10 +133,10 @@
 
     @if (ViewBag.TotalPages > 1)
     {
-        <nav aria-label="Aqars pagination">
+        <nav aria-label="تقسيم صفحات العقارات">
             <ul class="pagination justify-content-center">
                 <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllAqars" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                    <a class="page-link" asp-action="AllAqars" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
                 </li>
                 @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
                 {
@@ -113,7 +145,7 @@
                     </li>
                 }
                 <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllAqars" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                    <a class="page-link" asp-action="AllAqars" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
                 </li>
             </ul>
         </nav>

@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http.Headers;
 using Mohandseto.Models;
 using Mohandseto.Repository.AqarRepository;
 using Mohandseto.Repository.OffertypeRepository;
 using Mohandseto.Repository.TypesofAqarRepository;
+using Mohandseto.Services;
 
 namespace Mohandseto.Controllers;
 
@@ -20,6 +22,8 @@ public class HomeController : Controller
     private readonly ITypesOfAqarRepository typeofaqar;
     private readonly IMemoryCache cache;
     private readonly IWebHostEnvironment environment;
+    private readonly CrmCatalogService crmCatalogService;
+    private readonly IHttpClientFactory httpClientFactory;
 
     public HomeController(ILogger<HomeController> logger,
                             IAqarRepository Aqars,
@@ -27,7 +31,9 @@ public class HomeController : Controller
                             IOfferTypeRepository offertypes,
                             ITypesOfAqarRepository typeofaqar,
                             IMemoryCache cache,
-                            IWebHostEnvironment environment)
+                            IWebHostEnvironment environment,
+                            CrmCatalogService crmCatalogService,
+                            IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         this.Aqars = Aqars;
@@ -36,6 +42,8 @@ public class HomeController : Controller
         this.typeofaqar = typeofaqar;
         this.cache = cache;
         this.environment = environment;
+        this.crmCatalogService = crmCatalogService;
+        this.httpClientFactory = httpClientFactory;
     }
 
     //public IActionResult Index()
@@ -43,8 +51,56 @@ public class HomeController : Controller
     //    ViewData["Aqars"] = Aqars.GetAll();
     //    return View();
     //}
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        var crmCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+        if (crmCatalog is not null)
+        {
+            // The featured flag is applied while the catalogue is projected, so the shared
+            // list is never mutated per request.
+            ViewData["Aqars"] = crmCatalog.ToAqars()
+                .OrderByDescending(item => item.IsFeatured)
+                .ThenBy(item => item.TypeRank)
+                .Take(18)
+                .ToList();
+            ViewData["AdSlides"] = (crmCatalog.Slides ?? new List<CrmSlide>())
+                .Where(slide => slide.Placement != "side")
+                .OrderBy(slide => slide.Order)
+                .Take(8)
+                .Select(slide => new AdSlide
+                {
+                    Title = slide.Title ?? string.Empty,
+                    Subtitle = slide.Description,
+                    ImageUrl = slide.ImageUrl ?? string.Empty,
+                    LinkUrl = SlideLink(slide),
+                    DisplayOrder = slide.Order,
+                    IsActive = true
+                })
+                .ToList();
+            ViewData["SideSlides"] = (crmCatalog.SideSlides ?? crmCatalog.Slides?.Where(slide => slide.Placement == "side").ToList() ?? new List<CrmSlide>())
+                .OrderBy(slide => slide.Order)
+                .Take(8)
+                .ToList();
+            ViewData["CrmOffers"] = (crmCatalog.Offers ?? new List<CrmSlide>())
+                .OrderBy(item => item.Order)
+                .ToList();
+            ViewData["CrmCategories"] = (crmCatalog.Categories ?? new List<CrmLookup>())
+                .OrderBy(item => item.Order)
+                .ToList();
+            ViewData["CrmPropertyTypes"] = (crmCatalog.Types ?? new List<CrmLookup>())
+                .OrderBy(item => item.Order)
+                .ToList();
+            ViewData["CrmSupplies"] = (crmCatalog.Supplies ?? new List<CrmSupply>())
+                .OrderBy(item => item.Order)
+                .ToList();
+            ViewData["CrmMaps"] = (crmCatalog.Maps ?? new List<CrmMap>())
+                .OrderBy(item => item.Order)
+                .ToList();
+            ViewData["CrmSettings"] = crmCatalog.Settings ?? new CrmPublicSettings();
+            ViewBag.CatalogSource = "crm";
+            return View();
+        }
+
         try
         {
             ViewData["Aqars"] = cache.GetOrCreate("home:latest-aqars", entry =>
@@ -89,8 +145,6 @@ public class HomeController : Controller
     }
     public IActionResult About()
     {
-        PopulateDropdowns();
-
         return View();
     }
     public IActionResult AgentSingle()
@@ -107,13 +161,17 @@ public class HomeController : Controller
     }
     public IActionResult Contact()
     {
-        PopulateDropdowns();
-
         return View();
     }
 
-    public IActionResult SadatMaps()
+    public async Task<IActionResult> SadatMaps()
     {
+        var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+        if (catalog?.Maps is not null)
+        {
+            return View(catalog.Maps.OrderBy(item => item.Order).ToList());
+        }
+
         var maps = context.SadatMaps
             .AsNoTracking()
             .Where(item => !item.SoftDelete && item.IsActive)
@@ -123,7 +181,177 @@ public class HomeController : Controller
 
         PopulateDropdowns();
 
-        return View(maps);
+        return View(maps.Select(item => new CrmMap
+        {
+            Id = item.Id.ToString(),
+            Name = string.IsNullOrWhiteSpace(item.Title) ? item.RegionName : item.Title,
+            FileName = item.OriginalFileName,
+            FileUrl = item.FilePath,
+            FileSizeBytes = item.FileSize,
+            Order = item.DisplayOrder
+        }).ToList());
+    }
+
+    [HttpGet]
+    public Task<IActionResult> OpenSadatMap(string id) =>
+        ServeSadatMapAsync(id, download: false);
+
+    [HttpGet]
+    public Task<IActionResult> DownloadSadatMap(string id) =>
+        ServeSadatMapAsync(id, download: true);
+
+    private async Task<IActionResult> ServeSadatMapAsync(string id, bool download)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return NotFound();
+        }
+
+        var map = await FindSadatMapAsync(id);
+        if (map is null || string.IsNullOrWhiteSpace(map.FileUrl))
+        {
+            return NotFound();
+        }
+
+        try
+        {
+            byte[] fileBytes;
+            string contentType;
+
+            if (Uri.TryCreate(map.FileUrl, UriKind.Absolute, out var remoteUri))
+            {
+                if (remoteUri.Scheme is not ("http" or "https"))
+                {
+                    return BadRequest();
+                }
+
+                var client = httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                using var response = await client.GetAsync(
+                    remoteUri,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    HttpContext.RequestAborted);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "Map {MapId} returned status {Status}",
+                        id,
+                        (int)response.StatusCode);
+                    return StatusCode(StatusCodes.Status502BadGateway);
+                }
+
+                contentType = response.Content.Headers.ContentType?.MediaType
+                    ?? "application/pdf";
+                fileBytes = await response.Content.ReadAsByteArrayAsync(
+                    HttpContext.RequestAborted);
+            }
+            else
+            {
+                var relativePath = map.FileUrl.TrimStart('~', '/', '\\')
+                    .Replace('/', Path.DirectorySeparatorChar);
+                var fullPath = Path.GetFullPath(
+                    Path.Combine(environment.WebRootPath, relativePath));
+                var webRoot = Path.GetFullPath(environment.WebRootPath)
+                    .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                if (!fullPath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase) ||
+                    !System.IO.File.Exists(fullPath))
+                {
+                    return NotFound();
+                }
+
+                fileBytes = await System.IO.File.ReadAllBytesAsync(
+                    fullPath,
+                    HttpContext.RequestAborted);
+                contentType = "application/pdf";
+            }
+
+            var fileName = SafeMapFileName(map);
+            var disposition = new ContentDispositionHeaderValue(
+                download ? "attachment" : "inline")
+            {
+                FileNameStar = fileName
+            };
+            Response.Headers.ContentDisposition = disposition.ToString();
+            Response.Headers.XContentTypeOptions = "nosniff";
+            Response.Headers.CacheControl = "public,max-age=900";
+            return File(fileBytes, contentType);
+        }
+        catch (OperationCanceledException) when (HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            return new EmptyResult();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unable to serve Sadat map {MapId}", id);
+            return StatusCode(StatusCodes.Status502BadGateway);
+        }
+    }
+
+    private async Task<CrmMap?> FindSadatMapAsync(string id)
+    {
+        var catalog = await crmCatalogService.GetCatalogAsync(
+            HttpContext.RequestAborted);
+        var crmMap = catalog?.Maps?.FirstOrDefault(item =>
+            string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (crmMap is not null)
+        {
+            return crmMap;
+        }
+
+        if (!int.TryParse(id, out var localId))
+        {
+            return null;
+        }
+
+        return await context.SadatMaps
+            .AsNoTracking()
+            .Where(item => item.Id == localId && !item.SoftDelete && item.IsActive)
+            .Select(item => new CrmMap
+            {
+                Id = item.Id.ToString(),
+                Name = string.IsNullOrWhiteSpace(item.Title) ? item.RegionName : item.Title,
+                FileName = item.OriginalFileName,
+                FileUrl = item.FilePath,
+                FileSizeBytes = item.FileSize,
+                Order = item.DisplayOrder
+            })
+            .FirstOrDefaultAsync(HttpContext.RequestAborted);
+    }
+
+    private static string SafeMapFileName(CrmMap map)
+    {
+        var fileName = Path.GetFileName(map.FileName);
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            var safeName = string.Concat((map.Name ?? "sadat-map")
+                .Where(character => !Path.GetInvalidFileNameChars().Contains(character)))
+                .Trim();
+            fileName = $"{(string.IsNullOrWhiteSpace(safeName) ? "sadat-map" : safeName)}.pdf";
+        }
+        else if (!fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            fileName += ".pdf";
+        }
+
+        return fileName.Replace("\r", string.Empty).Replace("\n", string.Empty);
+    }
+
+    public async Task<IActionResult> Supplies()
+    {
+        var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+        ViewBag.Categories = catalog?.Categories ?? new List<CrmLookup>();
+        ViewBag.Units = catalog?.Units ?? new List<CrmLookup>();
+        return View((catalog?.Supplies ?? new List<CrmSupply>())
+            .OrderBy(item => item.Order)
+            .ToList());
+    }
+
+    public async Task<IActionResult> Offers()
+    {
+        var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+        return View((catalog?.Offers ?? new List<CrmSlide>())
+            .OrderBy(item => item.Order)
+            .ToList());
     }
 
     public IActionResult PropertyGrid()
@@ -219,6 +447,20 @@ public class HomeController : Controller
             ViewBag.Targets = new SelectList(new[] { "All" });
             ViewBag.Regions = new SelectList(new[] { "All" });
         }
+    }
+
+    private string? SlideLink(CrmSlide slide)
+    {
+        if (string.Equals(slide.TargetType, "url", StringComparison.OrdinalIgnoreCase))
+        {
+            return slide.TargetUrl;
+        }
+        if (string.Equals(slide.TargetType, "property", StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(slide.TargetId))
+        {
+            return Url.Action("Details", "Aqar", new { catalogId = slide.TargetId });
+        }
+        return Url.Action("AqarSell", "Aqar");
     }
 
 

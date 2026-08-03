@@ -26,22 +26,19 @@
 	var nav = $('nav');
 	var navHeight = nav.outerHeight();
 
-	/*--/ ScrollReveal /Easy scroll animations for web and mobile browsers /--*/
-	if (typeof ScrollReveal !== 'undefined') {
-		window.sr = ScrollReveal();
-		sr.reveal('.foo', { duration: 1000, delay: 15 });
-	}
-
 	/*--/ Carousel owl /--*/
 	$('#carousel').owlCarousel({
 		loop: true,
 		margin: -1,
 		items: 1,
 		nav: true,
+		lazyLoad: true,
 		navText: ['<i class="ion-ios-arrow-back" aria-hidden="true"></i>', '<i class="ion-ios-arrow-forward" aria-hidden="true"></i>'],
 		autoplay: true,
 		autoplayTimeout: 3000,
-		autoplayHoverPause: true
+		autoplaySpeed: 500,
+		smartSpeed: 500,
+		autoplayHoverPause: false
 	});
 
 	/*--/ Animate Carousel /--*/

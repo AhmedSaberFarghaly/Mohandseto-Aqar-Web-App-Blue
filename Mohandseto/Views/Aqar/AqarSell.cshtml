@@ -126,6 +126,23 @@
         color: #fff;
         font-size: 1.35rem;
         backdrop-filter: blur(8px);
+        border: 0;
+        z-index: 3;
+        cursor: pointer;
+        transition: color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+
+    .aqar-slider-carousel .home-real-favorite:hover,
+    .aqar-slider-carousel .home-real-favorite:focus {
+        background: rgba(255, 255, 255, .92);
+        color: #dc3545;
+        outline: 0;
+        transform: scale(1.06);
+    }
+
+    .aqar-slider-carousel .home-real-favorite.is-active {
+        background: #fff;
+        color: #dc3545;
     }
 
     .aqar-slider-carousel .home-real-price {

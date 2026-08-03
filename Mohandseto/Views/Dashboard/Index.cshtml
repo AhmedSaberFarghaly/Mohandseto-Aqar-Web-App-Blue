@@ -1,310 +1,249 @@
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model List<Aqar>
 @{
     Layout = "_DashboardLayout";
+    ViewData["Title"] = "نظرة عامة";
+
+    var available = Convert.ToInt32(ViewData["Available"] ?? 0);
+    var unavailable = Convert.ToInt32(ViewData["UnAvailable"] ?? 0);
+    var sold = Convert.ToInt32(ViewData["solid"] ?? 0);
+    var usersCount = Convert.ToInt32(ViewData["AccountsNumber"] ?? 0);
+    var totalProperties = available + unavailable + sold;
+    var availablePercent = totalProperties == 0 ? 0 : (int)Math.Round(available * 100d / totalProperties);
+    var soldPercent = totalProperties == 0 ? 0 : (int)Math.Round(sold * 100d / totalProperties);
 }
-@model List<Aqar>
-<div class="page-inner">
-    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
-        <div>
-            <h3 class="fw-bold mb-3">لوحة التحكم</h3>
-            @* <h6 class="op-7 mb-2">Free Bootstrap 5 Admin Dashboard</h6> *@
+
+<div class="page-inner dashboard-overview">
+    <section class="dash-welcome">
+        <div class="dash-welcome-copy">
+            <span class="dash-eyebrow"><i class="fas fa-star"></i> مركز إدارة مهندسيتو عقار</span>
+            <h1>أهلاً بك في لوحة التحكم</h1>
+            <p>تابع العقارات والطلبات وحالة المنصة من مكان واحد، وابدأ أسرع الإجراءات مباشرة.</p>
         </div>
-        @* <div class="ms-md-auto py-2 py-md-0"> *@
-        @*     <a href="#" class="btn btn-label-info btn-round me-2">Manage</a> *@
-        @*     <a href="#" class="btn btn-primary btn-round">Add Customer</a> *@
-        @* </div> *@
-    </div>
-    <div class="row dashboard-stat-grid">
-        <div class="col-sm-6 col-md-3">
-            <div class="card card-stats card-round">
-                <div class="card-body">
-                    <div class="row align-items-center">
-                        <div class="col-icon">
-                            <div class="icon-big text-center icon-primary bubble-shadow-small">
-                                <i class="fas fa-users"></i>
-                            </div>
+        <div class="dash-welcome-actions">
+            <a asp-controller="Aqar" asp-action="AddAqar" class="btn dash-btn-light">
+                <i class="fas fa-plus"></i>
+                إضافة عقار
+            </a>
+            <a asp-controller="Dashboard" asp-action="Statistics" class="btn dash-btn-glass">
+                <i class="fas fa-chart-line"></i>
+                عرض التقارير
+            </a>
+        </div>
+        <div class="dash-welcome-orb dash-welcome-orb-one"></div>
+        <div class="dash-welcome-orb dash-welcome-orb-two"></div>
+    </section>
+
+    <section class="dash-kpi-grid" aria-label="ملخص الأرقام">
+        <article class="dash-kpi-card dash-kpi-blue">
+            <div class="dash-kpi-icon"><i class="fas fa-building"></i></div>
+            <div class="dash-kpi-copy">
+                <span>إجمالي العقارات</span>
+                <strong>@totalProperties.ToString("N0")</strong>
+                <small><i class="fas fa-layer-group"></i> كل الحالات المسجلة</small>
+            </div>
+        </article>
+        <article class="dash-kpi-card dash-kpi-green">
+            <div class="dash-kpi-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="dash-kpi-copy">
+                <span>العقارات المتاحة</span>
+                <strong>@available.ToString("N0")</strong>
+                <small><i class="fas fa-arrow-up"></i> @availablePercent% من إجمالي العقارات</small>
+            </div>
+        </article>
+        <article class="dash-kpi-card dash-kpi-orange">
+            <div class="dash-kpi-icon"><i class="fas fa-key"></i></div>
+            <div class="dash-kpi-copy">
+                <span>العقارات المباعة</span>
+                <strong>@sold.ToString("N0")</strong>
+                <small><i class="fas fa-chart-bar"></i> @soldPercent% من إجمالي العقارات</small>
+            </div>
+        </article>
+        <article class="dash-kpi-card dash-kpi-purple">
+            <div class="dash-kpi-icon"><i class="fas fa-users"></i></div>
+            <div class="dash-kpi-copy">
+                <span>حسابات المستخدمين</span>
+                <strong>@usersCount.ToString("N0")</strong>
+                <small><i class="fas fa-user-check"></i> حساب مسجل بالمنصة</small>
+            </div>
+        </article>
+    </section>
+
+    <section class="dash-overview-grid">
+        <article class="card dash-status-card">
+            <div class="card-header dash-card-heading">
+                <div>
+                    <span class="dash-section-label">حالة المخزون</span>
+                    <h2 class="card-title">توزيع العقارات</h2>
+                </div>
+                <a asp-controller="Aqar" asp-action="AllAqars" class="dash-text-link">
+                    إدارة العقارات
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="dash-stock-summary">
+                    <div class="dash-stock-ring" style="--stock-progress: @availablePercent">
+                        <div>
+                            <strong>@availablePercent%</strong>
+                            <span>متاح</span>
                         </div>
-                        <div class="col col-stats ms-3 ms-sm-0">
-                            <div class="numbers">
-                                <p class="card-category">غير متاح</p>
-                                <h4 class="card-title">@ViewBag?.UnAvailable</h4>
-                            </div>
+                    </div>
+                    <div class="dash-stock-legend">
+                        <div>
+                            <span class="dash-legend-dot dash-dot-green"></span>
+                            <p><strong>@available.ToString("N0")</strong><small>متاح حالياً</small></p>
+                        </div>
+                        <div>
+                            <span class="dash-legend-dot dash-dot-red"></span>
+                            <p><strong>@unavailable.ToString("N0")</strong><small>غير متاح</small></p>
+                        </div>
+                        <div>
+                            <span class="dash-legend-dot dash-dot-orange"></span>
+                            <p><strong>@sold.ToString("N0")</strong><small>تم البيع</small></p>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-md-3">
-            <div class="card card-stats card-round">
-                <div class="card-body">
-                    <div class="row align-items-center">
-                        <div class="col-icon">
-                            <div class="icon-big text-center icon-info bubble-shadow-small">
-                                <i class="fas fa-user-check"></i>
-                            </div>
-                        </div>
-                        <div class="col col-stats ms-3 ms-sm-0">
-                            <div class="numbers">
-                                <p class="card-category">المستخدمون</p>
-                                <h4 class="card-title">@ViewBag?.AccountsNumber</h4>
-                            </div>
-                        </div>
+                <div class="dash-progress-list">
+                    <div class="dash-progress-item">
+                        <div><span>المتاح</span><strong>@availablePercent%</strong></div>
+                        <div class="dash-progress-track"><span style="width:@availablePercent%"></span></div>
+                    </div>
+                    <div class="dash-progress-item dash-progress-orange">
+                        <div><span>المباع</span><strong>@soldPercent%</strong></div>
+                        <div class="dash-progress-track"><span style="width:@soldPercent%"></span></div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="col-sm-6 col-md-3">
-            <div class="card card-stats card-round">
-                <div class="card-body">
-                    <div class="row align-items-center">
-                        <div class="col-icon">
-                            <div class="icon-big text-center icon-success bubble-shadow-small">
-                                <i class="fas fa-luggage-cart"></i>
-                            </div>
-                        </div>
-                        <div class="col col-stats ms-3 ms-sm-0">
-                            <div class="numbers">
-                                <p class="card-category">المبيعات</p>
-                                <h4 class="card-title">@ViewBag?.solid</h4>
-                            </div>
-                        </div>
-                    </div>
+        </article>
+
+        <article class="card dash-actions-card">
+            <div class="card-header dash-card-heading">
+                <div>
+                    <span class="dash-section-label">وصول سريع</span>
+                    <h2 class="card-title">الإجراءات المتكررة</h2>
                 </div>
             </div>
-        </div>
-        <div class="col-sm-6 col-md-3">
-            <div class="card card-stats card-round">
-                <div class="card-body">
-                    <div class="row align-items-center">
-                        <div class="col-icon">
-                            <div class="icon-big text-center icon-secondary bubble-shadow-small">
-                                <i class="far fa-check-circle"></i>
-                            </div>
-                        </div>
-                        <div class="col col-stats ms-3 ms-sm-0">
-                            <div class="numbers">
-                                <p class="card-category">متاح</p>
-                                <h4 class="card-title">@ViewBag?.Available</h4>
-                            </div>
-                        </div>
-                    </div>
+            <div class="card-body">
+                <div class="dash-quick-grid">
+                    <a asp-controller="Aqar" asp-action="AddAqar" class="dash-shortcut">
+                        <span class="dash-quick-icon dash-quick-blue"><i class="fas fa-home"></i></span>
+                        <span><strong>إضافة عقار</strong><small>نشر عقار جديد</small></span>
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="AllPurchaseRequests" class="dash-shortcut">
+                        <span class="dash-quick-icon dash-quick-green"><i class="fas fa-shopping-cart"></i></span>
+                        <span><strong>طلبات الشراء</strong><small>متابعة العملاء</small></span>
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="AllMarketingRequest" class="dash-shortcut">
+                        <span class="dash-quick-icon dash-quick-orange"><i class="fas fa-bullhorn"></i></span>
+                        <span><strong>طلبات التسويق</strong><small>مراجعة الطلبات</small></span>
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="AdSlides" class="dash-shortcut">
+                        <span class="dash-quick-icon dash-quick-purple"><i class="fas fa-images"></i></span>
+                        <span><strong>سلايدر الرئيسية</strong><small>إدارة صور العرض</small></span>
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="row dashboard-content-grid">
-        <div class="col-md-4">
-            <div class="card card-round">
-                <div class="card-body">
-                    <div class="card-head-row card-tools-still-right">
-                        <div class="card-title">أحدث المستخدمين</div>
-                        <div class="card-tools">
-                            <div class="dropdown">
-                                <button class="btn btn-icon btn-clean me-0"
-                                type="button"
-                                id="dropdownMenuButton"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false">
-                                    <i class="fas fa-ellipsis-h"></i>
-                                </button>
-                                <div class="dropdown-menu"
-                                aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" href="#">Action</a>
-                                    <a class="dropdown-item" href="#">Another action</a>
-                                    <a class="dropdown-item" href="#">Something else here</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-list py-4">
-                       
-                            @if (ViewBag.UsersData != null && ViewBag.UsersData is IEnumerable<dynamic>)
+        </article>
+    </section>
+
+    <section class="dash-data-grid">
+        <article class="card dash-sold-card">
+            <div class="card-header dash-card-heading">
+                <div>
+                    <span class="dash-section-label">آخر التحديثات</span>
+                    <h2 class="card-title">العقارات المباعة مؤخراً</h2>
+                </div>
+                <a asp-controller="Aqar" asp-action="AllAqars" class="dash-text-link">
+                    عرض الكل
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive dash-table-clean">
+                    <table class="table align-items-center">
+                        <thead>
+                            <tr>
+                                <th>رقم العقار</th>
+                                <th>تاريخ الإتمام</th>
+                                <th>السعر النهائي</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model == null || !Model.Any())
                             {
-                                foreach (var item in ViewBag.UsersData)
-                                {
-                                    <div class="item-list">
-                                        <div class="avatar">
-                                            @{
-                                                string userName = item.UserName;
-                                                string shortName = !string.IsNullOrEmpty(userName) && userName.Length >= 2
-                                                ? userName.Substring(0, 2).ToUpper()
-                                                : "?";
-                                            }
-                                            <span class="avatar-title rounded-circle border border-white">@shortName</span>
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="dash-empty-state">
+                                            <i class="fas fa-building"></i>
+                                            <strong>لا توجد عقارات مباعة حتى الآن</strong>
+                                            <span>ستظهر أحدث عمليات البيع هنا تلقائياً.</span>
                                         </div>
-                                        <div class="info-user ms-3">
-                                            <div class="username">@item.UserName</div>
-                                            <div class="status">@item.PhoneNumber</div>
-                                        </div>
-                                        <button class="btn btn-icon btn-link op-8 me-1">
-                                            <i class="far fa-envelope"></i>
-                                        </button>
-                                        <button class="btn btn-icon btn-link btn-danger op-8">
-                                            <i class="fas fa-ban"></i>
-                                        </button>
-                                    </div>
-                                }
+                                    </td>
+                                </tr>
                             }
                             else
                             {
-                                <p class="text-muted">لا يوجد مستخدمين حالياً</p>
-                            }
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="card card-round">
-                <div class="card-header">
-                    <div class="card-head-row card-tools-still-right">
-                        <div class="card-title">العقارات المباعة</div>
-                        <div class="card-tools">
-                            <div class="dropdown">
-                                <button class="btn btn-icon btn-clean me-0"
-                                type="button"
-                                id="dropdownMenuButton"
-                                data-bs-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false">
-                                    <i class="fas fa-ellipsis-h"></i>
-                                </button>
-                                <div class="dropdown-menu"
-                                aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item" href="#">Action</a>
-                                    <a class="dropdown-item" href="#">Another action</a>
-                                    <a class="dropdown-item" href="#">Something else here</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <!-- Projects table -->
-                        <table class="table align-items-center mb-0">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th scope="col">رقم العقار</th>
-                                    <th scope="col" class="text-end">التاريخ</th>
-                                    <th scope="col" class="text-end">السعر</th>
-                                    <th scope="col" class="text-end">الحالة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model == null || !Model.Any())
+                                foreach (var item in Model.Take(7))
                                 {
                                     <tr>
-                                        <td colspan="4" class="text-center text-muted">
-                                            لا يوجد عقارات تم بيعها حتى الان
-                                        </td>
+                                        <td><span class="dash-property-id">#@item.Id</span></td>
+                                        <td>@(item.EndDate?.ToString("dd MMM yyyy") ?? "غير محدد")</td>
+                                        <td><strong class="dash-price">@(item.EndPrice.HasValue ? $"{item.EndPrice.Value:N0} ج.م" : "غير محدد")</strong></td>
+                                        <td><span class="dash-status dash-status-success"><i class="fas fa-check"></i> تم البيع</span></td>
                                     </tr>
                                 }
-                                else
-                                {
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <th scope="row">
-                                                <button class="btn btn-icon btn-round btn-primary btn-sm me-2">
-                                                    <i class="fa fa-check"></i>
-                                                </button>
-                                                @item?.Id
-                                            </th>
-                                            <td class="text-end">@item.EndDate?.ToString("yyyy-MM-dd")</td>
-                                            <td class="text-end"> @(item.EndPrice.HasValue ? item.EndPrice.Value.ToString("N0") : "غير محدد")</td>
-                                            <td class="text-end">
-                                                <span class="badge badge-success">تم البيع</span>
-                                            </td>
-                                        </tr>
-                                    }
-                                }
-                              
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                                @* <tr> *@
-                                @*     <th scope="row"> *@
-                                @*         <button class="btn btn-icon btn-round btn-primary btn-sm me-2"> *@
-                                @*             <i class="fa fa-check"></i> *@
-                                @*         </button> *@
-                                @*         Payment from #10231 *@
-                                @*     </th> *@
-                                @*     <td class="text-end">Mar 19, 2020, 2.45pm</td> *@
-                                @*     <td class="text-end">$250.00</td> *@
-                                @*     <td class="text-end"> *@
-                                @*         <span class="badge badge-success">Completed</span> *@
-                                @*     </td> *@
-                                @* </tr> *@
-                            </tbody>
-                        </table>
-                    </div>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-    </div>
+        </article>
+
+        <article class="card dash-users-card">
+            <div class="card-header dash-card-heading">
+                <div>
+                    <span class="dash-section-label">المجتمع</span>
+                    <h2 class="card-title">أحدث المستخدمين</h2>
+                </div>
+                <a asp-controller="Dashboard" asp-action="UserPermissions" class="dash-icon-link" title="إدارة الصلاحيات">
+                    <i class="fas fa-user-shield"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="dash-user-list">
+                    @if (ViewBag.UsersData != null && ViewBag.UsersData is IEnumerable<dynamic>)
+                    {
+                        foreach (var item in ViewBag.UsersData)
+                        {
+                            var userName = Convert.ToString(item.UserName);
+                            var userEmail = Convert.ToString(item.Email);
+                            var shortName = !string.IsNullOrWhiteSpace(userName)
+                                ? userName.Trim().Substring(0, 1).ToUpperInvariant()
+                                : "?";
+                            <div class="dash-user-row">
+                                <span class="dash-user-avatar">@shortName</span>
+                                <span class="dash-user-details">
+                                    <strong>@(string.IsNullOrWhiteSpace(userName) ? "مستخدم" : userName)</strong>
+                                    <small>@(string.IsNullOrWhiteSpace(userEmail) ? "لا يوجد بريد مسجل" : userEmail)</small>
+                                </span>
+                                <span class="dash-user-state" title="حساب نشط"></span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="dash-empty-state">
+                            <i class="fas fa-users"></i>
+                            <strong>لا يوجد مستخدمون حالياً</strong>
+                        </div>
+                    }
+                </div>
+            </div>
+        </article>
+    </section>
 </div>

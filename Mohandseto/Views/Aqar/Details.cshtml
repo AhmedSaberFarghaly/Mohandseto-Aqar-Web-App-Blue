@@ -20,6 +20,33 @@
     margin-top: 1rem;
     }
 
+    .intro-single {
+        padding: 118px 0 18px;
+    }
+
+    .intro-single .title-single-box {
+        min-height: 0;
+        padding: 10px 18px 10px 0;
+        border-right: 4px solid #2a6bc1;
+        border-left: 0 !important;
+        border-radius: 0 12px 12px 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(42, 107, 193, .055) 100%);
+    }
+
+    .intro-single .title-single-box .title-single {
+        margin-bottom: 5px;
+        color: #102e56;
+        font-family: 'Tajawal', 'Cairo', Arial, sans-serif !important;
+        font-size: clamp(1.55rem, 2.15vw, 1.92rem);
+        font-weight: 800;
+        line-height: 1.22;
+        letter-spacing: -.025em;
+    }
+
+    .intro-single .color-text-a {
+        font-size: .84rem;
+    }
+
     @@media (max-width: 768px) {
     .apply-button-container .btn {
     width: 100%;
@@ -30,27 +57,29 @@
     .property-media-gallery {
         direction: rtl;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 220px;
-        gap: 18px;
-        margin-bottom: 34px;
+        grid-template-columns: minmax(0, 1fr) 116px;
+        gap: 12px;
+        margin-bottom: 26px;
     }
 
     .property-media-main {
         position: relative;
         overflow: hidden;
-        min-height: 520px;
-        border-radius: 10px;
+        height: 430px;
+        min-height: 0;
+        border-radius: 20px;
         background: #071a34;
-        box-shadow: 0 24px 60px rgba(8, 42, 93, .16);
+        box-shadow: 0 20px 48px rgba(8, 42, 93, .15);
     }
 
     .property-media-main img {
         width: 100%;
         height: 100%;
-        min-height: 520px;
-        object-fit: cover;
+        min-height: 0;
+        object-fit: contain;
+        object-position: center;
         display: block;
-        transition: opacity .22s ease;
+        transition: opacity .16s ease;
     }
 
     .property-media-main.is-changing img {
@@ -75,56 +104,66 @@
     }
 
     .property-media-chip {
-        top: 20px;
-        right: 20px;
+        top: 14px;
+        right: 14px;
         display: inline-flex;
-        gap: 10px;
+        gap: 7px;
     }
 
     .property-media-chip span {
-        min-width: 86px;
-        padding: 12px 18px;
-        border-radius: 8px;
-        background: #1d6ed0;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 999px;
+        background: rgba(12, 42, 80, .72);
         color: #fff;
         text-align: center;
+        font-size: .76rem;
         font-weight: 800;
-        box-shadow: 0 12px 26px rgba(29, 110, 208, .28);
+        box-shadow: 0 8px 20px rgba(7, 26, 52, .18);
+        backdrop-filter: blur(8px);
     }
 
     .property-media-count {
-        right: 28px;
-        bottom: 24px;
+        right: 18px;
+        bottom: 16px;
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 999px;
         color: #fff;
-        font-size: 24px;
-        font-weight: 700;
+        background: rgba(7, 26, 52, .56);
+        font-size: .76rem;
+        font-weight: 800;
+        backdrop-filter: blur(7px);
     }
 
     .property-media-expand {
-        top: 22px;
-        left: 22px;
-        width: 54px;
-        height: 54px;
+        top: 14px;
+        left: 14px;
+        width: 42px;
+        height: 42px;
         border: 1px solid rgba(255,255,255,.48);
         border-radius: 50%;
-        background: rgba(7, 26, 52, .34);
+        background: rgba(7, 26, 52, .52);
         color: #fff;
-        font-size: 20px;
+        font-size: 15px;
         cursor: pointer;
+        backdrop-filter: blur(7px);
     }
 
     .property-media-arrow {
         top: 50%;
-        width: 64px;
-        height: 64px;
+        width: 46px;
+        height: 46px;
         border: 1px solid rgba(255,255,255,.28);
         border-radius: 50%;
-        background: rgba(7, 26, 52, .42);
+        background: rgba(7, 26, 52, .56);
         color: #fff;
-        font-size: 28px;
+        font-size: 21px;
         transform: translateY(-50%);
         cursor: pointer;
         transition: background .18s ease, transform .18s ease;
+        backdrop-filter: blur(7px);
     }
 
     .property-media-arrow:hover {
@@ -133,48 +172,54 @@
     }
 
     .property-media-arrow.prev {
-        right: 28px;
+        right: 16px;
     }
 
     .property-media-arrow.next {
-        left: 28px;
+        left: 16px;
     }
 
     .property-media-thumbs {
         display: grid;
         align-content: start;
-        gap: 14px;
+        gap: 9px;
+        max-height: 430px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 2px 2px 2px 5px;
+        scrollbar-color: #b8cce7 transparent;
+        scrollbar-width: thin;
     }
 
     .property-media-thumb {
         width: 100%;
         padding: 0;
-        border: 2px solid transparent;
-        border-radius: 8px;
+        border: 2px solid #fff;
+        border-radius: 12px;
         background: #fff;
         cursor: pointer;
         text-align: right;
         overflow: hidden;
-        box-shadow: 0 12px 28px rgba(8, 42, 93, .10);
+        opacity: .72;
+        box-shadow: 0 8px 18px rgba(8, 42, 93, .09);
+        transition: opacity .18s ease, border-color .18s ease, transform .18s ease;
     }
 
     .property-media-thumb.is-active {
         border-color: #1d6ed0;
+        opacity: 1;
+        transform: translateX(2px);
     }
 
     .property-media-thumb img {
         width: 100%;
-        aspect-ratio: 16 / 10;
+        height: 72px;
         object-fit: cover;
         display: block;
     }
 
     .property-media-thumb span {
-        display: block;
-        padding: 10px 12px;
-        color: #284267;
-        font-weight: 700;
-        line-height: 1.4;
+        display: none;
     }
 
     .property-media-empty {
@@ -231,20 +276,32 @@
 
         .property-media-main,
         .property-media-main img {
-            min-height: 430px;
+            height: 380px;
+            min-height: 0;
         }
 
         .property-media-thumbs {
             grid-template-columns: repeat(4, minmax(160px, 1fr));
+            max-height: none;
             overflow-x: auto;
+            overflow-y: hidden;
             padding-bottom: 6px;
+        }
+
+        .property-media-thumb img {
+            height: 86px;
         }
     }
 
     @@media (max-width: 575.98px) {
+        .intro-single {
+            padding: 96px 0 12px;
+        }
+
         .property-media-main,
         .property-media-main img {
-            min-height: 300px;
+            height: 265px;
+            min-height: 0;
         }
 
         .property-media-chip span {
@@ -274,7 +331,11 @@
         }
 
         .property-media-thumbs {
-            grid-template-columns: repeat(3, minmax(138px, 1fr));
+            grid-template-columns: repeat(3, minmax(105px, 1fr));
+        }
+
+        .property-media-thumb img {
+            height: 68px;
         }
     }
 
@@ -287,51 +348,981 @@
             margin-bottom: 1rem;
         }
 
-    .property-video-placeholder {
-        border: 1px solid #e6e6e6;
-        border-radius: 8px;
-        padding: 1rem;
-        background: #f8f9fa;
+    .property-overview-section {
+        direction: rtl;
+        margin-top: 12px;
+        padding: 26px;
+        border: 1px solid #e1eaf6;
+        border-radius: 20px;
+        background:
+            radial-gradient(circle at 92% 5%, rgba(42, 107, 193, .10), transparent 30%),
+            linear-gradient(180deg, #f8fbff 0%, #f3f7fc 100%);
+    }
+
+    .property-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .property-kpi {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding: 17px 18px;
+        border: 1px solid #e2eaf5;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 10px 28px rgba(14, 58, 113, .06);
+    }
+
+    .property-kpi-icon,
+    .property-panel-icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        color: #1d6ed0;
+        background: #eaf3ff;
+    }
+
+    .property-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-size: 1.15rem;
+    }
+
+    .property-kpi-copy {
+        min-width: 0;
+    }
+
+    .property-kpi-label {
+        display: block;
+        margin-bottom: 4px;
+        color: #70809a;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .property-kpi-value {
+        display: block;
+        overflow: hidden;
+        color: #102e56;
+        font-size: 1.05rem;
+        font-weight: 900;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .property-kpi-price .property-kpi-value {
+        color: #1d6ed0;
+    }
+
+    .property-content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .property-details-panel,
+    .property-facts-panel {
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid #e1e9f4;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 14px 36px rgba(14, 58, 113, .06);
+    }
+
+    .property-panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 18px;
+    }
+
+    .property-panel-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 1.15rem;
+    }
+
+    .property-panel-heading h2 {
+        margin: 0 0 3px;
+        color: #102e56;
+        font-size: 1.32rem;
+        font-weight: 900;
+    }
+
+    .property-panel-heading p {
+        margin: 0;
+        color: #7a889d;
+        font-size: .87rem;
+    }
+
+    .property-description-box {
+        padding: 18px 20px;
+        border-right: 4px solid #2a6bc1;
+        border-radius: 12px;
+        background: #f7faff;
+        color: #40516b;
+        font-size: 1rem;
+        line-height: 1.95;
+        overflow-wrap: anywhere;
+    }
+
+    .property-description-box > :last-child {
+        margin-bottom: 0;
+    }
+
+    .property-description-empty {
+        margin: 0;
+        color: #7a889d;
+    }
+
+    .property-features {
+        margin-top: 22px;
+    }
+
+    .property-subheading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 13px;
+        color: #102e56;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .property-subheading i {
+        color: #2a6bc1;
+    }
+
+    .property-feature-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .property-feature-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid #d6e6fb;
+        border-radius: 999px;
+        background: #f1f7ff;
+        color: #264a76;
+        font-size: .9rem;
+        font-weight: 800;
+    }
+
+    .property-feature-chip i {
+        color: #2da76c;
+    }
+
+    .property-location-preview {
+        margin-top: 22px;
+    }
+
+    .property-location-preview a {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        border: 1px solid #dce7f4;
+        border-radius: 13px;
+        background: #eef4fb;
+    }
+
+    .property-location-preview img {
+        display: block;
+        width: 100%;
+        height: 250px;
+        object-fit: contain;
+        transition: transform .25s ease;
+    }
+
+    .property-location-preview a:hover img {
+        transform: scale(1.015);
+    }
+
+    .property-location-preview span {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        padding: 8px 11px;
+        border-radius: 9px;
+        background: rgba(12, 43, 82, .86);
+        color: #fff;
+        font-size: .82rem;
+        font-weight: 800;
+    }
+
+    .property-facts-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .property-fact {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0;
+        padding: 11px 12px;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    .property-fact dt,
+    .property-fact dd {
+        margin: 0;
+        line-height: 1.45;
+    }
+
+    .property-fact dt {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #53647c;
+        font-size: .88rem;
+        font-weight: 800;
+    }
+
+    .property-fact dt i {
+        width: 18px;
+        color: #2a6bc1;
         text-align: center;
     }
 
-    .property-video-placeholder video {
+    .property-fact dd {
+        max-width: 55%;
+        color: #102e56;
+        font-size: .9rem;
+        font-weight: 900;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .property-media-tabs {
+        margin-top: 1.5rem;
+        overflow: hidden;
+        border: 1px solid #dce8f7;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 24px 60px rgba(8, 42, 93, .11);
+    }
+
+    .property-media-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 16px 20px;
+        background: linear-gradient(135deg, #f7faff 0%, #fff 72%);
+        border-bottom: 1px solid #e6eef8;
+    }
+
+    .property-media-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .property-media-heading-icon {
+        display: grid;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 15px;
+        color: #fff;
+        background: linear-gradient(145deg, #347bd3, #174d91);
+        box-shadow: 0 10px 22px rgba(42, 107, 193, .24);
+        font-size: 1.05rem;
+    }
+
+    .property-media-eyebrow {
+        display: block;
+        margin-bottom: 3px;
+        color: #2a6bc1;
+        font-size: .72rem;
+        font-weight: 900;
+        letter-spacing: .04em;
+    }
+
+    .property-media-title {
+        margin: 0;
+        color: #102e56;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .property-media-subtitle {
+        margin: 3px 0 0;
+        color: #6d7e95;
+        font-size: .76rem;
+    }
+
+    .property-media-tabs .nav-pills {
+        gap: .5rem;
+        flex-wrap: nowrap;
+        margin: 0 !important;
+        padding: 5px;
+        border-radius: 13px;
+        background: #edf3fb;
+    }
+
+    .property-media-tabs .nav-pills .nav-link {
+        display: inline-flex !important;
+        min-width: 122px;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border: 1px solid #d9e5f3 !important;
+        border-radius: 9px;
+        color: #40546f !important;
+        background: #fff !important;
+        font-family: 'Cairo', Arial, sans-serif !important;
+        font-size: .84rem;
+        font-weight: 900;
+        line-height: 1.35;
+        text-align: center;
+        white-space: nowrap;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: .2s ease;
+    }
+
+    .property-media-tabs .nav-pills .nav-link i {
+        display: inline-block !important;
+        margin: 0;
+        color: inherit !important;
+        font-size: .92rem;
+        opacity: 1 !important;
+    }
+
+    .property-media-tabs .nav-pills .nav-link .property-media-tab-label {
+        display: inline-block !important;
+        color: inherit !important;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .property-media-tabs .nav-pills .nav-link.active {
+        border-color: #2a6bc1 !important;
+        color: #fff !important;
+        background: #2a6bc1 !important;
+        box-shadow: 0 7px 16px rgba(42, 107, 193, .22);
+    }
+
+    .property-media-tabs .nav-pills .nav-link.active::after {
+        display: none !important;
+    }
+
+    .property-media-body {
+        padding: 12px;
+    }
+
+    .property-video-placeholder {
+        position: relative;
+        overflow: hidden;
+        min-height: 220px;
+        border-radius: 15px;
+        background: #071728;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .property-video-cover[hidden],
+    .property-video-placeholder video[hidden],
+    .property-video-error[hidden] {
+        display: none !important;
+    }
+
+    .property-video-cover {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 16px 20px;
+        text-align: center;
+        background:
+            radial-gradient(circle at 20% 15%, rgba(55, 132, 224, .42), transparent 32%),
+            linear-gradient(145deg, rgba(4, 23, 44, .73), rgba(3, 18, 34, .94));
+    }
+
+    .property-video-cover-image {
+        position: absolute;
+        z-index: -2;
+        inset: 0;
         width: 100%;
-        min-height: 360px;
+        height: 100%;
+        object-fit: cover;
+        opacity: .46;
+        filter: saturate(.88);
+        transform: scale(1.02);
+    }
+
+    .property-video-cover::after {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        content: "";
+        background: linear-gradient(180deg, rgba(3, 18, 34, .08), rgba(3, 18, 34, .72));
+    }
+
+    .property-video-cover-content {
+        max-width: 510px;
+        color: #fff;
+    }
+
+    .property-video-play {
+        display: inline-flex;
+        width: auto;
+        height: 46px;
+        margin-bottom: 10px;
+        padding: 0 20px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid #fff;
+        border-radius: 999px;
+        color: #12437d;
+        background: #fff;
+        box-shadow: 0 9px 25px rgba(0, 0, 0, .24);
+        font-size: .84rem;
+        font-weight: 900;
+        cursor: pointer;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .property-video-play:hover,
+    .property-video-play:focus {
+        color: #12437d;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 29px rgba(0, 0, 0, .28);
+        outline: none;
+    }
+
+    .property-video-play i {
+        margin: 0;
+        font-size: .78rem;
+    }
+
+    .property-video-cover h4 {
+        margin: 0 0 5px;
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .property-video-cover p {
+        margin: 0;
+        color: rgba(255, 255, 255, .82);
+        font-size: .76rem;
+        line-height: 1.65;
+    }
+
+    .property-video-placeholder video {
+        display: block;
+        width: 100%;
+        height: 220px;
         object-fit: contain;
-        background: #000;
-        border-radius: 8px;
+        background: #02070d;
+    }
+
+    .property-video-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 9px 14px;
+        color: #c7d7ea;
+        background: #0c2037;
+    }
+
+    .property-video-toolbar span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .property-video-toolbar a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-size: .8rem;
+        font-weight: 900;
+    }
+
+    .property-video-error {
+        margin: 14px;
+        padding: 12px 15px;
+        border-radius: 10px;
+        color: #842029;
+        background: #f8d7da;
+        font-size: .84rem;
+    }
+
+    .property-location-image {
+        display: block;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #f3f6fa;
+    }
+
+    .property-location-image img {
+        display: block;
+        width: 100%;
+        max-height: 620px;
+        object-fit: contain;
+    }
+
+    .inspection-booking-shell {
+        display: grid;
+        grid-template-columns: minmax(280px, .78fr) minmax(0, 1.45fr);
+        overflow: hidden;
+        border: 1px solid #dce8f7;
+        border-radius: 26px;
+        background: #fff;
+        box-shadow: 0 24px 65px rgba(8, 42, 93, .12);
+    }
+
+    .inspection-booking-aside {
+        position: relative;
+        overflow: hidden;
+        padding: 34px 30px;
+        color: #fff;
+        background:
+            radial-gradient(circle at 12% 15%, rgba(83, 159, 247, .38), transparent 28%),
+            linear-gradient(145deg, #0a284c 0%, #174f91 100%);
+    }
+
+    .inspection-booking-aside::after {
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        left: -90px;
+        bottom: -100px;
+        border: 38px solid rgba(255, 255, 255, .055);
+        border-radius: 50%;
+        content: "";
+    }
+
+    .inspection-booking-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        padding: 8px 12px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(255, 255, 255, .1);
+        font-size: .76rem;
+        font-weight: 900;
+    }
+
+    .inspection-booking-aside h3 {
+        margin: 0 0 12px;
+        color: #fff;
+        font-size: 1.55rem;
+        font-weight: 900;
+        line-height: 1.35;
+    }
+
+    .inspection-booking-aside > p {
+        margin: 0;
+        color: rgba(255, 255, 255, .76);
+        font-size: .88rem;
+        line-height: 1.8;
+    }
+
+    .inspection-steps {
+        display: grid;
+        gap: 16px;
+        margin: 30px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .inspection-step {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .inspection-step-icon {
+        display: grid;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, .2);
+        border-radius: 12px;
+        color: #fff;
+        background: rgba(255, 255, 255, .11);
+    }
+
+    .inspection-step-copy strong {
+        display: block;
+        margin-bottom: 2px;
+        color: #fff;
+        font-size: .84rem;
+    }
+
+    .inspection-step-copy span {
+        display: block;
+        color: rgba(255, 255, 255, .64);
+        font-size: .72rem;
+    }
+
+    .inspection-booking-form-panel {
+        padding: 34px;
+        background: linear-gradient(180deg, #fff, #fbfdff);
+    }
+
+    .inspection-form-heading {
+        margin-bottom: 24px;
+    }
+
+    .inspection-form-heading h4 {
+        margin: 0 0 6px;
+        color: #102e56;
+        font-size: 1.2rem;
+        font-weight: 900;
+    }
+
+    .inspection-form-heading p {
+        margin: 0;
+        color: #728198;
+        font-size: .84rem;
+    }
+
+    .inspection-booking-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .inspection-field {
+        margin: 0;
+    }
+
+    .inspection-field-wide {
+        grid-column: 1 / -1;
+    }
+
+    .inspection-field label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 8px;
+        color: #263d5c;
+        font-size: .81rem;
+        font-weight: 900;
+    }
+
+    .inspection-field label i {
+        width: 17px;
+        color: #2a6bc1;
+        text-align: center;
+    }
+
+    .inspection-field .form-control {
+        height: 52px;
+        padding: 11px 14px;
+        border: 1px solid #d9e4f1;
+        border-radius: 12px;
+        color: #1b3557;
+        background: #fff;
+        box-shadow: none;
+        font-size: .88rem;
+        transition: .2s ease;
+    }
+
+    .inspection-field textarea.form-control {
+        height: 94px;
+        resize: vertical;
+    }
+
+    .inspection-field .form-control:focus {
+        border-color: #5592d9;
+        box-shadow: 0 0 0 4px rgba(42, 107, 193, .09);
+    }
+
+    .inspection-booking-alert {
+        grid-column: 1 / -1;
+        margin: 0;
+        border: 0;
+        border-radius: 12px;
+        font-size: .86rem;
+    }
+
+    .inspection-submit {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 3px;
+        padding: 10px 11px 10px 18px;
+        border: 0;
+        border-radius: 14px;
+        color: #fff;
+        background: linear-gradient(135deg, #2a6bc1, #174d91);
+        box-shadow: 0 13px 25px rgba(42, 107, 193, .22);
+        cursor: pointer;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .inspection-submit:hover,
+    .inspection-submit:focus {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 17px 30px rgba(42, 107, 193, .27);
+        outline: none;
+    }
+
+    .inspection-submit-copy {
+        text-align: right;
+    }
+
+    .inspection-submit-copy strong,
+    .inspection-submit-copy small {
+        display: block;
+    }
+
+    .inspection-submit-copy strong {
+        margin-bottom: 2px;
+        font-size: .92rem;
+    }
+
+    .inspection-submit-copy small {
+        color: rgba(255, 255, 255, .72);
+        font-size: .7rem;
+    }
+
+    .inspection-submit-icon {
+        display: grid;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 11px;
+        color: #174d91;
+        background: #fff;
+    }
+
+    @@media (max-width: 991.98px) {
+        .property-overview-section {
+            padding: 20px;
+        }
+
+        .property-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .property-content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .property-facts-panel {
+            order: -1;
+        }
+
+        .inspection-booking-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .inspection-booking-aside {
+            padding: 28px;
+        }
+
+        .inspection-steps {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .inspection-step {
+            align-items: flex-start;
+        }
     }
 
     @@media (max-width: 767.98px) {
+        .property-overview-section {
+            margin-right: -5px;
+            margin-left: -5px;
+            padding: 14px;
+            border-radius: 14px;
+        }
+
+        .property-kpis {
+            gap: 9px;
+        }
+
+        .property-kpi {
+            gap: 9px;
+            padding: 13px 11px;
+        }
+
+        .property-kpi-icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        .property-kpi-value {
+            font-size: .92rem;
+        }
+
+        .property-details-panel,
+        .property-facts-panel {
+            padding: 17px;
+            border-radius: 13px;
+        }
+
+        .property-location-preview img {
+            height: 210px;
+        }
+
+        .property-media-tabs {
+            border-radius: 17px;
+        }
+
+        .property-media-header {
+            align-items: stretch;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .property-media-tabs .nav-pills,
+        .property-media-tabs .nav-item {
+            width: 100%;
+        }
+
+        .property-media-tabs .nav-pills .nav-link {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .property-media-body {
+            padding: 10px;
+        }
+
         .property-video-placeholder {
-            margin-left: calc(50% - 50vw);
-            margin-right: calc(50% - 50vw);
-            border-radius: 0;
-            border-left: 0;
-            border-right: 0;
-            padding: .75rem;
+            min-height: 200px;
+            border-radius: 13px;
         }
 
         .property-video-placeholder video {
-            min-height: 58vh;
+            height: 200px;
+        }
+
+        .property-video-play {
+            width: auto;
+            height: 44px;
+        }
+
+        .property-video-toolbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .inspection-booking-shell {
+            margin-right: -5px;
+            margin-left: -5px;
+            border-radius: 18px;
+        }
+
+        .inspection-booking-aside,
+        .inspection-booking-form-panel {
+            padding: 23px 19px;
+        }
+
+        .inspection-steps {
+            grid-template-columns: 1fr;
+            margin-top: 23px;
+        }
+
+        .inspection-booking-form {
+            grid-template-columns: 1fr;
+        }
+
+        .inspection-field-wide,
+        .inspection-booking-alert,
+        .inspection-submit {
+            grid-column: auto;
+        }
+    }
+
+    @@media (max-width: 420px) {
+        .property-kpi {
+            align-items: flex-start;
+        }
+
+        .property-kpi-icon {
+            display: none;
+        }
+
+        .property-fact {
+            align-items: flex-start;
         }
     }
 </style>
 
 @model Aqar
 @{
-    var galleryImages = new[]
+    var galleryImages = Model.CatalogImages.Any()
+        ? Model.CatalogImages
+        : new[]
+        {
+            Model.Image1,
+            Model.Image2,
+            Model.Image3,
+            Model.Image4,
+            Model.Image5,
+            Model.Image6,
+            Model.Image7,
+            Model.Image8
+        }.Where(image => !string.IsNullOrWhiteSpace(image)).Select(image => image!).ToList();
+    var videoUrl = string.IsNullOrWhiteSpace(Model.VideoFile)
+        ? string.Empty
+        : Model.VideoFile.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? Model.VideoFile
+            : Url.Content("~/" + Model.VideoFile.TrimStart('~', '/'));
+    var videoMime = System.IO.Path.GetExtension(videoUrl).ToLowerInvariant() switch
     {
-        Model.Image1,
-        Model.Image2,
-        Model.Image3,
-        Model.Image4,
-        Model.Image5,
-        Model.Image6,
-        Model.Image7,
-        Model.Image8
-    }.Where(image => !string.IsNullOrWhiteSpace(image)).ToList();
+        ".mov" => "video/quicktime",
+        ".webm" => "video/webm",
+        ".ogg" or ".ogv" => "video/ogg",
+        _ => "video/mp4"
+    };
+    var videoPoster = galleryImages.FirstOrDefault();
+    var displayPrice = Model.Price > 0 ? Model.Price : Model.MeterPrice.GetValueOrDefault();
+    var hasVideo = !string.IsNullOrWhiteSpace(Model.VideoFile);
+    var hasLocationImage = !string.IsNullOrWhiteSpace(Model.CatalogLocationImageUrl);
+    var benefitItems = (Model.Benefit ?? string.Empty)
+        .Split(new[] { "✅", "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(item => item.Trim())
+        .Where(item => !string.IsNullOrWhiteSpace(item))
+        .ToList();
 }
 <!--/ Intro Single star /-->
 <section class="intro-single">
@@ -339,7 +1330,7 @@
         <div class="row">
             <div class="col-md-12 col-lg-8">
                 <div class="title-single-box">
-                    <h1 class="title-single">تفاصيل العقار</h1>
+                    <h1 class="title-single">@(string.IsNullOrWhiteSpace(Model.CatalogTitle) ? "تفاصيل العقار" : Model.CatalogTitle)</h1>
                     <span class="color-text-a">@Model.Region</span>
                 </div>
             </div>
@@ -356,7 +1347,7 @@
             <div class="col-sm-12">
                 @if (galleryImages.Any())
                 {
-                    <div class="property-media-gallery" data-property-gallery data-auto-ms="4500">
+                    <div class="property-media-gallery" data-property-gallery data-auto-ms="3000">
                         <div class="property-media-main" data-gallery-main>
                             <img src="@galleryImages[0]" alt="صورة العقار الرئيسية" fetchpriority="high" decoding="async" width="1200" height="760" data-gallery-image>
                             <div class="property-media-chip">
@@ -492,186 +1483,325 @@
 
            
                 <!--********************************************************************************-->
-                <div class="row justify-content-between">
-                    <div class="col-md-5 col-lg-4">
-                        <div class="property-price d-flex justify-content-center foo">
-                            <div class="card-header-c d-flex">
-                                <div class="card-box-ico">
-                                    <span class="ion-money">L.E</span>
-                                </div>
-                                <div class="card-title-c align-self-center">
-                                    <h5 class="title-c">@Model.MeterPrice</h5>
-                                </div>
+                <section class="property-overview-section" aria-label="تفاصيل العقار">
+                    <div class="property-kpis">
+                        <div class="property-kpi property-kpi-price">
+                            <span class="property-kpi-icon" aria-hidden="true"><i class="fa fa-money"></i></span>
+                            <div class="property-kpi-copy">
+                                <span class="property-kpi-label">السعر</span>
+                                <strong class="property-kpi-value" dir="ltr">@displayPrice.ToString("N0") ج.م</strong>
                             </div>
                         </div>
-                        <div class="property-summary">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <div class="title-box-d section-t4">
-                                        <h3 class="title-d">نظرة عامة للتفاصيل</h3>
-                                    </div>
-                                </div>
+                        <div class="property-kpi">
+                            <span class="property-kpi-icon" aria-hidden="true"><i class="fa fa-columns"></i></span>
+                            <div class="property-kpi-copy">
+                                <span class="property-kpi-label">المساحة</span>
+                                <strong class="property-kpi-value">@Model.Area م<sup>2</sup></strong>
                             </div>
-                            <div class="summary-list" dir="rtl">
-                                <ul class="list">
-                                    <li class="d-flex justify-content-between">
-                                        <strong>رقم العقار:</strong>
-                                        <span>@Model.Id</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>الموقع:</strong>
-                                        <span>@Model.Region</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>المنطقة:</strong>
-                                        <span>@Model.Region</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>نوع العقار:</strong>
-                                        <span>@Model.TypesOfAqar?.Name</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>الحالة:</strong>
-                                        <span>@Model.state?.Name</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>نوع العرض:</strong>
-                                        <span>@Model.offerType?.Name</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>المساحة:</strong>
-                                        <span>
-                                            @Model.Area م
-                                            <sup>2</sup>
-                                        </span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>عدد الغرف:</strong>
-                                        <span>@Model.NoOfRooms</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>عدد الحمامات:</strong>
-                                        <span>@Model.NOOfBaths</span>
-                                    </li>
-                                    <li class="d-flex justify-content-between">
-                                        <strong>عدد الصالات:</strong>
-                                        <span>@Model.NoOfHalls</span>
-                                    </li>
-                                </ul>
+                        </div>
+                        <div class="property-kpi">
+                            <span class="property-kpi-icon" aria-hidden="true"><i class="fa fa-bed"></i></span>
+                            <div class="property-kpi-copy">
+                                <span class="property-kpi-label">غرف النوم</span>
+                                <strong class="property-kpi-value">@Model.NoOfRooms غرف</strong>
+                            </div>
+                        </div>
+                        <div class="property-kpi">
+                            <span class="property-kpi-icon" aria-hidden="true"><i class="fa fa-bath"></i></span>
+                            <div class="property-kpi-copy">
+                                <span class="property-kpi-label">الحمامات</span>
+                                <strong class="property-kpi-value">@Model.NOOfBaths حمام</strong>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-7 col-lg-7 section-md-t3" dir="rtl">
-                        <div class="row" >
-                            <div class="col-sm-12">
-                                <div class="title-box-d">
-                                    <h3 class="title-d">تفاصيل العقار</h3>
+
+                    <div class="property-content-grid">
+                        <article class="property-details-panel">
+                            <header class="property-panel-heading">
+                                <span class="property-panel-icon" aria-hidden="true"><i class="fa fa-align-right"></i></span>
+                                <div>
+                                    <h2>تفاصيل العقار</h2>
+                                    <p>الوصف والمميزات وصورة الموقع</p>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="property-description">
-                            @* <p class="description color-text-a"> *@
-                                @* Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Donec velit *@
-                                @* neque, auctor sit amet *@
-                                @* aliquam vel, ullamcorper sit amet ligula. Cras ultricies ligula sed magna dictum porta. *@
-                                @* Curabitur aliquet quam id dui posuere blandit. Mauris blandit aliquet elit, eget tincidunt *@
-                                @* nibh pulvinar quam id dui posuere blandit. *@
-                                <div class="form-control bg-light p-3" style="height:auto;">
+                            </header>
+
+                            <div class="property-description-box">
+                                @if (string.IsNullOrWhiteSpace(Model.Description))
+                                {
+                                    <p class="property-description-empty">لم تتم إضافة وصف تفصيلي لهذا العقار بعد.</p>
+                                }
+                                else
+                                {
                                     @Html.Raw(Model.Description)
+                                }
+                            </div>
+
+                            @if (benefitItems.Any())
+                            {
+                                <section class="property-features" aria-labelledby="property-features-title">
+                                    <h3 class="property-subheading" id="property-features-title">
+                                        <i class="fa fa-star" aria-hidden="true"></i>
+                                        مميزات العقار
+                                    </h3>
+                                    <div class="property-feature-chips">
+                                        @foreach (var feature in benefitItems)
+                                        {
+                                            <span class="property-feature-chip">
+                                                <i class="fa fa-check-circle" aria-hidden="true"></i>
+                                                @feature
+                                            </span>
+                                        }
+                                    </div>
+                                </section>
+                            }
+
+                            @if (hasLocationImage)
+                            {
+                                <section class="property-location-preview" aria-labelledby="property-location-preview-title">
+                                    <h3 class="property-subheading" id="property-location-preview-title">
+                                        <i class="fa fa-map-marker" aria-hidden="true"></i>
+                                        صورة موقع العقار
+                                    </h3>
+                                    <a href="@Model.CatalogLocationImageUrl" target="_blank" rel="noopener" title="فتح صورة الموقع بالحجم الكامل">
+                                        <img src="@Model.CatalogLocationImageUrl" alt="صورة موقع العقار" loading="lazy" decoding="async" width="1000" height="600">
+                                        <span><i class="fa fa-expand" aria-hidden="true"></i> عرض بالحجم الكامل</span>
+                                    </a>
+                                </section>
+                            }
+                        </article>
+
+                        <aside class="property-facts-panel">
+                            <header class="property-panel-heading">
+                                <span class="property-panel-icon" aria-hidden="true"><i class="fa fa-building-o"></i></span>
+                                <div>
+                                    <h2>نظرة عامة</h2>
+                                    <p>أهم بيانات العقار</p>
                                 </div>
-                            @* </p> *@
-                            <p class="description color-text-a no-margin">
-                                @* Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem. Donec rutrum congue leo eget *@
-                                @* malesuada. Quisque velit nisi, *@
-                                @* pretium ut lacinia in, elementum id enim. Donec sollicitudin molestie malesuada. *@
-                            </p>
+                            </header>
+
+                            <dl class="property-facts-list">
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-hashtag" aria-hidden="true"></i> رقم العقار</dt>
+                                    <dd>@Model.NoOfAqar</dd>
+                                </div>
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-map-marker" aria-hidden="true"></i> المنطقة</dt>
+                                    <dd>@(string.IsNullOrWhiteSpace(Model.Region) ? "غير محددة" : Model.Region)</dd>
+                                </div>
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-home" aria-hidden="true"></i> نوع العقار</dt>
+                                    <dd>@(string.IsNullOrWhiteSpace(Model.TypesOfAqar?.Name) ? "غير محدد" : Model.TypesOfAqar.Name)</dd>
+                                </div>
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-tag" aria-hidden="true"></i> نوع العرض</dt>
+                                    <dd>@(string.IsNullOrWhiteSpace(Model.offerType?.Name) ? "غير محدد" : Model.offerType.Name)</dd>
+                                </div>
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-info-circle" aria-hidden="true"></i> الحالة</dt>
+                                    <dd>@(string.IsNullOrWhiteSpace(Model.state?.Name) ? "غير محددة" : Model.state.Name)</dd>
+                                </div>
+                                @if (Model.MeterPrice.GetValueOrDefault() > 0)
+                                {
+                                    <div class="property-fact">
+                                        <dt><i class="fa fa-calculator" aria-hidden="true"></i> سعر المتر</dt>
+                                        <dd>@Model.MeterPrice.GetValueOrDefault().ToString("N0") ج.م</dd>
+                                    </div>
+                                }
+                                <div class="property-fact">
+                                    <dt><i class="fa fa-television" aria-hidden="true"></i> الصالات</dt>
+                                    <dd>@Model.NoOfHalls</dd>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(Model.partners?.Name))
+                                {
+                                    <div class="property-fact">
+                                        <dt><i class="fa fa-handshake-o" aria-hidden="true"></i> المالك / الشريك</dt>
+                                        <dd>@Model.partners.Name</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </aside>
+                    </div>
+                </section>
+            </div>
+            @if (hasVideo || hasLocationImage)
+            {
+                <div class="col-12">
+                    <div class="property-media-tabs">
+                        <div class="property-media-header">
+                            <div class="property-media-heading">
+                                <span class="property-media-heading-icon" aria-hidden="true">
+                                    <i class="fa fa-play"></i>
+                                </span>
+                                <div>
+                                    <span class="property-media-eyebrow">جولة داخل العقار</span>
+                                    <h3 class="property-media-title">شاهد التفاصيل وكأنك في الموقع</h3>
+                                    <p class="property-media-subtitle">فيديو العقار وصورة الموقع في مكان واحد.</p>
+                                </div>
+                            </div>
+                            <ul class="nav nav-pills-a nav-pills" id="property-media-tabs" role="tablist">
+                                @if (hasVideo)
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link active" id="property-video-tab" data-toggle="pill" href="#property-video" role="tab"
+                                           aria-controls="property-video" aria-selected="true">
+                                            <i class="fa fa-play-circle" aria-hidden="true"></i>
+                                            <span class="property-media-tab-label">مشاهدة الفيديو</span>
+                                        </a>
+                                    </li>
+                                }
+                                @if (hasLocationImage)
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link @(!hasVideo ? "active" : "")" id="property-location-tab" data-toggle="pill" href="#property-location" role="tab"
+                                           aria-controls="property-location" aria-selected="@(!hasVideo ? "true" : "false")">
+                                            <i class="fa fa-map-marker" aria-hidden="true"></i>
+                                            <span class="property-media-tab-label">صورة الموقع</span>
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
                         </div>
-                        @* <div class="row section-t3"> *@
-                        @*     <div class="col-sm-12"> *@
-                        @*         <div class="title-box-d"> *@
-                        @*             <h3 class="title-d">ط§ظ„ظ…ظ…ظٹط²ط§طھ</h3> *@
-                        @*         </div> *@
-                        @*     </div> *@
-                        @* </div> *@
-                        @* <div class="amenities-list color-text-a"> *@
-                        @*     <ul class="list-a no-margin"> *@
-                        @*         <li>Balcony</li> *@
-                        @*         <li>Outdoor Kitchen</li> *@
-                        @*         <li>Cable Tv</li> *@
-                        @*         <li>Deck</li> *@
-                        @*         <li>Tennis Courts</li> *@
-                        @*         <li>Internet</li> *@
-                        @*         <li>Parking</li> *@
-                        @*         <li>Sun Room</li> *@
-                        @*         <li>Concrete Flooring</li> *@
-                        @*     </ul> *@
-                        @* </div> *@
+                        <div class="property-media-body">
+                            <div class="tab-content" id="property-media-tab-content">
+                                @if (hasVideo)
+                                {
+                                    <div class="tab-pane fade show active" id="property-video" role="tabpanel" aria-labelledby="property-video-tab">
+                                        <div class="property-video-placeholder" data-video-wrapper>
+                                            <div class="property-video-cover" data-video-cover>
+                                                @if (!string.IsNullOrWhiteSpace(videoPoster))
+                                                {
+                                                    <img class="property-video-cover-image" src="@videoPoster" alt="" loading="lazy" aria-hidden="true">
+                                                }
+                                                <div class="property-video-cover-content">
+                                                    <button type="button" class="property-video-play" data-video-load aria-label="تشغيل فيديو العقار">
+                                                        <i class="fa fa-play" aria-hidden="true"></i>
+                                                        <span>مشاهدة الفيديو</span>
+                                                    </button>
+                                                    <h4>ابدأ الجولة المصوّرة</h4>
+                                                    <p>شاهد توزيع المساحات والتشطيبات وتفاصيل العقار قبل حجز المعاينة.</p>
+                                                </div>
+                                            </div>
+                                            <video controls playsinline preload="none" hidden data-video-player
+                                                   poster="@videoPoster" aria-label="فيديو العقار">
+                                                <source data-src="@videoUrl" type="@videoMime">
+                                                متصفحك لا يدعم تشغيل الفيديو.
+                                            </video>
+                                            <div class="property-video-error" hidden data-video-error>
+                                                تعذر تشغيل الفيديو داخل الصفحة. يمكنك فتحه مباشرة من الرابط بالأسفل.
+                                            </div>
+                                            <div class="property-video-toolbar">
+                                                <span><i class="fa fa-check-circle" aria-hidden="true"></i> فيديو العقار الأصلي</span>
+                                                <a href="@videoUrl" target="_blank" rel="noopener">
+                                                    فتح في نافذة مستقلة
+                                                    <i class="fa fa-external-link" aria-hidden="true"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                @if (hasLocationImage)
+                                {
+                                    <div class="tab-pane fade @(!hasVideo ? "show active" : "")" id="property-location" role="tabpanel" aria-labelledby="property-location-tab">
+                                        <a class="property-location-image" href="@Model.CatalogLocationImageUrl" target="_blank" rel="noopener" title="فتح صورة الموقع بالحجم الكامل">
+                                            <img src="@Model.CatalogLocationImageUrl" alt="صورة موقع العقار" loading="lazy" decoding="async" width="1200" height="760">
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-10 offset-md-1">
-                <ul class="nav nav-pills-a nav-pills mb-3 section-t3" id="pills-tab" role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="pills-video-tab" data-toggle="pill" href="#pills-video" role="tab"
-                        aria-controls="pills-video" aria-selected="true">فيديو</a>
-                    </li>
-                    @* <li class="nav-item"> *@
-                    @*     <a class="nav-link" id="pills-plans-tab" data-toggle="pill" href="#pills-plans" role="tab" aria-controls="pills-plans" *@
-                    @*     aria-selected="false">Floor Plans</a> *@
-                    @* </li> *@
-                    @* <li class="nav-item"> *@
-                    @*     <a class="nav-link" id="pills-map-tab" data-toggle="pill" href="#pills-map" role="tab" aria-controls="pills-map" *@
-                    @*     aria-selected="false">Ubication</a> *@
-                    @* </li> *@
-                </ul>
-                <div class="tab-content" id="pills-tabContent">
-                    <div class="tab-pane fade show active" id="pills-video" role="tabpanel" aria-labelledby="pills-video-tab">
-                        @* <iframe src="https://player.vimeo.com/video/73221098" width="100%" height="460" frameborder="0" *@
-                        @* webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe> *@
-                        @* <video width="400" controls> *@
-                        @*     <source src="@Url.Content( @Model.VideoFile)" type="video/mp4"> *@
-                        @*     Your browser does not support the video tag. *@
-                        @* </video> *@
-                        <div class="tab-pane fade show active" id="pills-video" role="tabpanel" aria-labelledby="pills-video-tab">
-                            @* @if (!string.IsNullOrEmpty(Model.VideoFile)) *@
-                            @* { *@
-                            @*     <video width="100%" controls> *@
-                            @*         <source src="@Url.Content(Model.VideoFile)" type="video/mp4"> *@
-                            @*         Your browser does not support the video tag. *@
-                            @*     </video> *@
-                            @* } *@
-                            @* else *@
-                            @* { *@
-                            @*     <p>No video available</p> *@
-                            @* } *@
-                            @if (!string.IsNullOrEmpty(Model.VideoFile))
-                            {
-                                <div class="property-video-placeholder" data-video-wrapper>
-                                    <button type="button" class="btn btn-a" data-video-load>مشاهدة الفيديو</button>
-                                    <video width="100%" controls preload="none" class="mt-3" hidden data-video-player>
-                                        <source data-src="@Url.Content("~/" + Model.VideoFile)" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                </div>
-                            }
-                            else
-                            {
-                                <p>No video available</p>
-                            }
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="pills-plans" role="tabpanel" aria-labelledby="pills-plans-tab">
-                        <img src="~/Templete/img/plan2.jpg" alt="" class="img-fluid" loading="lazy" decoding="async" width="1200" height="760">
-                    </div>
-                    <div class="tab-pane fade" id="pills-map" role="tabpanel" aria-labelledby="pills-map-tab">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes+Square!5e0!3m2!1ses-419!2sve!4v1510329142834"
-                        width="100%" height="460" frameborder="0" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                    </div>
-                </div>
-            </div>
+            }
         </div>
     </div>
 </section>
+
+@if (!string.IsNullOrWhiteSpace(Model.CatalogId))
+{
+    var bookingUser = ViewBag.CurrentUser as Mohandseto.Models.ApplicationIdentityUser;
+    <section class="section-t4 pb-5" id="inspection-booking">
+        <div class="container" dir="rtl">
+            <div class="inspection-booking-shell">
+                <aside class="inspection-booking-aside">
+                    <span class="inspection-booking-badge">
+                        <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+                        حجز سريع وآمن
+                    </span>
+                    <h3>شاهد العقار على الطبيعة</h3>
+                    <p>اختر الوقت المناسب لك، وسيقوم فريق المعاينات بمراجعة طلبك والتواصل معك لتأكيد الموعد.</p>
+                    <ul class="inspection-steps">
+                        <li class="inspection-step">
+                            <span class="inspection-step-icon"><i class="fa fa-calendar" aria-hidden="true"></i></span>
+                            <span class="inspection-step-copy"><strong>اختر الموعد</strong><span>اليوم والوقت الأنسب لك</span></span>
+                        </li>
+                        <li class="inspection-step">
+                            <span class="inspection-step-icon"><i class="fa fa-phone" aria-hidden="true"></i></span>
+                            <span class="inspection-step-copy"><strong>تأكيد هاتفي</strong><span>نتواصل معك لتأكيد التفاصيل</span></span>
+                        </li>
+                        <li class="inspection-step">
+                            <span class="inspection-step-icon"><i class="fa fa-map-marker" aria-hidden="true"></i></span>
+                            <span class="inspection-step-copy"><strong>زيارة العقار</strong><span>معاينة منظمة مع فريقنا</span></span>
+                        </li>
+                    </ul>
+                </aside>
+                <div class="inspection-booking-form-panel">
+                    <div class="inspection-form-heading">
+                        <h4>بيانات طلب المعاينة</h4>
+                        <p>أدخل بيانات التواصل وحدد الموعد المطلوب.</p>
+                    </div>
+                    <form asp-action="BookInspection" asp-controller="Aqar" method="post" class="inspection-booking-form">
+                        <input type="hidden" name="PropertyId" value="@Model.CatalogId" />
+                        <input type="hidden" name="PropertyNumber" value="@Model.NoOfAqar" />
+                        @if (TempData["BookingSuccess"] != null)
+                        {
+                            <div class="alert alert-success inspection-booking-alert">
+                                <i class="fa fa-check-circle ml-2" aria-hidden="true"></i>@TempData["BookingSuccess"]
+                            </div>
+                        }
+                        @if (TempData["BookingError"] != null)
+                        {
+                            <div class="alert alert-danger inspection-booking-alert">
+                                <i class="fa fa-exclamation-circle ml-2" aria-hidden="true"></i>@TempData["BookingError"]
+                            </div>
+                        }
+                        <div class="inspection-field">
+                            <label for="booking-name"><i class="fa fa-user" aria-hidden="true"></i>الاسم</label>
+                            <input id="booking-name" name="Name" value="@bookingUser?.UserName" class="form-control"
+                                   placeholder="الاسم بالكامل" autocomplete="name" required minlength="2" maxlength="160" />
+                        </div>
+                        <div class="inspection-field">
+                            <label for="booking-phone"><i class="fa fa-phone" aria-hidden="true"></i>رقم الهاتف</label>
+                            <input id="booking-phone" name="Phone" value="@bookingUser?.PhoneNumber" class="form-control"
+                                   placeholder="01xxxxxxxxx" autocomplete="tel" required minlength="8" maxlength="30" inputmode="tel" />
+                        </div>
+                        <div class="inspection-field">
+                            <label for="booking-email"><i class="fa fa-envelope" aria-hidden="true"></i>البريد الإلكتروني</label>
+                            <input id="booking-email" name="Email" value="@bookingUser?.Email" class="form-control"
+                                   placeholder="name@example.com" autocomplete="email" type="email" maxlength="160" />
+                        </div>
+                        <div class="inspection-field">
+                            <label for="booking-date"><i class="fa fa-clock-o" aria-hidden="true"></i>موعد المعاينة</label>
+                            <input id="booking-date" name="BookingDateTime" class="form-control" type="datetime-local"
+                                   min="@DateTime.Now.AddMinutes(30).ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+                        <div class="inspection-field inspection-field-wide">
+                            <label for="booking-notes"><i class="fa fa-commenting-o" aria-hidden="true"></i>ملاحظات إضافية</label>
+                            <textarea id="booking-notes" name="Notes" class="form-control" maxlength="2000"
+                                      placeholder="اكتب أي تفاصيل تساعد فريق المعاينات، مثل الوقت البديل أو أي استفسار..."></textarea>
+                        </div>
+                        <button type="submit" class="inspection-submit">
+                            <span class="inspection-submit-copy">
+                                <strong>إرسال طلب المعاينة</strong>
+                                <small>سيتم التواصل معك لتأكيد الموعد</small>
+                            </span>
+                            <span class="inspection-submit-icon"><i class="fa fa-arrow-left" aria-hidden="true"></i></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+}
 
 <!--***************************************************************************-->
 
@@ -692,7 +1822,7 @@
             const lightbox = galleryScope.querySelector('[data-gallery-lightbox]');
             const lightboxImage = galleryScope.querySelector('[data-gallery-lightbox-image]');
             const closeLightbox = galleryScope.querySelector('[data-gallery-close]');
-            const autoMs = Number(gallery.dataset.autoMs || 4500);
+            const autoMs = Number(gallery.dataset.autoMs || 3000);
             let activeIndex = 0;
             let timer = null;
 
@@ -718,7 +1848,7 @@
                         thumb.classList.toggle('is-active', thumbIndex === activeIndex);
                     });
                     main?.classList.remove('is-changing');
-                }, 140);
+                }, 100);
             }
 
             function restartAuto() {
@@ -780,6 +1910,8 @@
                 const wrapper = button.closest('[data-video-wrapper]');
                 const video = wrapper.querySelector('[data-video-player]');
                 const source = video.querySelector('source[data-src]');
+                const cover = wrapper.querySelector('[data-video-cover]');
+                const errorMessage = wrapper.querySelector('[data-video-error]');
 
                 if (source && !source.src) {
                     source.src = source.dataset.src;
@@ -787,8 +1919,14 @@
                 }
 
                 video.hidden = false;
-                button.hidden = true;
-                video.play().catch(() => {});
+                cover.hidden = true;
+                video.play().catch(() => {
+                    if (errorMessage) errorMessage.hidden = false;
+                });
+
+                video.addEventListener('error', () => {
+                    if (errorMessage) errorMessage.hidden = false;
+                }, { once: true });
             });
         });
     </script>

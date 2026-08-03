@@ -1,84 +1,196 @@
+@model loginViewModel
+
 @{
     Layout = "_AdvancedLayout";
+    ViewData["Title"] = "تسجيل الدخول";
 }
-
-@model loginViewModel
 
 <style>
     body {
-        background-color: #eaf2ff; /* Light green background */
+        direction: rtl;
+        background: linear-gradient(145deg, #f7faff, #eaf2ff);
+    }
+
+    .login-page {
+        min-height: calc(100vh - 90px);
+        padding: 150px 14px 60px;
     }
 
     .login-container {
-        max-width: 400px;
-        margin:90px auto;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-        background-color: white;
+        width: min(100%, 440px);
+        margin: auto;
+        padding: 34px;
+        border: 1px solid rgba(42, 107, 193, .12);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 22px 60px rgba(34, 79, 139, .14);
     }
 
-    .btn-primary {
-        background-color: #2A6BC1; /* Success color */
-        border: none;
+    .login-icon {
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        color: #fff;
+        background: linear-gradient(135deg, #2a6bc1, #55a4ff);
+        box-shadow: 0 12px 24px rgba(42, 107, 193, .25);
+        font-size: 1.35rem;
+    }
+
+    .login-container h1 {
+        margin: 0 0 7px;
+        color: #173d70;
+        font-size: 1.65rem;
+        font-weight: 900;
+        text-align: center;
+    }
+
+    .login-subtitle {
+        margin: 0 0 25px;
+        color: #748399;
+        font-size: .92rem;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .login-container .form-label {
+        margin-bottom: 7px;
+        color: #263b57;
+        font-weight: 800;
+    }
+
+    .login-container .form-control {
+        min-height: 50px;
+        border: 1px solid #dce5f1;
+        border-radius: 13px;
+        background: #fbfdff;
+        text-align: right;
+    }
+
+    .login-container .form-control:focus {
+        border-color: #2a6bc1;
+        box-shadow: 0 0 0 4px rgba(42, 107, 193, .1);
+    }
+
+    .login-submit {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 21px;
+        border: 0;
+        border-radius: 13px;
+        color: #fff;
+        background: linear-gradient(135deg, #2a6bc1, #1b57a6);
+        box-shadow: 0 11px 23px rgba(42, 107, 193, .22);
+        font-weight: 900;
+    }
+
+    .login-links {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+        font-size: .88rem;
+    }
+
+    .login-links a {
+        color: #2463b4;
+        font-weight: 800;
+    }
+
+    .alert ul {
+        margin: 7px 0 0;
+        padding-right: 18px;
+    }
+
+    /* Bootstrap's .form-check positions the checkbox with a hard-coded margin-left,
+       which assumes LTR. That property doesn't mirror under direction: rtl, so the
+       checkbox and "تذكرني" ended up apart instead of sitting next to each other.
+       Flexbox sidesteps that: no left/right math, so it reads correctly in RTL. */
+    .login-page .form-check {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: 0;
+    }
+
+    .login-page .form-check-input {
+        position: static;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .login-page .form-check-label {
+        margin-bottom: 0;
+    }
+
+    @@media (max-width: 480px) {
+        .login-page { padding-top: 120px; }
+        .login-container { padding: 27px 21px; }
+        .login-links { flex-direction: column; text-align: center; }
     }
 </style>
-<div style="margin-top:160px">
 
+<main class="login-page">
+    <section class="login-container" aria-labelledby="login-title">
+        <span class="login-icon" aria-hidden="true">
+            <i class="fa fa-user"></i>
+        </span>
+        <h1 id="login-title">تسجيل الدخول</h1>
+        <p class="login-subtitle">استخدم البريد الإلكتروني وكلمة المرور المسجلين في التطبيق.</p>
 
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger" role="alert">
+                <strong>من فضلك راجع البيانات:</strong>
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(value => value.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
 
-<div class="login-container">
-    <h2 class="text-center text-primary mb-4">تسجيل الدخول</h2>
-
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger">
-            <strong>من فضلك أصلح الأخطاء التالية:</strong>
-            <ul>
-                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    <li>@error.ErrorMessage</li>
-                }
-            </ul>
-        </div>
-    }
-
-    <form asp-action="Login" method="post" class="form-a">
-        <div class="form-group">
-            <label asp-for="Username" class="form-label">البريد الإلكتروني أو رقم الهاتف</label>
-            <input asp-for="Username" class="form-control form-control-lg form-control-a"
-                   placeholder="ادخل البريد الإلكتروني أو رقم الهاتف" />
-            <span asp-validation-for="Username" class="text-danger"></span>
-        </div>
-
-        <div class="form-group mt-3">
-            <label asp-for="Password" class="form-label">كلمة المرور</label>
-            <input asp-for="Password" type="password" class="form-control form-control-lg form-control-a"
-                   placeholder="كلمة المرور" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-        </div>
-
-        <div class="form-check mt-3">
-            <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
-        </div>
-
-            <button type="submit" class="btn btn-primary w-100">دخول</button>
-            <div class="mt-3 text-center">
-                <a asp-controller="Account" asp-action="ForgotPassword" class="text-primary">هل نسيت الرقم السرى؟</a>
+        <form asp-action="Login" method="post">
+            <div class="form-group">
+                <label asp-for="Username" class="form-label">البريد الإلكتروني المسجل في التطبيق</label>
+                <input asp-for="Username"
+                       class="form-control"
+                       type="email"
+                       inputmode="email"
+                       autocomplete="username"
+                       dir="ltr"
+                       placeholder="name@example.com" />
+                <span asp-validation-for="Username" class="text-danger"></span>
             </div>
 
-        <div class="mt-3 text-center">
-            <a asp-controller="Account" asp-action="Register" class="text-primary">إنشاء حساب جديد</a>
-        </div>
-    </form>
-</div>
-</div>
+            <div class="form-group mt-3">
+                <label asp-for="Password" class="form-label">كلمة المرور</label>
+                <input asp-for="Password"
+                       class="form-control"
+                       type="password"
+                       autocomplete="current-password"
+                       placeholder="أدخل كلمة المرور" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
 
+            <div class="form-check mt-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
+            </div>
+
+            <button type="submit" class="login-submit">دخول</button>
+
+            <div class="login-links">
+                <a asp-controller="Account" asp-action="ForgotPassword">نسيت كلمة المرور؟</a>
+                <a asp-controller="Account" asp-action="Register">إنشاء حساب جديد</a>
+            </div>
+        </form>
+    </section>
+</main>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
 }
-

@@ -1,17 +1,16 @@
 @{
     Layout = "_DashboardLayout";
+    ViewData["Title"] = "الشركاء";
 }
 @model List<OurParteners>
 
 <div class="page-inner">
-    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+    <div class="dash-list-intro">
         <div>
-            <h3 class="fw-bold mb-3">Our Parteners</h3>
-            <p class="text-muted mb-0">Total: @ViewBag.TotalItems | Page @ViewBag.CurrentPage of @ViewBag.TotalPages</p>
+            <h1>الشركاء</h1>
+            <p>إجمالي النتائج: @ViewBag.TotalItems — صفحة @ViewBag.CurrentPage من @ViewBag.TotalPages</p>
         </div>
-        <div class="ms-md-auto">
-            <a class="btn btn-primary" asp-action="AddPartener" asp-controller="Dashboard">Add Partener</a>
-        </div>
+        <a class="btn btn-primary" asp-action="AddPartener"><i class="fas fa-plus"></i> إضافة شريك</a>
     </div>
 
     <div class="card">
@@ -20,19 +19,19 @@
                 <table class="table table-bordered table-hover align-middle text-center mb-0">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Company Name</th>
-                            <th>Description</th>
-                            <th>Beginning Contract</th>
-                            <th>Phone</th>
-                            <th>Actions</th>
+                            <th>الرقم</th>
+                            <th>اسم الشركة</th>
+                            <th>الوصف</th>
+                            <th>بداية التعاقد</th>
+                            <th>الهاتف</th>
+                            <th>الإجراءات</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (Model == null || !Model.Any())
                         {
                             <tr>
-                                <td colspan="6" class="text-muted">No parteners found.</td>
+                                <td colspan="6"><div class="dash-empty-state"><i class="fas fa-handshake"></i><strong>لا يوجد شركاء مسجلون</strong></div></td>
                             </tr>
                         }
                         else
@@ -43,12 +42,12 @@
                                     <td>@item.Id</td>
                                     <td>@item.CompanyName</td>
                                     <td>@item.CompanyDescription</td>
-                                    <td>@item.BeginingContract</td>
+                                    <td>@item.BeginingContract.ToString("dd/MM/yyyy")</td>
                                     <td>@item.Phone</td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                            <a class="btn btn-primary btn-sm" asp-action="UpdatePartener" asp-controller="Dashboard" asp-route-partenerId="@item.Id">Update</a>
-                                            <a class="btn btn-secondary btn-sm" asp-action="PartenerConfirmDelete" asp-controller="Dashboard" asp-route-partenerId="@item.Id">Delete</a>
+                                            <a class="btn btn-outline-primary btn-sm" asp-action="UpdatePartener" asp-route-partenerId="@item.Id"><i class="fas fa-pen"></i> تعديل</a>
+                                            <a class="btn btn-outline-danger btn-sm" asp-action="PartenerConfirmDelete" asp-route-partenerId="@item.Id"><i class="fas fa-trash"></i> حذف</a>
                                         </div>
                                     </td>
                                 </tr>
@@ -65,7 +64,7 @@
         <nav aria-label="Parteners pagination" class="mt-3">
             <ul class="pagination justify-content-center flex-wrap">
                 <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllParteners" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                    <a class="page-link" asp-action="AllParteners" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
                 </li>
                 @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
                 {
@@ -74,7 +73,7 @@
                     </li>
                 }
                 <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
-                    <a class="page-link" asp-action="AllParteners" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                    <a class="page-link" asp-action="AllParteners" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
                 </li>
             </ul>
         </nav>

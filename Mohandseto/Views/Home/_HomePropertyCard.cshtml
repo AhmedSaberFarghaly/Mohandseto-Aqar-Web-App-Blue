@@ -27,32 +27,32 @@
 
     var region = string.IsNullOrWhiteSpace(Model.Region) ? "المنطقة غير محددة" : Model.Region;
     var offer = string.IsNullOrWhiteSpace(Model.offerType?.Name) ? "عقار" : Model.offerType.Name;
-    var meterPrice = Model.MeterPrice.HasValue ? Model.MeterPrice.Value.ToString("N0") : "0";
+    var displayPrice = Model.MeterPrice.GetValueOrDefault() > 0
+        ? Model.MeterPrice.GetValueOrDefault()
+        : Model.Price;
+    var meterPrice = displayPrice.ToString("N0");
+    var favoriteKey = !string.IsNullOrWhiteSpace(Model.CatalogId)
+        ? $"catalog:{Model.CatalogId}"
+        : $"local:{Model.Id}";
 }
 
 <div class="carousel-item-b">
     <article class="home-real-card">
         <div class="home-real-media">
-            <img src="@imageUrl" alt="صورة العقار" decoding="async" width="640" height="420" onerror="this.onerror=null;this.src='@Url.Content("~/Templete/img/property-1.jpg")';">
+            <img src="@imageUrl" alt="صورة العقار" loading="lazy" fetchpriority="low" decoding="async" width="640" height="420" onerror="this.onerror=null;this.src='@Url.Content("~/Templete/img/property-1.jpg")';">
             <div class="home-real-shade"></div>
 
             <span class="home-real-region">@region</span>
-            <span class="home-real-favorite" aria-hidden="true">
+            <button type="button" class="home-real-favorite" data-favorite-button data-favorite-key="@favoriteKey"
+                    aria-label="إضافة العقار إلى المفضلة" aria-pressed="false" title="إضافة إلى المفضلة">
                 <i class="fa fa-heart-o"></i>
-            </span>
+            </button>
 
             <div class="home-real-price">
                 <span>@offer</span>
                 <strong>LE @meterPrice</strong>
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(Model.Benefit))
-            {
-                <span class="home-real-badge">
-                    <i class="fa fa-diamond" aria-hidden="true"></i>
-                    @Model.Benefit
-                </span>
-            }
         </div>
 
         <ul class="home-real-info">
@@ -78,7 +78,11 @@
             </li>
         </ul>
 
-        <a asp-action="Details" asp-controller="Aqar" asp-route-AqarId="@Model.Id" class="home-real-details">
+        <a asp-action="Details"
+           asp-controller="Aqar"
+           asp-route-AqarId="@(string.IsNullOrWhiteSpace(Model.CatalogId) ? Model.Id : null)"
+           asp-route-catalogId="@Model.CatalogId"
+           class="home-real-details">
             عرض التفاصيل
             <span class="ion-ios-arrow-back" aria-hidden="true"></span>
         </a>

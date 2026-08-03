@@ -43,6 +43,10 @@
 
             <form asp-action="PurchaseRequest" asp-controller="Aqar" method="post" class="form-a">
                 <div asp-validation-summary="All" class="text-danger"></div>
+                @if (ViewBag.RequestsEnabled == false)
+                {
+                    <div class="alert alert-warning">استقبال طلبات الشراء متوقف مؤقتًا من لوحة الـCRM.</div>
+                }
                 <div class="row">
                     <div class="col-md-4 mb-3">
                         <label asp-for="Region">المنطقة المطلوبة</label>
@@ -79,7 +83,7 @@
                         <textarea asp-for="Description" rows="7" class="form-control" placeholder="مثال: أبحث عن شقة في مدينة السادات، 3 غرف، مساحة 120 متر، قريبة من الخدمات..."></textarea>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">إرسال الطلب للمراجعة</button>
+                <button type="submit" class="btn btn-primary w-100" disabled="@(ViewBag.RequestsEnabled == false)">إرسال الطلب للمراجعة</button>
             </form>
         </div>
     </div>

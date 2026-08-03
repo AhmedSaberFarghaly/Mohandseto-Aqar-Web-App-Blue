@@ -26,6 +26,7 @@ namespace Mohandseto.Models
         public virtual DbSet<AqarTarget> AqarTargets { get; set; }
         public virtual DbSet<AqarRegion> AqarRegions { get; set; }
         public virtual DbSet<SadatMap> SadatMaps { get; set; }
+        public virtual DbSet<FavoriteProperty> FavoriteProperties { get; set; }
 
         public virtual DbSet<FeedBack> FeedBacks { get; set; }
        
@@ -105,6 +106,16 @@ namespace Mohandseto.Models
 
             modelBuilder.Entity<SadatMap>()
                 .HasIndex(item => new { item.SoftDelete, item.IsActive, item.DisplayOrder });
+
+            modelBuilder.Entity<FavoriteProperty>()
+                .HasIndex(item => new { item.UserId, item.PropertyKey })
+                .IsUnique();
+
+            modelBuilder.Entity<FavoriteProperty>()
+                .HasOne(item => item.User)
+                .WithMany()
+                .HasForeignKey(item => item.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
         }
         public DbSet<Mohandseto.ViewModel.RegisterViewModel> RegisterViewModel { get; set; } = default!;

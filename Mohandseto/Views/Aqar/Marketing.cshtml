@@ -32,6 +32,10 @@
         }
         <form asp-action="Marketing" asp-controller="Aqar" method="post">
             <div asp-validation-summary="All" class="text-danger"></div>
+            @if (ViewBag.RequestsEnabled == false)
+            {
+                <div class="alert alert-warning">استقبال طلبات التسويق متوقف مؤقتًا من لوحة الـCRM.</div>
+            }
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <label asp-for="TypeOfAqar">نوع العقار</label>
@@ -85,7 +89,7 @@
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary w-100">إرسال طلب التسويق</button>
+            <button type="submit" class="btn btn-primary w-100" disabled="@(ViewBag.RequestsEnabled == false)">إرسال طلب التسويق</button>
         </form>
     </div>
 </div>

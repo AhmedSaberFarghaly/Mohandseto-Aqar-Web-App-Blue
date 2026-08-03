@@ -1,282 +1,910 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title> DashBoard - Mohandseto Aqar</title>
-    <meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-          name="viewport" />
-    <link rel="icon"
-          href="~/images/Mohandseto Aqar Logo.png"
-          type="image/x-icon" />
-    <!-- Fonts and icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/fonts.min.css" />
+@inject Mohandseto.Services.CrmCatalogService DashboardCatalogService
+@{
+    // The signed-in name comes from the cookie. Loading the user entity here cost a database
+    // round trip on every dashboard page to read a value the claim already carries.
+    var dashboardUserName = string.IsNullOrWhiteSpace(User.Identity?.Name)
+        ? "مستخدم"
+        : User.Identity!.Name!;
+    var dashboardUserInitial = string.IsNullOrWhiteSpace(dashboardUserName)
+        ? "م"
+        : dashboardUserName.Trim().Substring(0, 1).ToUpperInvariant();
+    var dashboardCatalog = await DashboardCatalogService.GetCatalogAsync(Context.RequestAborted);
+    var dashboardSettings = dashboardCatalog?.Settings ?? new Mohandseto.Services.CrmPublicSettings();
+    var dashboardPhone = string.IsNullOrWhiteSpace(dashboardSettings.Phone) ? "01020887744" : dashboardSettings.Phone;
+    var dashboardWhatsapp = string.IsNullOrWhiteSpace(dashboardSettings.Whatsapp) ? dashboardPhone : dashboardSettings.Whatsapp;
+    var dashboardWhatsappDigits = new string(dashboardWhatsapp.Where(char.IsDigit).ToArray());
+    if (dashboardWhatsappDigits.StartsWith("00", StringComparison.Ordinal))
+    {
+        dashboardWhatsappDigits = dashboardWhatsappDigits.Substring(2);
+    }
+    else if (dashboardWhatsappDigits.StartsWith("0", StringComparison.Ordinal))
+    {
+        dashboardWhatsappDigits = $"20{dashboardWhatsappDigits.Substring(1)}";
+    }
+    var dashboardWhatsappMessage = Uri.EscapeDataString("مرحباً، أريد الاستفسار عن عقار على مهندسيتو عقار.");
+    var dashboardWhatsappUrl = $"https://wa.me/{dashboardWhatsappDigits}?text={dashboardWhatsappMessage}";
 
-    <!-- CSS Files -->
-    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/plugins.min.css" />
-    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/kaiadmin.min.css" />
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    Func<string, string, bool> isRoute = (controller, action) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase);
+    Func<string, bool> isDashboardAction = action => isRoute("Dashboard", action);
+
+    var propertiesOpen = string.Equals(currentController, "Aqar", StringComparison.OrdinalIgnoreCase)
+        && new[] { "AddAqar", "AllAqars", "UpdateAqar", "ConfirmDelete", "ConfirmHardDelete" }
+            .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    var lookupsOpen = isDashboardAction("navigation") || isDashboardAction("SharedLookups")
+        || new[] { "AddType", "UpdateType", "AddState", "UpdateState", "AddOfferType", "UpdateOfferType" }
+            .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    var requestsOpen = new[] { "AllPurchaseRequests", "AllMarketingRequest", "AllFeedBacks" }
+        .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    var reportsOpen = new[] { "Statistics", "StatisticsReport", "ExportStatisticsCsv" }
+        .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    var networkOpen = new[] { "AddOwners", "AllOwners", "UpdateOwner", "AddPartener", "AllParteners", "UpdatePartener" }
+        .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    var usersOpen = isDashboardAction("UserPermissions")
+        || (string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
+            && new[] { "AddAdmin", "AddRole" }.Contains(currentAction, StringComparer.OrdinalIgnoreCase));
+
+    var dashboardPageTitle = ViewData["Title"]?.ToString();
+    if (string.IsNullOrWhiteSpace(dashboardPageTitle))
+    {
+        dashboardPageTitle = currentAction switch
+        {
+            "Index" => "نظرة عامة",
+            "navigation" => "القوائم والمناطق",
+            "AdSlides" => "سلايدر الصفحة الرئيسية",
+            "AllPurchaseRequests" => "طلبات الشراء",
+            "AllMarketingRequest" => "طلبات التسويق",
+            "AllFeedBacks" => "طلبات التواصل",
+            "Statistics" => "الإحصائيات والتقارير",
+            "UserPermissions" => "صلاحيات المستخدمين",
+            "AllOwners" => "المؤسسون",
+            "AllParteners" => "الشركاء",
+            _ => "مركز الإدارة"
+        };
+    }
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>@dashboardPageTitle | مهندسيتو عقار</title>
+    <link rel="icon" href="~/images/brand/mohandseto-aqar-favicon-64.png" type="image/png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/brand/mohandseto-aqar-logo-192.png" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/fonts.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/templete/Dashboard/assets/css/plugins.min.css" asp-append-version="true" />
     <style>
         :root {
-            --mohandseto-blue: #2A6BC1;
-            --mohandseto-blue-dark: #1f56a0;
-            --mohandseto-blue-soft: #eaf2ff;
+            --dash-primary: #2468d3;
+            --dash-primary-dark: #174c9c;
+            --dash-primary-soft: #eaf2ff;
+            --dash-accent: #18a58b;
+            --dash-danger: #dc3d5f;
+            --dash-warning: #d88916;
+            --dash-ink: #17243a;
+            --dash-muted: #6b7890;
+            --dash-canvas: #f4f7fb;
+            --dash-border: #e3eaf4;
+            --dash-sidebar: #0f1b31;
+            --dash-sidebar-soft: #172844;
+            --dash-card-radius: 18px;
+            --dash-sidebar-width: 286px;
+            --dash-shadow: 0 14px 36px rgba(19, 48, 89, .08);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body,
         button,
         input,
         select,
-        textarea,
-        .sidebar,
-        .navbar,
-        .card-title {
+        textarea {
             font-family: 'Cairo', Arial, sans-serif !important;
         }
 
         body {
-            font-size: 15.5px;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            background: var(--dash-canvas);
+            color: var(--dash-ink);
+            font-size: 14px;
             line-height: 1.7;
         }
 
-        .main-panel > .container {
-            max-width: 100%;
-            padding-left: 24px;
-            padding-right: 24px;
+        a {
+            color: var(--dash-primary);
+            text-decoration: none;
         }
 
-        body {
-            overflow-x: hidden;
-        }
-
-        .page-inner {
-            max-width: 100%;
-        }
-
-        .table-responsive {
-            display: block;
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .table-responsive > .table,
-        .table-responsive table,
-        table.table-responsive {
-            min-width: 100%;
-        }
-
-        .table th,
-        .table td {
-            vertical-align: middle;
-        }
-
-        .table td {
-            word-break: break-word;
-        }
-
-        .table th,
-        .table td {
-            white-space: normal;
-        }
-
-        .login-container {
-            width: min(100%, 560px);
-            max-width: calc(100vw - 24px) !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-        }
-
-        .footer .container-fluid {
-            flex-wrap: wrap;
-            gap: .5rem;
-        }
-
-        .modal .modal-content {
-            width: min(92vw, 520px) !important;
-        }
-
-        .card,
-        .card-round {
-            max-width: 100%;
-        }
-
-        .card-list .item-list {
-            min-width: 0;
-        }
-
-        .card-list .info-user {
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .card-list .username,
-        .card-list .status {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .btn {
-            white-space: nowrap;
-            min-width: max-content;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .35rem;
-            line-height: 1.35;
-        }
-
-        .card-header .btn,
-        .table .btn,
-        form .btn {
-            padding: .48rem .85rem;
-            font-weight: 700;
-            min-height: 38px;
-        }
-
-        .btn-primary,
-        .btn-success,
-        .btn-secondary,
-        .btn-danger,
-        .btn-warning,
-        .btn-info,
-        .table .btn,
-        .card-header .btn,
-        form .btn[type="submit"] {
-            color: #fff !important;
-        }
-
-        .btn-primary *,
-        .btn-success *,
-        .btn-secondary *,
-        .btn-danger *,
-        .btn-warning *,
-        .btn-info * {
-            color: #fff !important;
-        }
-
-        .btn-primary,
-        .btn-success,
-        .bg-primary,
-        .bg-success,
-        .badge-primary,
-        .badge-success,
-        .progress-bar.bg-success,
-        .progress-bar.bg-primary,
-        .page-item.active .page-link,
-        .nav-pills .nav-link.active {
-            background-color: var(--mohandseto-blue) !important;
-            border-color: var(--mohandseto-blue) !important;
-        }
-
-        .btn-primary:hover,
-        .btn-success:hover {
-            background-color: var(--mohandseto-blue-dark) !important;
-            border-color: var(--mohandseto-blue-dark) !important;
-        }
-
-        .text-primary,
-        .text-success,
-        a,
-        .sidebar .nav > .nav-item.active > a p,
-        .sidebar .nav > .nav-item.active > a i,
-        .sidebar .nav > .nav-item a:hover p,
-        .sidebar .nav > .nav-item a:hover i,
-        .nav-secondary > .nav-item.active > a p,
-        .nav-secondary > .nav-item.active > a i {
-            color: var(--mohandseto-blue) !important;
-        }
-
-        .table-success,
-        .table-primary,
-        .alert-success {
-            --bs-table-bg: var(--mohandseto-blue-soft);
-            --bs-table-striped-bg: #dfeeff;
-            --bs-table-hover-bg: #d7e8ff;
-            background-color: var(--mohandseto-blue-soft) !important;
-            color: #143d73 !important;
-            border-color: #c8ddfb !important;
-        }
-
-        .sidebar[data-background-color="dark"] .nav > .nav-item.active > a,
-        .sidebar[data-background-color="dark"] .nav > .nav-item a:hover {
-            background: rgba(42, 107, 193, .14) !important;
-        }
-
-        .sidebar .nav .nav-item a::after,
-        .sidebar .nav .nav-item.active > a::after,
-        .nav-link.active::after,
-        .dropdown-item:hover::after {
-            display: none !important;
-            content: none !important;
-        }
-
-        .logo-header .logo h4 {
-            font-weight: 900;
-            letter-spacing: 0;
+        a:hover {
+            color: var(--dash-primary-dark);
+            text-decoration: none;
         }
 
         .global-loading-bar {
             position: fixed;
+            z-index: 10000;
             top: 0;
-            left: 0;
+            right: 0;
             width: 0;
-            height: 4px;
-            z-index: 99999;
+            height: 3px;
             opacity: 0;
-            background: linear-gradient(90deg, #2A6BC1, #8bbcff);
-            box-shadow: 0 0 18px rgba(42, 107, 193, .45);
-            transition: width .25s ease, opacity .2s ease;
+            background: linear-gradient(90deg, #45b9ff, var(--dash-primary), #7c5ce7);
+            box-shadow: 0 0 18px rgba(36, 104, 211, .45);
+            transition: width .22s ease, opacity .18s ease;
         }
 
         .global-loading-bar.is-active {
             opacity: 1;
         }
 
-        .dashboard-stat-grid > [class*="col-"] {
+        .dash-shell {
+            min-height: 100vh;
+        }
+
+        .dash-sidebar {
+            position: fixed;
+            z-index: 1040;
+            top: 0;
+            right: 0;
+            bottom: 0;
             display: flex;
+            width: var(--dash-sidebar-width);
+            flex-direction: column;
+            overflow: hidden;
+            color: #dce8fb;
+            background:
+                radial-gradient(circle at 100% 0, rgba(64, 133, 239, .2), transparent 34%),
+                linear-gradient(180deg, #101f37 0%, #0c172a 100%);
+            box-shadow: -10px 0 35px rgba(11, 25, 48, .14);
+            transition: transform .25s ease;
         }
 
-        .dashboard-stat-grid .card-stats {
+        .dash-brand {
+            display: flex;
+            min-height: 84px;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            color: #fff;
+        }
+
+        .dash-brand:hover {
+            color: #fff;
+        }
+
+        .dash-brand-logo {
+            display: inline-flex;
+            width: 56px;
+            height: 56px;
+            flex: 0 0 56px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+        }
+
+        .dash-brand-logo img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+
+        .dash-brand-copy {
+            min-width: 0;
+        }
+
+        .dash-brand-copy strong,
+        .dash-brand-copy small {
+            display: block;
+        }
+
+        .dash-brand-copy strong {
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .dash-brand-copy small {
+            margin-top: 2px;
+            color: #93a8c8;
+            font-size: .69rem;
+            font-weight: 600;
+        }
+
+        .dash-sidebar-search {
+            position: relative;
+            margin: 15px 16px 8px;
+        }
+
+        .dash-sidebar-search i {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            color: #7890b4;
+            transform: translateY(-50%);
+        }
+
+        .dash-sidebar-search input {
             width: 100%;
-            min-height: 142px;
+            height: 42px;
+            padding: 0 38px 0 13px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            outline: 0;
+            color: #fff;
+            background: rgba(255, 255, 255, .055);
+            font-size: .78rem;
         }
 
+        .dash-sidebar-search input::placeholder {
+            color: #8197b7;
+        }
+
+        .dash-sidebar-search input:focus {
+            border-color: rgba(95, 158, 255, .55);
+            box-shadow: 0 0 0 3px rgba(55, 125, 231, .12);
+        }
+
+        .dash-nav {
+            flex: 1;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 8px 12px 18px;
+            scrollbar-color: rgba(255, 255, 255, .18) transparent;
+            scrollbar-width: thin;
+        }
+
+        .dash-nav-label {
+            margin: 17px 10px 8px;
+            color: #7187a8;
+            font-size: .66rem;
+            font-weight: 800;
+            letter-spacing: .05em;
+        }
+
+        .dash-nav-link,
+        .dash-nav summary {
+            display: flex;
+            min-height: 45px;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 3px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            color: #c3d0e4;
+            cursor: pointer;
+            list-style: none;
+            font-size: .82rem;
+            font-weight: 700;
+            transition: color .18s ease, background .18s ease, transform .18s ease;
+        }
+
+        .dash-nav summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .dash-nav-link:hover,
+        .dash-nav summary:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .065);
+            transform: translateX(-2px);
+        }
+
+        .dash-nav-link.active {
+            color: #fff;
+            background: linear-gradient(110deg, #2468d3, #3783ec);
+            box-shadow: 0 10px 24px rgba(19, 87, 192, .28);
+        }
+
+        .dash-nav-icon {
+            display: inline-flex;
+            width: 31px;
+            height: 31px;
+            flex: 0 0 31px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            color: #82a6da;
+            background: rgba(94, 143, 211, .1);
+            font-size: .85rem;
+        }
+
+        .dash-nav-link.active .dash-nav-icon {
+            color: #fff;
+            background: rgba(255, 255, 255, .16);
+        }
+
+        .dash-nav-text {
+            flex: 1;
+        }
+
+        .dash-nav-caret {
+            color: #6f87aa;
+            font-size: .7rem;
+            transition: transform .2s ease;
+        }
+
+        .dash-nav-group[open] > summary {
+            color: #fff;
+            background: rgba(255, 255, 255, .055);
+        }
+
+        .dash-nav-group[open] .dash-nav-caret {
+            transform: rotate(180deg);
+        }
+
+        .dash-nav-submenu {
+            position: relative;
+            margin: 1px 15px 8px 0;
+            padding: 4px 17px 4px 0;
+            border-right: 1px solid rgba(121, 158, 212, .18);
+        }
+
+        .dash-nav-submenu a {
+            display: flex;
+            min-height: 36px;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            border-radius: 9px;
+            color: #98aac4;
+            font-size: .75rem;
+            font-weight: 650;
+        }
+
+        .dash-nav-submenu a::before {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            content: "";
+            background: #56749f;
+        }
+
+        .dash-nav-submenu a:hover,
+        .dash-nav-submenu a.active {
+            color: #fff;
+            background: rgba(55, 126, 233, .13);
+        }
+
+        .dash-nav-submenu a.active::before {
+            background: #5aa0ff;
+            box-shadow: 0 0 0 4px rgba(69, 145, 255, .12);
+        }
+
+        .dash-sidebar-footer {
+            padding: 13px 15px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        .dash-sidebar-footer a {
+            display: flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 11px;
+            color: #afc0d8;
+            background: rgba(255, 255, 255, .045);
+            font-size: .76rem;
+            font-weight: 700;
+        }
+
+        .dash-sidebar-footer a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .09);
+        }
+
+        .dash-main {
+            min-height: 100vh;
+            margin-right: var(--dash-sidebar-width);
+            transition: margin .25s ease;
+        }
+
+        .dash-topbar {
+            position: sticky;
+            z-index: 1020;
+            top: 0;
+            display: flex;
+            min-height: 76px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 12px 28px;
+            border-bottom: 1px solid rgba(218, 227, 240, .85);
+            background: rgba(255, 255, 255, .9);
+            box-shadow: 0 6px 24px rgba(23, 49, 83, .035);
+            backdrop-filter: blur(16px);
+        }
+
+        .dash-topbar-start,
+        .dash-topbar-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .dash-topbar-start {
+            min-width: 0;
+            gap: 13px;
+        }
+
+        .dash-mobile-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid var(--dash-border);
+            border-radius: 12px;
+            color: var(--dash-ink);
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .dash-page-heading {
+            min-width: 0;
+        }
+
+        .dash-page-heading small,
+        .dash-page-heading strong {
+            display: block;
+        }
+
+        .dash-page-heading small {
+            margin-bottom: 2px;
+            color: #8592a7;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+
+        .dash-page-heading strong {
+            overflow: hidden;
+            color: var(--dash-ink);
+            font-size: 1.04rem;
+            font-weight: 900;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dash-topbar-actions {
+            gap: 9px;
+        }
+
+        .dash-quick-action {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 13px;
+            border: 1px solid var(--dash-border);
+            border-radius: 12px;
+            color: #43526a;
+            background: #fff;
+            font-size: .75rem;
+            font-weight: 800;
+        }
+
+        .dash-quick-action:hover {
+            border-color: #bdd3f4;
+            color: var(--dash-primary);
+            background: var(--dash-primary-soft);
+        }
+
+        .dash-quick-action.primary {
+            border-color: var(--dash-primary);
+            color: #fff;
+            background: var(--dash-primary);
+            box-shadow: 0 9px 20px rgba(36, 104, 211, .2);
+        }
+
+        .dash-quick-action.primary:hover {
+            border-color: var(--dash-primary-dark);
+            color: #fff;
+            background: var(--dash-primary-dark);
+        }
+
+        .dash-user {
+            display: flex;
+            min-height: 45px;
+            align-items: center;
+            gap: 9px;
+            margin-right: 3px;
+            padding: 5px 6px 5px 11px;
+            border: 1px solid var(--dash-border);
+            border-radius: 13px;
+            color: var(--dash-ink);
+            background: #fff;
+        }
+
+        .dash-user:hover {
+            color: var(--dash-primary);
+            border-color: #c9daf2;
+        }
+
+        .dash-user-avatar {
+            display: inline-flex;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            color: #fff;
+            background: linear-gradient(135deg, #2468d3, #18a58b);
+            font-size: .86rem;
+            font-weight: 900;
+        }
+
+        .dash-user-copy {
+            max-width: 130px;
+            overflow: hidden;
+            font-size: .73rem;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dash-content {
+            width: 100%;
+            max-width: 1600px;
+            min-height: calc(100vh - 132px);
+            margin: 0 auto;
+            padding: 26px 28px 52px;
+        }
+
+        .page-inner {
+            width: 100%;
+            padding: 0 !important;
+        }
+
+        .page-inner > .d-flex:first-child,
+        .dash-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .page-inner h1,
+        .page-inner h2,
+        .page-inner h3,
+        .page-inner h4,
+        .dash-content > h1,
+        .dash-content > h2,
+        .dash-content > h3 {
+            color: var(--dash-ink);
+            font-weight: 900;
+        }
+
+        .card,
+        .admin-request-card,
+        .admin-section,
+        .login-container {
+            border: 1px solid var(--dash-border) !important;
+            border-radius: var(--dash-card-radius) !important;
+            background: #fff;
+            box-shadow: var(--dash-shadow) !important;
+        }
+
+        .card {
+            overflow: visible;
+        }
+
+        .card-header {
+            min-height: 60px;
+            padding: 16px 20px !important;
+            border-bottom: 1px solid #edf1f7 !important;
+            border-radius: var(--dash-card-radius) var(--dash-card-radius) 0 0 !important;
+            background: #fff !important;
+        }
+
+        .card-header .card-title,
+        .card-title {
+            margin: 0;
+            color: var(--dash-ink);
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .card-body {
+            padding: 20px !important;
+        }
+
+        .card-stats {
+            position: relative;
+            min-height: 142px;
+            overflow: hidden;
+        }
+
+        .card-stats::after {
+            position: absolute;
+            bottom: -45px;
+            left: -35px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            content: "";
+            background: rgba(36, 104, 211, .06);
+        }
+
+        .card-stats .card-category {
+            margin-bottom: 7px;
+            color: var(--dash-muted);
+            font-size: .75rem;
+            font-weight: 700;
+        }
+
+        .card-stats .card-title {
+            color: var(--dash-ink);
+            font-size: 1.65rem;
+            font-weight: 900;
+        }
+
+        .dashboard-stat-grid > [class*="col-"],
         .dashboard-content-grid > [class*="col-"] {
             display: flex;
         }
 
+        .dashboard-stat-grid .card,
         .dashboard-content-grid .card {
             width: 100%;
         }
 
-        .dashboard-stat-grid {
-            align-items: stretch;
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .dashboard-stat-grid > [class*="col-"] {
-            margin-bottom: 1.5rem;
+        .table {
+            width: 100%;
+            margin: 0;
+            color: #30405a;
         }
 
-        .sidebar .nav .nav-item p,
-        .sidebar .nav .nav-collapse .sub-item {
-            white-space: normal;
-            line-height: 1.45;
+        .table > :not(caption) > * > * {
+            padding: 13px 12px;
+            border-color: #e8edf5;
+            vertical-align: middle;
         }
 
-        .sidebar .nav > .nav-section {
-            margin-top: 8px;
+        .table thead th,
+        .table-primary th,
+        .table-success th {
+            border-bottom-width: 1px;
+            color: #42516a !important;
+            background: #f5f8fc !important;
+            font-size: .72rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .table tbody tr {
+            transition: background .15s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .table td {
+            max-width: 330px;
+            color: #506078;
+            font-size: .76rem;
+            word-break: break-word;
+        }
+
+        .form-label,
+        .form-group label {
+            margin-bottom: 7px;
+            color: #3f4e65;
+            font-size: .76rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-control,
+        .form-select,
+        .mohandseto-select-toggle {
+            min-height: 44px;
+            border: 1px solid #dce5f1 !important;
+            border-radius: 11px !important;
+            color: #26364f;
+            background-color: #fff;
+            font-size: .8rem;
+            box-shadow: none !important;
+        }
+
+        .form-control {
+            padding: .65rem .8rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus,
+        .mohandseto-select.open .mohandseto-select-toggle {
+            border-color: #75a5ee !important;
+            box-shadow: 0 0 0 3px rgba(36, 104, 211, .1) !important;
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+        }
+
+        input[type="file"].form-control {
+            padding: .48rem .7rem;
+        }
+
+        .form-check-input:checked {
+            border-color: var(--dash-primary);
+            background-color: var(--dash-primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            min-height: 40px;
+            min-width: max-content;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: .55rem .9rem;
+            border-radius: 10px;
+            font-size: .76rem;
+            font-weight: 800;
+            line-height: 1.35;
+            white-space: nowrap;
+            box-shadow: none !important;
+        }
+
+        .btn-sm {
+            min-height: 34px;
+            padding: .4rem .65rem;
+            border-radius: 8px;
+            font-size: .7rem;
+        }
+
+        .btn-primary,
+        .btn-success {
+            border-color: var(--dash-primary) !important;
+            color: #fff !important;
+            background: var(--dash-primary) !important;
+        }
+
+        .btn-primary:hover,
+        .btn-success:hover {
+            border-color: var(--dash-primary-dark) !important;
+            background: var(--dash-primary-dark) !important;
+        }
+
+        .btn-secondary {
+            border-color: #697890 !important;
+            color: #fff !important;
+            background: #697890 !important;
+        }
+
+        .btn-danger {
+            border-color: var(--dash-danger) !important;
+            color: #fff !important;
+            background: var(--dash-danger) !important;
+        }
+
+        .btn-outline-primary {
+            border-color: #a9c6ed !important;
+            color: var(--dash-primary) !important;
+            background: #fff !important;
+        }
+
+        .btn-outline-primary:hover {
+            color: #fff !important;
+            background: var(--dash-primary) !important;
+        }
+
+        .btn-outline-danger {
+            border-color: #efb5c1 !important;
+            color: var(--dash-danger) !important;
+            background: #fff !important;
+        }
+
+        .btn-outline-danger:hover {
+            color: #fff !important;
+            background: var(--dash-danger) !important;
+        }
+
+        .badge,
+        [class*="badge-"] {
+            padding: .38rem .62rem;
+            border-radius: 999px;
+            font-size: .66rem;
+            font-weight: 800;
+        }
+
+        .alert {
+            border-width: 1px;
+            border-radius: 13px;
+            font-size: .78rem;
+            font-weight: 650;
+        }
+
+        .alert-success {
+            border-color: #bce7dc;
+            color: #126953;
+            background: #eafaf6;
+        }
+
+        .alert-danger {
+            border-color: #f1c3cc;
+            color: #a32745;
+            background: #fff1f4;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .page-link {
+            min-width: 36px;
+            height: 36px;
+            padding: 7px 10px;
+            border: 1px solid #dce5f1;
+            border-radius: 9px !important;
+            color: #506078;
+            text-align: center;
+        }
+
+        .page-item.active .page-link {
+            border-color: var(--dash-primary);
+            color: #fff;
+            background: var(--dash-primary);
+        }
+
+        .login-container {
+            width: min(100%, 680px);
+            margin: 30px auto !important;
+            padding: 26px !important;
+        }
+
+        .login-container > h2 {
+            margin-bottom: 22px !important;
+            color: var(--dash-ink) !important;
+            font-size: 1.35rem;
         }
 
         .mohandseto-native-select {
             position: absolute !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
             width: 1px !important;
             height: 1px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
 
         .mohandseto-select {
@@ -285,48 +913,38 @@
         }
 
         .mohandseto-select-toggle {
-            width: 100%;
-            min-height: 40px;
-            border: 1px solid #d9e4f5;
-            border-radius: 6px;
-            background: #fff;
-            color: #1f2937;
-            padding: .55rem .75rem;
             display: flex;
+            width: 100%;
             align-items: center;
             justify-content: space-between;
             gap: .75rem;
+            padding: .55rem .8rem;
             text-align: right;
             cursor: pointer;
         }
 
         .mohandseto-select-toggle::after {
+            margin-right: auto;
+            color: var(--dash-primary);
             content: "\f107";
             font-family: "Font Awesome 5 Free";
             font-weight: 900;
-            color: var(--mohandseto-blue);
-            margin-right: auto;
-        }
-
-        .mohandseto-select.open .mohandseto-select-toggle {
-            border-color: var(--mohandseto-blue);
-            box-shadow: 0 0 0 .16rem rgba(42, 107, 193, .12);
         }
 
         .mohandseto-select-menu {
             position: absolute;
-            top: calc(100% + 6px);
+            z-index: 5000;
+            top: calc(100% + 7px);
             right: 0;
             left: 0;
-            z-index: 5000;
             display: none;
-            max-height: 260px;
+            max-height: 270px;
             overflow-y: auto;
-            padding: .35rem;
+            padding: 6px;
+            border: 1px solid #dce5f1;
+            border-radius: 12px;
             background: #fff;
-            border: 1px solid #d9e4f5;
-            border-radius: 8px;
-            box-shadow: 0 14px 30px rgba(42, 107, 193, .16);
+            box-shadow: 0 18px 42px rgba(20, 55, 102, .16);
         }
 
         .mohandseto-select.open .mohandseto-select-menu {
@@ -335,715 +953,432 @@
 
         .mohandseto-select-option {
             width: 100%;
-            border: 0;
-            background: transparent;
-            color: #1f2937;
-            text-align: right;
             padding: .65rem .75rem;
-            border-radius: 6px;
+            border: 0;
+            border-radius: 8px;
+            color: #35455d;
+            background: transparent;
+            text-align: right;
             cursor: pointer;
         }
 
         .mohandseto-select-option:hover,
         .mohandseto-select-option.active {
-            background: var(--mohandseto-blue-soft);
-            color: var(--mohandseto-blue);
+            color: var(--dash-primary);
+            background: var(--dash-primary-soft);
+        }
+
+        .dash-footer {
+            display: flex;
+            min-height: 56px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 28px;
+            border-top: 1px solid var(--dash-border);
+            color: #8490a2;
+            background: #fff;
+            font-size: .7rem;
+        }
+
+        .dash-sidebar-overlay {
+            position: fixed;
+            z-index: 1035;
+            inset: 0;
+            display: none;
+            background: rgba(7, 18, 36, .52);
+            backdrop-filter: blur(2px);
+        }
+
+        @@media (max-width: 1199.98px) {
+            .dash-sidebar {
+                transform: translateX(100%);
+            }
+
+            .dash-main {
+                margin-right: 0;
+            }
+
+            .dash-mobile-toggle {
+                display: inline-flex;
+            }
+
+            body.dash-nav-open .dash-sidebar {
+                transform: translateX(0);
+            }
+
+            body.dash-nav-open .dash-sidebar-overlay {
+                display: block;
+            }
         }
 
         @@media (max-width: 767.98px) {
-            .main-panel > .container {
-                padding-left: 12px;
-                padding-right: 12px;
+            .dash-topbar {
+                min-height: 68px;
+                padding: 10px 14px;
             }
 
-            .page-inner {
-                padding-left: 0;
-                padding-right: 0;
+            .dash-content {
+                padding: 18px 13px 40px;
             }
 
-            .page-inner > .d-flex {
-                gap: .75rem;
-                align-items: stretch !important;
-            }
-
-            .card .card-body {
-                padding: 1rem;
-            }
-
-            .card-stats .row {
-                flex-wrap: nowrap;
-            }
-
-            .card-stats .card-title {
-                font-size: 1.2rem;
-            }
-
-            .card-title {
-                font-size: 1rem;
-            }
-
-            .navbar-header .navbar-nav {
-                min-width: 0;
-            }
-
-            .topbar-user .profile-username {
+            .dash-quick-action span,
+            .dash-user-copy {
                 display: none;
             }
 
-            .navbar-header .container-fluid {
-                padding-left: 8px;
-                padding-right: 8px;
+            .dash-quick-action {
+                width: 42px;
+                padding: 0;
+                justify-content: center;
             }
 
-            .login-container {
-                padding: 18px !important;
-                margin-top: 12px !important;
-                margin-bottom: 12px !important;
+            .dash-user {
+                padding: 5px;
             }
 
-            .form-control,
-            .form-select,
-            .btn {
-                min-height: 44px;
+            .page-inner > .d-flex:first-child {
+                align-items: stretch !important;
+                flex-direction: column;
             }
 
-            .table-responsive {
-                border: 1px solid #edf2f7;
-                border-radius: 8px;
-            }
-        }
-
-        @@media (max-width: 575.98px) {
-            .main-header .navbar-header {
-                min-height: 56px;
+            .card-body {
+                padding: 15px !important;
             }
 
-            .page-inner .row {
-                --bs-gutter-x: .75rem;
-            }
-
-            h2,
-            h3 {
-                font-size: 1.25rem;
+            .card-header {
+                padding: 14px 15px !important;
             }
 
             .table-responsive > .table,
-            .table-responsive table,
-            table.table-responsive {
-                min-width: 560px;
+            .table-responsive table {
+                min-width: 640px;
+            }
+
+            .login-container {
+                margin: 10px auto !important;
+                padding: 19px !important;
+            }
+
+            .dash-footer {
+                justify-content: center;
+                padding: 13px;
+                text-align: center;
+            }
+
+            .dash-footer span:last-child {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 420px) {
+            .dash-sidebar {
+                width: min(88vw, 310px);
+            }
+
+            .dash-page-heading small {
+                display: none;
+            }
+
+            .dash-page-heading strong {
+                max-width: 140px;
+                font-size: .9rem;
+            }
+        }
+
+        .dash-whatsapp-float {
+            position: fixed;
+            z-index: 1090;
+            left: max(18px, env(safe-area-inset-left));
+            bottom: 10vh;
+            display: inline-flex;
+            width: 58px;
+            height: 58px;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, .94);
+            border-radius: 50%;
+            color: #fff !important;
+            background: linear-gradient(145deg, #2bd66f, #16a84f);
+            box-shadow: 0 15px 34px rgba(24, 168, 78, .34);
+            font-size: 1.8rem;
+            text-decoration: none !important;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .dash-whatsapp-float::after {
+            position: absolute;
+            inset: -7px;
+            z-index: -1;
+            border: 1px solid rgba(37, 211, 102, .35);
+            border-radius: 50%;
+            content: "";
+            animation: dashWhatsappPulse 2.3s ease-out infinite;
+        }
+
+        .dash-whatsapp-float:hover,
+        .dash-whatsapp-float:focus {
+            color: #fff;
+            outline: none;
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 19px 38px rgba(24, 168, 78, .42);
+        }
+
+        @@keyframes dashWhatsappPulse {
+            0% { opacity: .75; transform: scale(.88); }
+            75%, 100% { opacity: 0; transform: scale(1.28); }
+        }
+
+        @@media (max-width: 767.98px) {
+            .dash-whatsapp-float {
+                left: max(12px, env(safe-area-inset-left));
+                width: 54px;
+                height: 54px;
+                font-size: 1.65rem;
             }
         }
     </style>
-
+    <link rel="stylesheet" href="~/css/dashboard-modern.css" asp-append-version="true" />
     @await RenderSectionAsync("DashboardStyles", required: false)
 </head>
 <body>
     <div id="global-loading-bar" class="global-loading-bar" aria-hidden="true"></div>
-    <div class="wrapper">
-        <!-- Sidebar -->
-        <div class="sidebar" data-background-color="dark">
-            <div class="sidebar-logo">
-                <!-- Logo Header -->
-                <div class="logo-header" data-background-color="dark">
-                    <a asp-action="Index" asp-controller="DashBoard" class="logo">
-                       <h4 style="color:white">Mohandseto Aqar</h4>
-                    </a>
-                    <div class="nav-toggle">
-                        <button class="btn btn-toggle toggle-sidebar">
-                            <i class="gg-menu-right"></i>
-                        </button>
-                        <button class="btn btn-toggle sidenav-toggler">
-                            <i class="gg-menu-left"></i>
-                        </button>
+    <div class="dash-shell">
+        <aside class="dash-sidebar" id="dashboardSidebar" aria-label="قائمة لوحة التحكم">
+            <a class="dash-brand" asp-controller="Dashboard" asp-action="Index">
+                <span class="dash-brand-logo">
+                    <img src="~/images/brand/mohandseto-aqar-logo-192.png" asp-append-version="true" alt="شعار مهندسيتو عقار" width="52" height="52" decoding="async" />
+                </span>
+                <span class="dash-brand-copy">
+                    <strong>مهندسيتو عقار</strong>
+                    <small>مركز الإدارة والتحكم</small>
+                </span>
+            </a>
+
+            <div class="dash-sidebar-search">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input id="dashboardNavSearch" type="search" placeholder="ابحث داخل القائمة..." aria-label="البحث داخل قائمة لوحة التحكم" />
+            </div>
+
+            <nav class="dash-nav" id="dashboardNav">
+                <div class="dash-nav-label">الرئيسية</div>
+                <a class="dash-nav-link @(isDashboardAction("Index") ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                    <span class="dash-nav-icon"><i class="fas fa-th-large"></i></span>
+                    <span class="dash-nav-text">نظرة عامة</span>
+                </a>
+                <a class="dash-nav-link" asp-controller="Home" asp-action="Index">
+                    <span class="dash-nav-icon"><i class="fas fa-external-link-alt"></i></span>
+                    <span class="dash-nav-text">فتح الموقع</span>
+                </a>
+
+                <div class="dash-nav-label">إدارة العقارات</div>
+                <details class="dash-nav-group" @(propertiesOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-building"></i></span>
+                        <span class="dash-nav-text">العقارات</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isRoute("Aqar", "AddAqar") ? "active" : "")" asp-controller="Aqar" asp-action="AddAqar">إضافة عقار جديد</a>
+                        <a class="@(isRoute("Aqar", "AllAqars") ? "active" : "")" asp-controller="Aqar" asp-action="AllAqars">إدارة وترتيب العقارات</a>
+                        <a asp-controller="Aqar" asp-action="AqarSell">معاينة شاشة العقارات</a>
                     </div>
-                    <button class="topbar-toggler more">
-                        <i class="gg-more-vertical-alt"></i>
+                </details>
+
+                <details class="dash-nav-group" @(lookupsOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-sliders-h"></i></span>
+                        <span class="dash-nav-text">القوائم والمناطق</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isDashboardAction("SharedLookups") ? "active" : "")" asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="types">أنواع العقارات</a>
+                        <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="statuses">حالات العقارات</a>
+                        <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="targets">أهداف العقارات</a>
+                        <a asp-controller="Dashboard" asp-action="navigation" asp-fragment="offers">أنواع العروض</a>
+                        <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="regions">المناطق</a>
+                        <a asp-controller="Dashboard" asp-action="navigation" asp-fragment="sadat-maps">خرائط السادات</a>
+                    </div>
+                </details>
+
+                <a class="dash-nav-link @(isDashboardAction("SharedContentHub") ? "active" : "")" asp-controller="Dashboard" asp-action="SharedContentHub">
+                    <span class="dash-nav-icon"><i class="fas fa-cloud"></i></span>
+                    <span class="dash-nav-text">المحتوى المشترك</span>
+                </a>
+
+                <a class="dash-nav-link @(isDashboardAction("AdSlides") ? "active" : "")" asp-controller="Dashboard" asp-action="AdSlides">
+                    <span class="dash-nav-icon"><i class="fas fa-images"></i></span>
+                    <span class="dash-nav-text">سلايدر الرئيسية</span>
+                </a>
+
+                <div class="dash-nav-label">الطلبات والمتابعة</div>
+                <details class="dash-nav-group" @(requestsOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-inbox"></i></span>
+                        <span class="dash-nav-text">إدارة الطلبات</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isDashboardAction("AllPurchaseRequests") ? "active" : "")" asp-controller="Dashboard" asp-action="AllPurchaseRequests">طلبات الشراء</a>
+                        <a class="@(isDashboardAction("AllMarketingRequest") ? "active" : "")" asp-controller="Dashboard" asp-action="AllMarketingRequest">طلبات التسويق</a>
+                        <a class="@(isDashboardAction("AllFeedBacks") ? "active" : "")" asp-controller="Dashboard" asp-action="AllFeedBacks">طلبات التواصل</a>
+                    </div>
+                </details>
+
+                <details class="dash-nav-group" @(reportsOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-chart-pie"></i></span>
+                        <span class="dash-nav-text">الإحصائيات والتقارير</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isDashboardAction("Statistics") ? "active" : "")" asp-controller="Dashboard" asp-action="Statistics">لوحة الإحصائيات</a>
+                        <a asp-controller="Dashboard" asp-action="ExportStatisticsCsv">استخراج Excel</a>
+                        <a asp-controller="Dashboard" asp-action="StatisticsReport" target="_blank">تقرير الطباعة وPDF</a>
+                    </div>
+                </details>
+
+                <div class="dash-nav-label">المحتوى والفريق</div>
+                <details class="dash-nav-group" @(networkOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-handshake"></i></span>
+                        <span class="dash-nav-text">الفريق والشركاء</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isDashboardAction("AllOwners") ? "active" : "")" asp-controller="Dashboard" asp-action="AllOwners">إدارة المؤسسين</a>
+                        <a class="@(isDashboardAction("AddOwners") ? "active" : "")" asp-controller="Dashboard" asp-action="AddOwners">إضافة مؤسس</a>
+                        <a class="@(isDashboardAction("AllParteners") ? "active" : "")" asp-controller="Dashboard" asp-action="AllParteners">إدارة الشركاء</a>
+                        <a class="@(isDashboardAction("AddPartener") ? "active" : "")" asp-controller="Dashboard" asp-action="AddPartener">إضافة شريك</a>
+                    </div>
+                </details>
+
+                <details class="dash-nav-group" @(usersOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-users-cog"></i></span>
+                        <span class="dash-nav-text">المستخدمون والصلاحيات</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a class="@(isRoute("Account", "AddAdmin") ? "active" : "")" asp-controller="Account" asp-action="AddAdmin">إضافة مدير</a>
+                        <a class="@(isRoute("Account", "AddRole") ? "active" : "")" asp-controller="Account" asp-action="AddRole">إضافة رتبة</a>
+                        <a class="@(isDashboardAction("UserPermissions") ? "active" : "")" asp-controller="Dashboard" asp-action="UserPermissions">صلاحيات المستخدمين</a>
+                    </div>
+                </details>
+            </nav>
+
+            <div class="dash-sidebar-footer">
+                <a asp-controller="Account" asp-action="Logout">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                    تسجيل الخروج
+                </a>
+            </div>
+        </aside>
+
+        <button class="dash-sidebar-overlay" id="dashboardOverlay" type="button" aria-label="إغلاق القائمة"></button>
+
+        <div class="dash-main">
+            <header class="dash-topbar">
+                <div class="dash-topbar-start">
+                    <button class="dash-mobile-toggle" id="dashboardMenuToggle" type="button" aria-label="فتح القائمة" aria-controls="dashboardSidebar" aria-expanded="false">
+                        <i class="fas fa-bars"></i>
                     </button>
-                </div>
-                <!-- End Logo Header -->
-            </div>
-            <div class="sidebar-wrapper scrollbar scrollbar-inner">
-                <div class="sidebar-content">
-                    <ul class="nav nav-secondary">
-                        <li class="nav-item active">
-                            <a data-bs-toggle="collapse"
-                               href="#dashboard"
-                               class="collapsed"
-                               aria-expanded="false">
-                                <i class="fas fa-home"></i>
-                                <p>التطبيق</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="dashboard">
-                                <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="Index" asp-controller="Home">
-                                            <span class="sub-item"> الصفحة الرئيسية </span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="Aqarsell" asp-controller="Aqar">
-                                            <span class="sub-item"> شاشة العقارات </span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="Contact" asp-controller="Home">
-                                            <span class="sub-item"> تواصل معنا </span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="About" asp-controller="Home">
-                                            <span class="sub-item"> نبذة عنا </span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <li class="nav-section">
-                            <span class="sidebar-mini-icon">
-                                <i class="fa fa-ellipsis-h"></i>
-                            </span>
-                            <h4 class="text-section">أدوات التحكم</h4>
-                        </li>
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#propertiesMenu">
-                                <i class="fas fa-building"></i>
-                                <p>العقارات</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="propertiesMenu">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="AddAqar" asp-controller="Aqar"><span class="sub-item">إضافة عقار</span></a></li>
-                                    <li><a asp-action="AllAqars" asp-controller="Aqar"><span class="sub-item">إدارة العقارات والترتيب</span></a></li>
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="types"><span class="sub-item">أنواع العقارات</span></a></li>
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="states"><span class="sub-item">حالات العقارات</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#regionsMenu">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <p>المناطق</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="regionsMenu">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="regions"><span class="sub-item">إدارة المناطق</span></a></li>
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="sadat-maps"><span class="sub-item">خرائط السادات</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#targetsMenu">
-                                <i class="fas fa-bullseye"></i>
-                                <p>الأهداف</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="targetsMenu">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="targets"><span class="sub-item">أهداف العقارات</span></a></li>
-                                    <li><a asp-action="navigation" asp-controller="DashBoard" asp-fragment="offers"><span class="sub-item">أهداف العرض</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#sliderMenu">
-                                <i class="fas fa-images"></i>
-                                <p>السلايدر</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="sliderMenu">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="AdSlides" asp-controller="DashBoard"><span class="sub-item">سلايدر الرئيسية</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-
-                        <li class="nav-item">
-                            <a asp-action="AllPurchaseRequests" asp-controller="DashBoard">
-                                <i class="fas fa-shopping-cart"></i>
-                                <p>طلبات الشراء</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a asp-action="AllMarketingRequest" asp-controller="DashBoard">
-                                <i class="fas fa-bullhorn"></i>
-                                <p>طلبات التسويق</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#reportsMenu">
-                                <i class="fas fa-chart-pie"></i>
-                                <p>الإحصائيات والتقارير</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="reportsMenu">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="Statistics" asp-controller="DashBoard"><span class="sub-item">لوحة الإحصائيات</span></a></li>
-                                    <li><a asp-action="ExportStatisticsCsv" asp-controller="DashBoard"><span class="sub-item">تقرير Excel</span></a></li>
-                                    <li><a asp-action="StatisticsReport" asp-controller="DashBoard"><span class="sub-item">تقرير PDF</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-                        <!--************                Owner Section          ********-->
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#forms">
-                                <i class="fas fa-layer-group"></i>
-                                <p>المؤسسون</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="forms">
-                                <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="AddOwners" asp-controller="Dashboard">
-                                            <span class="sub-item">إضافة مؤسس</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AllOwners" asp-controller="Dashboard">
-                                            <span class="sub-item">تعديل وحذف المؤسسين</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-
-
-                        <!--************                Parteners Section          ********-->
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#maps">
-                                <i class="fas fa-layer-group"></i>
-                                <p>الشركاء</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="maps">
-                                <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="AddPartener" asp-controller="Dashboard">
-                                            <span class="sub-item">إضافة شريك</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-action="AllParteners" asp-controller="Dashboard">
-                                            <span class="sub-item">تعديل وحذف الشركاء</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        <!--************                Feedback Section          ********-->
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#tables">
-                                <i class="fas fa-layer-group"></i>
-                                <p>طلبات تواصل معنا</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="tables">
-                                <ul class="nav nav-collapse">
-                                    <li>
-                                        <a asp-action="AllFeedBacks" asp-controller="Dashboard">
-                                            <span class="sub-item">عرض طلبات التواصل</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                      
-
-                        <li class="nav-item">
-                            <a data-bs-toggle="collapse" href="#sidebarLayouts">
-                                <i class="fas fa-users-cog"></i>
-                                <p>المستخدمون</p>
-                                <span class="caret"></span>
-                            </a>
-                            <div class="collapse" id="sidebarLayouts">
-                                <ul class="nav nav-collapse">
-                                    <li><a asp-action="AddAdmin" asp-controller="Account"><span class="sub-item">إضافة أدمن</span></a></li>
-                                    <li><a asp-action="Addrole" asp-controller="Account"><span class="sub-item">إضافة رتبة</span></a></li>
-                                    <li><a asp-action="UserPermissions" asp-controller="Dashboard"><span class="sub-item">صلاحيات المستخدمين</span></a></li>
-                                </ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <!-- End Sidebar -->
-
-        <div class="main-panel">
-            <div class="main-header">
-                <div class="main-header-logo">
-                    <!-- Logo Header -->
-                    <div class="logo-header" data-background-color="dark">
-                        <a href="index.html" class="logo">
-                            <img src="~/templete/Dashboard/assets/img/kaiadmin/logo_light.svg"
-                                 alt="navbar brand"
-                                 class="navbar-brand"
-                                 height="20" />
-                        </a>
-                        <div class="nav-toggle">
-                            <button class="btn btn-toggle toggle-sidebar">
-                                <i class="gg-menu-right"></i>
-                            </button>
-                            <button class="btn btn-toggle sidenav-toggler">
-                                <i class="gg-menu-left"></i>
-                            </button>
-                        </div>
-                        <button class="topbar-toggler more">
-                            <i class="gg-more-vertical-alt"></i>
-                        </button>
+                    <div class="dash-page-heading">
+                        <small>مركز إدارة مهندسيتو عقار</small>
+                        <strong>@dashboardPageTitle</strong>
                     </div>
-                    <!-- End Logo Header -->
                 </div>
-                <!-- Navbar Header -->
-                <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
-                    <div class="container-fluid">
-                        <nav class="navbar navbar-header-left navbar-expand-lg navbar-form nav-search p-0 d-none d-lg-flex">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <button type="submit" class="btn btn-search pe-1">
-                                        <i class="fa fa-search search-icon"></i>
-                                    </button>
-                                </div>
-                                <input type="text"
-                                       placeholder="Search ..."
-                                       class="form-control" />
-                            </div>
-                        </nav>
 
-                        <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
-                            <li class="nav-item topbar-icon dropdown hidden-caret d-flex d-lg-none">
-                                <a class="nav-link dropdown-toggle"
-                                   data-bs-toggle="dropdown"
-                                   href="#"
-                                   role="button"
-                                   aria-expanded="false"
-                                   aria-haspopup="true">
-                                    <i class="fa fa-search"></i>
-                                </a>
-                                <ul class="dropdown-menu dropdown-search animated fadeIn">
-                                    <form class="navbar-left navbar-form nav-search">
-                                        <div class="input-group">
-                                            <input type="text"
-                                                   placeholder="Search ..."
-                                                   class="form-control" />
-                                        </div>
-                                    </form>
-                                </ul>
-                            </li>
-                            <li class="nav-item topbar-icon dropdown hidden-caret">
-                                <a class="nav-link"
-                                   asp-action="Index"
-                                   asp-controller="Home">
-                                   <h5 style="padding-right:1rem;color:#000;font-weight:bold">Home</h5>
-                                    <i class="bi bi-house-check-fill"></i>
-                                </a>
-                            </li>
-                            @* <li class="nav-item topbar-icon dropdown hidden-caret"> *@
-                            @*     <a class="nav-link dropdown-toggle" *@
-                            @*        href="#" *@
-                            @*        id="messageDropdown" *@
-                            @*        role="button" *@
-                            @*        data-bs-toggle="dropdown" *@
-                            @*        aria-haspopup="true" *@
-                            @*        aria-expanded="false"> *@
-                            @*         <i class="fa fa-envelope"></i> *@
-                            @*     </a> *@
-                            @*     <ul class="dropdown-menu messages-notif-box animated fadeIn" *@
-                            @*         aria-labelledby="messageDropdown"> *@
-                            @*         <li> *@
-                            @*             <div class="dropdown-title d-flex justify-content-between align-items-center"> *@
-                            @*                 Messages *@
-                            @*                 <a href="#" class="small">Mark all as read</a> *@
-                            @*             </div> *@
-                            @*         </li> *@
-                            @*         <li> *@
-                            @*             <div class="message-notif-scroll scrollbar-outer"> *@
-                            @*                 <div class="notif-center"> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-img"> *@
-                            @*                             <img src="~/templete/Dashboard/assets/img/jm_denis.jpg" *@
-                            @*                                  alt="Img Profile" /> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="subject">Jimmy Denis</span> *@
-                            @*                             <span class="block"> How are you ? </span> *@
-                            @*                             <span class="time">5 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-img"> *@
-                            @*                             <img src="~/templete/Dashboard/assets/img/chadengle.jpg" *@
-                            @*                                  alt="Img Profile" /> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="subject">Chad</span> *@
-                            @*                             <span class="block"> Ok, Thanks ! </span> *@
-                            @*                             <span class="time">12 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-img"> *@
-                            @*                             <img src="~/templete/Dashboard/assets/img/mlane.jpg" *@
-                            @*                                  alt="Img Profile" /> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="subject">Jhon Doe</span> *@
-                            @*                             <span class="block"> *@
-                            @*                                 Ready for the meeting today... *@
-                            @*                             </span> *@
-                            @*                             <span class="time">12 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-img"> *@
-                            @*                             <img src="~/templete/Dashboard/assets/img/talha.jpg" *@
-                            @*                                  alt="Img Profile" /> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="subject">Talha</span> *@
-                            @*                             <span class="block"> Hi, Apa Kabar ? </span> *@
-                            @*                             <span class="time">17 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                 </div> *@
-                            @*             </div> *@
-                            @*         </li> *@
-                            @*         <li> *@
-                            @*             <a class="see-all" href="javascript:void(0);"> *@
-                            @*                 See all messages<i class="fa fa-angle-right"></i> *@
-                            @*             </a> *@
-                            @*         </li> *@
-                            @*     </ul> *@
-                            @* </li> *@
-                            @* <li class="nav-item topbar-icon dropdown hidden-caret"> *@
-                            @*     <a class="nav-link dropdown-toggle" *@
-                            @*        href="#" *@
-                            @*        id="notifDropdown" *@
-                            @*        role="button" *@
-                            @*        data-bs-toggle="dropdown" *@
-                            @*        aria-haspopup="true" *@
-                            @*        aria-expanded="false"> *@
-                            @*         <i class="fa fa-bell"></i> *@
-                            @*         <span class="notification">4</span> *@
-                            @*     </a> *@
-                            @*     <ul class="dropdown-menu notif-box animated fadeIn" *@
-                            @*         aria-labelledby="notifDropdown"> *@
-                            @*         <li> *@
-                            @*             <div class="dropdown-title"> *@
-                            @*                 You have 4 new notification *@
-                            @*             </div> *@
-                            @*         </li> *@
-                            @*         <li> *@
-                            @*             <div class="notif-scroll scrollbar-outer"> *@
-                            @*                 <div class="notif-center"> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-icon notif-primary"> *@
-                            @*                             <i class="fa fa-user-plus"></i> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="block"> New user registered </span> *@
-                            @*                             <span class="time">5 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-icon notif-success"> *@
-                            @*                             <i class="fa fa-comment"></i> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="block"> *@
-                            @*                                 Rahmad commented on Admin *@
-                            @*                             </span> *@
-                            @*                             <span class="time">12 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-img"> *@
-                            @*                             <img src="~/templete/Dashboard/assets/img/profile2.jpg" *@
-                            @*                                  alt="Img Profile" /> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="block"> *@
-                            @*                                 Reza send messages to you *@
-                            @*                             </span> *@
-                            @*                             <span class="time">12 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a href="#"> *@
-                            @*                         <div class="notif-icon notif-danger"> *@
-                            @*                             <i class="fa fa-heart"></i> *@
-                            @*                         </div> *@
-                            @*                         <div class="notif-content"> *@
-                            @*                             <span class="block"> Farrah liked Admin </span> *@
-                            @*                             <span class="time">17 minutes ago</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                 </div> *@
-                            @*             </div> *@
-                            @*         </li> *@
-                            @*         <li> *@
-                            @*             <a class="see-all" href="javascript:void(0);"> *@
-                            @*                 See all notifications<i class="fa fa-angle-right"></i> *@
-                            @*             </a> *@
-                            @*         </li> *@
-                            @*     </ul> *@
-                            @* </li> *@
-                            @* <li class="nav-item topbar-icon dropdown hidden-caret"> *@
-                            @*     <a class="nav-link" *@
-                            @*        data-bs-toggle="dropdown" *@
-                            @*        href="#" *@
-                            @*        aria-expanded="false"> *@
-                            @*         <i class="fas fa-layer-group"></i> *@
-                            @*     </a> *@
-                            @*     <div class="dropdown-menu quick-actions animated fadeIn"> *@
-                            @*         <div class="quick-actions-header"> *@
-                            @*             <span class="title mb-1">Quick Actions</span> *@
-                            @*             <span class="subtitle op-7">Shortcuts</span> *@
-                            @*         </div> *@
-                            @*         <div class="quick-actions-scroll scrollbar-outer"> *@
-                            @*             <div class="quick-actions-items"> *@
-                            @*                 <div class="row m-0"> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-danger rounded-circle"> *@
-                            @*                                 <i class="far fa-calendar-alt"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Calendar</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-warning rounded-circle"> *@
-                            @*                                 <i class="fas fa-map"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Maps</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-info rounded-circle"> *@
-                            @*                                 <i class="fas fa-file-excel"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Reports</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-success rounded-circle"> *@
-                            @*                                 <i class="fas fa-envelope"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Emails</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-primary rounded-circle"> *@
-                            @*                                 <i class="fas fa-file-invoice-dollar"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Invoice</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                     <a class="col-6 col-md-4 p-0" href="#"> *@
-                            @*                         <div class="quick-actions-item"> *@
-                            @*                             <div class="avatar-item bg-secondary rounded-circle"> *@
-                            @*                                 <i class="fas fa-credit-card"></i> *@
-                            @*                             </div> *@
-                            @*                             <span class="text">Payments</span> *@
-                            @*                         </div> *@
-                            @*                     </a> *@
-                            @*                 </div> *@
-                            @*             </div> *@
-                            @*         </div> *@
-                            @*     </div> *@
-                            @* </li> *@
-
-                            <li class="nav-item topbar-user dropdown hidden-caret">
-                                <a class="dropdown-toggle profile-pic"
-                                   data-bs-toggle="dropdown"
-                                   href="#"
-                                   aria-expanded="false">
-                                    <div class="avatar-sm">
-                                        <img src="~/templete/Dashboard/assets/img/profile.jpg"
-                                             alt="..."
-                                             class="avatar-img rounded-circle" />
-                                    </div>
-                                    <span class="profile-username">
-                                        <span class="op-7">Hi,</span>
-                                        <span class="fw-bold">@User.Identity.Name</span>
-                                    </span>
-                                </a>
-                                <ul class="dropdown-menu dropdown-user animated fadeIn">
-                                    <div class="dropdown-user-scroll scrollbar-outer">
-                                            <li>
-                                                <div class="user-box">
-                                                    <div class="avatar-lg">
-                                                        <img src="~/templete/Dashboard/assets/img/profile.jpg"
-                                                             alt="image profile"
-                                                             class="avatar-img rounded" />
-                                                    </div>
-                                                    <div class="u-text">
-                                                        <h4>Hizrian</h4>
-                                                        <p class="text-muted">hello@example.com</p>
-                                                        <a href="profile.html"
-                                                           class="btn btn-xs btn-secondary btn-sm">View Profile</a>
-                                                    </div>
-                                                </div>
-                                            </li>
-                                            <li>
-                                                <div class="dropdown-divider"></div>
-                                                <a class="dropdown-item" href="#">My Profile</a>
-                                                <a class="dropdown-item" href="#">My Balance</a>
-                                                <a class="dropdown-item" href="#">Inbox</a>
-                                                <div class="dropdown-divider"></div>
-                                                <a class="dropdown-item" href="#">Account Setting</a>
-                                                <div class="dropdown-divider"></div>
-                                                <a class="dropdown-item" href="#">Logout</a>
-                                            </li>
-                                      </div>
-                                </ul>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-            <!-- End Navbar -->
-        </div>
-
-        <div class="container">
-           @RenderBody()
-        </div>
-
-        <footer class="footer">
-            <div class="container-fluid d-flex" >
-             
-                <div class="copyright">
-                    2025, made with <i class="fa fa-heart heart text-danger"></i> by
-                    <a href="http://www.themekita.com">Eng Ahmed Farghaly</a>
+                <div class="dash-topbar-actions">
+                    <a class="dash-quick-action primary" asp-controller="Aqar" asp-action="AddAqar">
+                        <i class="fas fa-plus"></i>
+                        <span>إضافة عقار</span>
+                    </a>
+                    <a class="dash-quick-action" asp-controller="Home" asp-action="Index" title="فتح الموقع">
+                        <i class="fas fa-globe"></i>
+                        <span>عرض الموقع</span>
+                    </a>
+                    <a class="dash-user" asp-controller="Account" asp-action="Profile" aria-label="فتح الملف الشخصي">
+                        <span class="dash-user-avatar">@dashboardUserInitial</span>
+                        <span class="dash-user-copy">@dashboardUserName</span>
+                    </a>
                 </div>
-               
-            </div>
-        </footer>
+            </header>
+
+            <main class="dash-content">
+                @RenderBody()
+            </main>
+
+            <footer class="dash-footer">
+                <span>© @DateTime.Now.Year مهندسيتو عقار — جميع الحقوق محفوظة</span>
+                <span>لوحة إدارة موحّدة للعقارات والطلبات والمحتوى</span>
+            </footer>
+        </div>
     </div>
 
-    </div>
-    <!--   Core JS Files   -->
-    <script src="~/templete/Dashboard/assets/js/core/jquery-3.7.1.min.js"></script>
-    <script src="~/templete/Dashboard/assets/js/core/popper.min.js"></script>
-    <script src="~/templete/Dashboard/assets/js/core/bootstrap.min.js"></script>
+    <a class="dash-whatsapp-float"
+       href="@dashboardWhatsappUrl"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="تواصل مباشرة عبر واتساب"
+       title="تواصل معنا عبر واتساب">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    </a>
 
-    <!-- jQuery Scrollbar -->
-    <script src="~/templete/Dashboard/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
-
-    <!-- Kaiadmin JS -->
-    <script src="~/templete/Dashboard/assets/js/kaiadmin.min.js"></script>
-    <script src="~/js/mohandseto-selects.js"></script>
+    <script src="~/templete/Dashboard/assets/js/core/jquery-3.7.1.min.js" asp-append-version="true"></script>
+    <script src="~/templete/Dashboard/assets/js/core/popper.min.js" asp-append-version="true"></script>
+    <script src="~/templete/Dashboard/assets/js/core/bootstrap.min.js" asp-append-version="true"></script>
+    <script src="~/js/mohandseto-selects.js" asp-append-version="true"></script>
     <script>
         (function () {
+            var body = document.body;
+            var toggle = document.getElementById('dashboardMenuToggle');
+            var overlay = document.getElementById('dashboardOverlay');
+            var sidebar = document.getElementById('dashboardSidebar');
+            var navSearch = document.getElementById('dashboardNavSearch');
+            var nav = document.getElementById('dashboardNav');
+
+            function setNavigation(open) {
+                body.classList.toggle('dash-nav-open', open);
+                if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    setNavigation(!body.classList.contains('dash-nav-open'));
+                });
+            }
+
+            if (overlay) {
+                overlay.addEventListener('click', function () { setNavigation(false); });
+            }
+
+            if (sidebar) {
+                sidebar.addEventListener('click', function (event) {
+                    if (window.innerWidth < 1200 && event.target.closest('a')) {
+                        setNavigation(false);
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') setNavigation(false);
+            });
+
+            if (navSearch && nav) {
+                navSearch.addEventListener('input', function () {
+                    var query = navSearch.value.trim().toLocaleLowerCase('ar');
+                    nav.querySelectorAll('.dash-nav-link, .dash-nav-group').forEach(function (item) {
+                        var matches = !query || item.textContent.toLocaleLowerCase('ar').indexOf(query) !== -1;
+                        item.hidden = !matches;
+                        if (query && matches && item.tagName === 'DETAILS') item.open = true;
+                    });
+                    nav.querySelectorAll('.dash-nav-label').forEach(function (label) {
+                        label.hidden = !!query;
+                    });
+                });
+            }
+
             var bar = document.getElementById('global-loading-bar');
             if (!bar) return;
 
@@ -1052,13 +1387,13 @@
 
             function startLoading() {
                 clearInterval(timer);
-                progress = Math.max(progress, 28);
+                progress = Math.max(progress, 25);
                 bar.classList.add('is-active');
                 bar.style.width = progress + '%';
                 timer = setInterval(function () {
-                    progress = Math.min(92, progress + Math.random() * 9);
+                    progress = Math.min(92, progress + Math.random() * 8);
                     bar.style.width = progress + '%';
-                }, 420);
+                }, 380);
             }
 
             function finishLoading() {
@@ -1069,25 +1404,21 @@
                     bar.classList.remove('is-active');
                     bar.style.width = '0';
                     progress = 0;
-                }, 220);
+                }, 210);
             }
 
             window.mohandsetoLoading = { start: startLoading, done: finishLoading };
 
             document.addEventListener('submit', function (event) {
-                if (event.target && event.target.matches('form')) {
-                    startLoading();
-                }
+                if (event.target && event.target.matches('form')) startLoading();
             }, true);
 
             document.addEventListener('click', function (event) {
                 var link = event.target.closest && event.target.closest('a[href]');
                 if (!link) return;
-
                 var href = link.getAttribute('href') || '';
                 if (!href || href.charAt(0) === '#' || link.target === '_blank' || link.hasAttribute('download')) return;
                 if (/^(javascript:|mailto:|tel:)/i.test(href)) return;
-
                 startLoading();
             }, true);
 

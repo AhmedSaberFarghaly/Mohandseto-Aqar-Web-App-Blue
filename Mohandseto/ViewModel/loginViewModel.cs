@@ -21,12 +21,13 @@ namespace Mohandseto.ViewModel
         //public bool Ispresisted { get; set; }
 
       
-            [Display(Prompt = "اسم المستخدم أو البريد الإلكتروني أو رقم الهاتف")]
-            public string Username { get; set; }
+            [Required(ErrorMessage = "البريد الإلكتروني أو رقم الهاتف مطلوب")]
+            [Display(Prompt = "البريد الإلكتروني أو رقم الهاتف")]
+            public string Username { get; set; } = string.Empty;
 
-            [Required]
+            [Required(ErrorMessage = "كلمة المرور مطلوبة")]
             [DataType(DataType.Password)]
-            public string Password { get; set; }
+            public string Password { get; set; } = string.Empty;
 
             public bool RememberMe { get; set; }
        

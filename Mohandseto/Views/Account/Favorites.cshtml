@@ -1,0 +1,336 @@
+@model IReadOnlyList<Mohandseto.Models.Aqar>
+@{
+    ViewData["Title"] = "العقارات المفضلة";
+}
+
+<style>
+    .favorites-page {
+        min-height: 70vh;
+        padding: 125px 0 70px;
+        direction: rtl;
+        background: linear-gradient(180deg, #f5f9ff 0, #fff 320px);
+    }
+
+    .favorites-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 28px;
+    }
+
+    .favorites-heading h1 {
+        margin: 0 0 7px;
+        color: #102847;
+        font-size: clamp(1.7rem, 3vw, 2.35rem);
+        font-weight: 900;
+    }
+
+    .favorites-heading p {
+        margin: 0;
+        color: #66758a;
+    }
+
+    .favorites-back {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .7rem 1rem;
+        border: 1px solid #d7e5f8;
+        border-radius: 10px;
+        background: #fff;
+        color: #2a6bc1;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .favorites-back:hover {
+        color: #fff;
+        background: #2a6bc1;
+        text-decoration: none;
+    }
+
+    .favorites-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .favorite-property-card {
+        overflow: hidden;
+        border: 1px solid #e0e9f5;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 15px 36px rgba(20, 62, 118, .09);
+        transition: transform .22s ease, box-shadow .22s ease, opacity .22s ease;
+    }
+
+    .favorite-property-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 22px 44px rgba(20, 62, 118, .14);
+    }
+
+    .favorite-property-card.is-removing {
+        opacity: 0;
+        transform: scale(.96);
+    }
+
+    .favorite-property-media {
+        position: relative;
+        height: 215px;
+        overflow: hidden;
+        background: #eaf1fa;
+    }
+
+    .favorite-property-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .35s ease;
+    }
+
+    .favorite-property-card:hover .favorite-property-media img {
+        transform: scale(1.045);
+    }
+
+    .favorite-property-heart {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        color: #d63d63;
+        background: rgba(255, 255, 255, .94);
+        box-shadow: 0 8px 20px rgba(16, 40, 71, .18);
+        font-size: 1.15rem;
+        cursor: pointer;
+    }
+
+    .favorite-property-tag {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        padding: .35rem .7rem;
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(17, 40, 71, .85);
+        font-size: .8rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+    }
+
+    .favorite-property-body {
+        padding: 18px;
+    }
+
+    .favorite-property-body h2 {
+        margin: 0 0 8px;
+        overflow: hidden;
+        color: #102847;
+        font-size: 1.12rem;
+        font-weight: 900;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .favorite-property-location {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: 15px;
+        color: #68778c;
+        font-size: .9rem;
+    }
+
+    .favorite-property-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .favorite-property-meta span {
+        padding: 8px 5px;
+        border-radius: 9px;
+        background: #f4f8fd;
+        color: #42556f;
+        font-size: .78rem;
+        text-align: center;
+    }
+
+    .favorite-property-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .7rem;
+        padding-top: 14px;
+        border-top: 1px solid #edf2f8;
+    }
+
+    .favorite-property-price {
+        color: #2a6bc1;
+        font-size: 1.05rem;
+        font-weight: 900;
+    }
+
+    .favorite-property-details {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .55rem .8rem;
+        border-radius: 8px;
+        color: #fff;
+        background: #2a6bc1;
+        font-size: .83rem;
+        font-weight: 800;
+    }
+
+    .favorite-property-details:hover {
+        color: #fff;
+        background: #174f99;
+        text-decoration: none;
+    }
+
+    .favorites-empty {
+        padding: 60px 24px;
+        border: 1px dashed #cbdcf1;
+        border-radius: 18px;
+        background: #fff;
+        color: #64748b;
+        text-align: center;
+    }
+
+    .favorites-empty i {
+        display: block;
+        margin-bottom: 15px;
+        color: #d63d63;
+        font-size: 3.2rem;
+    }
+
+    .favorites-empty h2 {
+        margin-bottom: 8px;
+        color: #102847;
+        font-size: 1.35rem;
+        font-weight: 900;
+    }
+
+    @@media (max-width: 991px) {
+        .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 640px) {
+        .favorites-page { padding-top: 105px; }
+        .favorites-heading { align-items: stretch; flex-direction: column; }
+        .favorites-back { justify-content: center; }
+        .favorites-grid { grid-template-columns: 1fr; }
+        .favorite-property-media { height: 205px; }
+    }
+</style>
+
+<main class="favorites-page">
+    <div class="container">
+        <header class="favorites-heading">
+            <div>
+                <h1><i class="fa fa-heart" aria-hidden="true"></i> العقارات المفضلة</h1>
+                <p>كل العقارات التي حفظتها في مكان واحد.</p>
+            </div>
+            <a class="favorites-back" asp-controller="Aqar" asp-action="AqarSell">
+                استعرض المزيد من العقارات
+                <i class="fa fa-long-arrow-left" aria-hidden="true"></i>
+            </a>
+        </header>
+
+        <div class="favorites-grid" id="favoritesGrid">
+            @foreach (var property in Model)
+            {
+                var favoriteKey = !string.IsNullOrWhiteSpace(property.CatalogId)
+                    ? $"catalog:{property.CatalogId}"
+                    : $"local:{property.Id}";
+                var imageUrl = string.IsNullOrWhiteSpace(property.Image1)
+                    ? Url.Content("~/Templete/img/property-1.jpg")
+                    : property.Image1.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? property.Image1
+                        : Url.Content("~/" + property.Image1.TrimStart('~', '/'));
+                var title = !string.IsNullOrWhiteSpace(property.CatalogTitle)
+                    ? property.CatalogTitle
+                    : property.TypesOfAqar?.Name ?? $"عقار رقم {property.NoOfAqar}";
+                var offer = property.offerType?.Name ?? "عقار";
+                var price = property.MeterPrice.GetValueOrDefault() > 0
+                    ? property.MeterPrice.GetValueOrDefault()
+                    : property.Price;
+
+                <article class="favorite-property-card" data-favorite-card="@favoriteKey">
+                    <div class="favorite-property-media">
+                        <img src="@imageUrl"
+                             alt="صورة @title"
+                             loading="lazy"
+                             onerror="this.onerror=null;this.src='@Url.Content("~/Templete/img/property-1.jpg")';" />
+                        <button type="button"
+                                class="favorite-property-heart is-active"
+                                data-favorite-button
+                                data-favorite-key="@favoriteKey"
+                                aria-label="إزالة العقار من المفضلة"
+                                aria-pressed="true"
+                                title="إزالة من المفضلة">
+                            <i class="fa fa-heart" aria-hidden="true"></i>
+                        </button>
+                        <span class="favorite-property-tag">@offer</span>
+                    </div>
+                    <div class="favorite-property-body">
+                        <h2>@title</h2>
+                        <div class="favorite-property-location">
+                            <i class="fa fa-map-marker" aria-hidden="true"></i>
+                            <span>@(string.IsNullOrWhiteSpace(property.Region) ? "مدينة السادات" : property.Region)</span>
+                        </div>
+                        <div class="favorite-property-meta">
+                            <span><i class="fa fa-columns"></i> @property.Area م²</span>
+                            <span><i class="fa fa-bed"></i> @property.NoOfRooms غرف</span>
+                            <span><i class="fa fa-bath"></i> @property.NOOfBaths حمام</span>
+                        </div>
+                        <div class="favorite-property-footer">
+                            <strong class="favorite-property-price">@price.ToString("N0") ج.م</strong>
+                            <a class="favorite-property-details"
+                               asp-controller="Aqar"
+                               asp-action="Details"
+                               asp-route-AqarId="@(string.IsNullOrWhiteSpace(property.CatalogId) ? property.Id : null)"
+                               asp-route-catalogId="@property.CatalogId">
+                                عرض التفاصيل
+                                <i class="fa fa-angle-left" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <section class="favorites-empty" id="favoritesEmpty" @(Model.Count > 0 ? "hidden" : null)>
+            <i class="fa fa-heart-o" aria-hidden="true"></i>
+            <h2>لا توجد عقارات في المفضلة حتى الآن</h2>
+            <p>اضغط على رمز القلب في أي كارت عقار وسيظهر هنا مباشرة.</p>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener('mohandseto:favorite-changed', function (event) {
+            if (!event.detail || event.detail.isFavorite) return;
+
+            var card = document.querySelector('[data-favorite-card="' + CSS.escape(event.detail.propertyKey) + '"]');
+            if (!card) return;
+
+            card.classList.add('is-removing');
+            window.setTimeout(function () {
+                card.remove();
+                var grid = document.getElementById('favoritesGrid');
+                var empty = document.getElementById('favoritesEmpty');
+                if (grid && empty && !grid.querySelector('[data-favorite-card]')) {
+                    empty.hidden = false;
+                }
+            }, 220);
+        });
+    </script>
+}

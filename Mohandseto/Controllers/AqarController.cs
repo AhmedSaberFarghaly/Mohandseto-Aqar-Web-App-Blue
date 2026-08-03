@@ -25,11 +25,17 @@ using Mohandseto.Repository.OurPartenersRepository;
 using Mohandseto.Repository.MarketingRepository;
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Caching.Memory;
+using Mohandseto.Services;
 
 
 namespace Mohandseto.Controllers
 {
-    [EnableRateLimiting("forms")]
+    // Not rate-limited at the class level: this controller serves public property
+    // browsing (GetAqarbyArea, Details, AqarRent, ...), and a shared per-visitor budget
+    // applied to every read action throttles legitimate traffic, not abuse. The one
+    // action worth protecting — offer submission — carries its own [EnableRateLimiting]
+    // below instead.
     public class AqarController : Controller
     {
         private readonly IAqarRepository aqar;
@@ -48,6 +54,9 @@ namespace Mohandseto.Controllers
         private readonly IOfferTypeRepository offertypes;
         private readonly ITypesOfAqarRepository typesoAqar;
         private readonly IMarketingRepository marketing;
+        private readonly CrmCatalogService crmCatalogService;
+        private readonly CrmContentMirror crmMirror;
+        private readonly IMemoryCache cache;
 
         public AqarController(IAqarRepository aqar,
                               UserManager<ApplicationIdentityUser> userManager,
@@ -64,8 +73,10 @@ namespace Mohandseto.Controllers
                               Context context,
                               IOfferTypeRepository offertypes,
                               ITypesOfAqarRepository typesoAqar,
-                              IMarketingRepository marketing
-
+                              IMarketingRepository marketing,
+                              CrmCatalogService crmCatalogService,
+                              CrmContentMirror crmMirror,
+                              IMemoryCache cache
                               )
         {
             //this.context = context;
@@ -85,6 +96,9 @@ namespace Mohandseto.Controllers
             this.offertypes = offertypes;
             this.typesoAqar = typesoAqar;
             this.marketing = marketing;
+            this.crmCatalogService = crmCatalogService;
+            this.crmMirror = crmMirror;
+            this.cache = cache;
         }
 
         //public IActionResult AqarSell()
@@ -93,7 +107,7 @@ namespace Mohandseto.Controllers
         //    return View(Aqars);
         //}
         [HttpGet]
-        public IActionResult AqarSell(
+        public async Task<IActionResult> AqarSell(
             string offerType = "All",
             string typeOfAqar = "All",
             string? region = null,
@@ -102,10 +116,28 @@ namespace Mohandseto.Controllers
             int? minPrice = null,
             int? maxPrice = null,
             string? target = null,
-            bool featuredOnly = false)
+            bool featuredOnly = false,
+            string? search = null)
         {
             try
             {
+                var crmCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                if (crmCatalog?.Properties is not null)
+                {
+                    return RenderCrmCatalog(
+                        crmCatalog,
+                        offerType,
+                        typeOfAqar,
+                        region,
+                        minArea,
+                        maxArea,
+                        minPrice,
+                        maxPrice,
+                        target,
+                        featuredOnly,
+                        search);
+                }
+
                 var query = context.Aqars
                     .AsNoTracking()
                     .Include(a => a.state)
@@ -113,6 +145,17 @@ namespace Mohandseto.Controllers
                     .Include(a => a.TypesOfAqar)
                     .Where(a => !a.SoftDelete)
                     .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    string searchTerm = search.Trim();
+                    query = query.Where(a =>
+                        (a.Region != null && a.Region.Contains(searchTerm))
+                        || (a.Target != null && a.Target.Contains(searchTerm))
+                        || (a.Description != null && a.Description.Contains(searchTerm))
+                        || (a.TypesOfAqar != null && a.TypesOfAqar.Name != null && a.TypesOfAqar.Name.Contains(searchTerm))
+                        || (a.offerType != null && a.offerType.Name != null && a.offerType.Name.Contains(searchTerm)));
+                }
 
                 if (offerType != "All")
                 {
@@ -169,9 +212,9 @@ namespace Mohandseto.Controllers
                     .ThenByDescending(a => a.PostDate)
                     .ThenByDescending(a => a.Id);
 
-                var sliderPool = sortedQuery
+                var sliderPool = await sortedQuery
                     .Take(180)
-                    .ToList();
+                    .ToListAsync(HttpContext.RequestAborted);
 
                 ViewBag.AllAqars = sliderPool.Take(36).ToList();
                 ViewBag.SaleAqars = sliderPool
@@ -198,38 +241,12 @@ namespace Mohandseto.Controllers
                             .Take(24)
                             .ToList());
 
-                var offerTypes = context.OfferType
-                    .AsNoTracking()
-                    .Select(o => new
-                    {
-                        o.Name,
-                        Count = context.Aqars.Count(a => !a.SoftDelete && a.OfferType == o.Id)
-                    })
-                    .Where(o => o.Count > 0)
-                    .ToList();
-                ViewBag.OfferTypeCounts = offerTypes;
-                ViewBag.OfferTypes = new SelectList(offerTypes.Select(o => o.Name).Prepend("All"));
-
-                var typeOfAqars = context.TypesOfAqar
-                    .AsNoTracking()
-                    .Select(t => new
-                    {
-                        t.Name,
-                        Count = context.Aqars.Count(a => !a.SoftDelete && a.Type == t.Id)
-                    })
-                    .Where(t => t.Count > 0)
-                    .ToList();
-                ViewBag.TypeCounts = typeOfAqars;
-                ViewBag.TypeOfAqars = new SelectList(typeOfAqars.Select(t => t.Name).Prepend("All"));
-                ViewBag.RegionCounts = context.Aqars
-                    .AsNoTracking()
-                    .Where(a => !a.SoftDelete && !string.IsNullOrWhiteSpace(a.Region))
-                    .GroupBy(a => a.Region)
-                    .Select(group => new { Name = group.Key, Count = group.Count() })
-                    .OrderByDescending(group => group.Count)
-                    .ThenBy(group => group.Name)
-                    .ToList();
-                ViewBag.AllAqarsCount = context.Aqars.AsNoTracking().Count(a => !a.SoftDelete);
+                // These four lists only feed the filter dropdowns, which change far more
+                // slowly than the listings, so they are cached rather than re-queried per
+                // request. The offer-type and property-type lists used to run one correlated
+                // COUNT per lookup row; a single grouped query answers both.
+                ViewBag.OfferTypes = new SelectList(GetUsedOfferTypeNames().Prepend("All"));
+                ViewBag.TypeOfAqars = new SelectList(GetUsedTypeNames().Prepend("All"));
                 ViewBag.Targets = new SelectList(GetTargetLookupValues(), target);
                 ViewBag.Regions = new SelectList(GetRegionLookupValues(), region);
 
@@ -242,6 +259,7 @@ namespace Mohandseto.Controllers
                 ViewBag.SelectedMinPrice = minPrice;
                 ViewBag.SelectedMaxPrice = maxPrice;
                 ViewBag.FeaturedOnly = featuredOnly;
+                ViewBag.SelectedSearch = search ?? string.Empty;
 
                 return View(sliderPool);
             }
@@ -250,6 +268,131 @@ namespace Mohandseto.Controllers
                 logger.LogError(ex, "Error in AqarSell");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Internal server error.");
             }
+        }
+
+        private IActionResult RenderCrmCatalog(
+            CrmCatalog catalog,
+            string offerType,
+            string typeOfAqar,
+            string? region,
+            int? minArea,
+            int? maxArea,
+            int? minPrice,
+            int? maxPrice,
+            string? target,
+            bool featuredOnly,
+            string? search)
+        {
+            IEnumerable<Aqar> query = catalog.ToAqars();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string searchTerm = search.Trim();
+                query = query.Where(item =>
+                    ContainsIgnoreCase(item.CatalogTitle, searchTerm)
+                    || ContainsIgnoreCase(item.Region, searchTerm)
+                    || ContainsIgnoreCase(item.Target, searchTerm)
+                    || ContainsIgnoreCase(item.TypesOfAqar?.Name, searchTerm)
+                    || ContainsIgnoreCase(item.offerType?.Name, searchTerm)
+                    || item.NoOfAqar.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (offerType != "All")
+            {
+                query = query.Where(item =>
+                    string.Equals(item.offerType?.Name, offerType, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (typeOfAqar != "All")
+            {
+                query = query.Where(item =>
+                    string.Equals(item.TypesOfAqar?.Name, typeOfAqar, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(region) && region != "All")
+            {
+                query = query.Where(item =>
+                    string.Equals(item.Region, region, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(target) && target != "All")
+            {
+                query = query.Where(item =>
+                    string.Equals(item.Target, target, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (minArea.HasValue) query = query.Where(item => item.Area >= minArea.Value);
+            if (maxArea.HasValue) query = query.Where(item => item.Area <= maxArea.Value);
+            if (minPrice.HasValue) query = query.Where(item => item.Price >= minPrice.Value);
+            if (maxPrice.HasValue) query = query.Where(item => item.Price <= maxPrice.Value);
+            if (featuredOnly) query = query.Where(item => item.IsFeatured);
+
+            var sliderPool = query
+                .OrderByDescending(item => item.IsFeatured)
+                .ThenBy(item => item.TypeRank)
+                .Take(180)
+                .ToList();
+
+            ViewBag.AllAqars = sliderPool.Take(36).ToList();
+            ViewBag.SaleAqars = sliderPool
+                .Where(item => IsSaleOffer(item.offerType?.Name))
+                .Take(36)
+                .ToList();
+            ViewBag.RentAqars = sliderPool
+                .Where(item => IsRentOffer(item.offerType?.Name))
+                .Take(36)
+                .ToList();
+            ViewBag.RegionSliderGroups = sliderPool
+                .Where(item => !string.IsNullOrWhiteSpace(item.Region))
+                .GroupBy(item => item.Region.Trim())
+                .Where(group => group.Count() > 7)
+                .OrderByDescending(group => group.Count())
+                .ThenBy(group => group.Key)
+                .Take(8)
+                .ToDictionary(group => group.Key, group => group.Take(24).ToList());
+
+            var targetNames = (catalog.Targets ?? new List<CrmLookup>())
+                .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                .OrderBy(item => item.Order)
+                .Select(item => item.Name!)
+                .Distinct()
+                .ToList();
+            var typeNames = (catalog.Types ?? new List<CrmLookup>())
+                .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                .OrderBy(item => item.Order)
+                .Select(item => item.Name!)
+                .Distinct()
+                .ToList();
+            var regionNames = (catalog.Regions ?? new List<CrmLookup>())
+                .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                .OrderBy(item => item.Order)
+                .Select(item => item.Name!)
+                .Distinct()
+                .ToList();
+
+            ViewBag.OfferTypes = new SelectList(targetNames.Prepend("All"));
+            ViewBag.TypeOfAqars = new SelectList(typeNames.Prepend("All"));
+            ViewBag.Targets = new SelectList(targetNames.Prepend("All"), target);
+            ViewBag.Regions = new SelectList(regionNames.Prepend("All"), region);
+            ViewBag.SelectedOfferType = offerType;
+            ViewBag.SelectedTypeOfAqar = typeOfAqar;
+            ViewBag.SelectedRegion = region ?? "All";
+            ViewBag.SelectedTarget = target ?? "All";
+            ViewBag.SelectedMinArea = minArea;
+            ViewBag.SelectedMaxArea = maxArea;
+            ViewBag.SelectedMinPrice = minPrice;
+            ViewBag.SelectedMaxPrice = maxPrice;
+            ViewBag.FeaturedOnly = featuredOnly;
+            ViewBag.SelectedSearch = search ?? string.Empty;
+            ViewBag.CatalogSource = "crm";
+
+            return View(sliderPool);
+        }
+
+        private static bool ContainsIgnoreCase(string? source, string value)
+        {
+            return !string.IsNullOrWhiteSpace(source)
+                && source.Contains(value, StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsSaleOffer(string? offerName)
@@ -277,12 +420,29 @@ namespace Mohandseto.Controllers
             return View();
         }
 
-        public IActionResult Details(int AqarId)
+        public async Task<IActionResult> Details(int? AqarId, string? catalogId = null)
         {
             try
             {
-             
-                if (AqarId <= 0)
+                if (!string.IsNullOrWhiteSpace(catalogId))
+                {
+                    var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                    var catalogProperty = catalog?.FindProperty(catalogId);
+                    if (catalog is null || catalogProperty is null)
+                    {
+                        return NotFound("Property not found or is no longer published to the web.");
+                    }
+
+                    ViewData["AllOffers"] = new List<UsersApplyToOffers>();
+                    ViewBag.IsAuthorized = User.Identity?.IsAuthenticated == true;
+                    ViewBag.IsCatalogProperty = true;
+                    ViewBag.CurrentUser = User.Identity?.IsAuthenticated == true
+                        ? await userManager.GetUserAsync(User)
+                        : null;
+                    return View(catalogProperty.ToAqar(catalog));
+                }
+
+                if (!AqarId.HasValue || AqarId.Value <= 0)
                 {
                     return BadRequest("Invalid property ID.");
                 }
@@ -291,14 +451,14 @@ namespace Mohandseto.Controllers
                     .Include(a => a.state)
                     .Include(a => a.offerType)
                     .Include(a => a.TypesOfAqar)
-                    .FirstOrDefault(a => a.Id == AqarId && !a.SoftDelete);
+                    .FirstOrDefault(a => a.Id == AqarId.Value && !a.SoftDelete);
                 if (AqarData == null || AqarData.SoftDelete)
                 {
                     return NotFound("Property not found or has been deleted.");
                 }
                 var topOffers = context.AqarUsers
                     .AsNoTracking()
-                    .Where(offer => offer.AqarId == AqarId)
+                    .Where(offer => offer.AqarId == AqarId.Value)
                     .OrderByDescending(offer => offer.PriceOffer)
                     .Take(5)
                     .Join(
@@ -330,9 +490,11 @@ namespace Mohandseto.Controllers
         }
         [HttpGet]
         [Authorize]
-        public IActionResult Marketing()
+        public async Task<IActionResult> Marketing()
         {
-            PopulateMarketingRequestDropdowns();
+            var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+            PopulateCrmRequestDropdowns(catalog);
+            ViewBag.RequestsEnabled = catalog?.Settings?.AllowMarketingRequests != false;
             //var actionList = new List<SelectListItem>
             //{
             //    new SelectListItem { Value = "قيد التنفيذ", Text = "قيد التنفيذ" },
@@ -346,11 +508,12 @@ namespace Mohandseto.Controllers
             return View();
         }
         [HttpPost]
+        [EnableRateLimiting("forms")]
         [ValidateAntiForgeryToken]
         [Authorize]
-        public IActionResult Marketing(Marketing marketingData)
+        public async Task<IActionResult> Marketing(Marketing marketingData)
         {
-            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            var user = await userManager.GetUserAsync(User);
             marketingData.UserId = user?.Id;
             marketingData.Name = user?.UserName ?? marketingData.Name;
             marketingData.phone = user?.PhoneNumber ?? marketingData.phone;
@@ -364,32 +527,65 @@ namespace Mohandseto.Controllers
 
             if (!ModelState.IsValid)
             {
-                PopulateMarketingRequestDropdowns(marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
+                var invalidCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                PopulateCrmRequestDropdowns(invalidCatalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
+                ViewBag.RequestsEnabled = invalidCatalog?.Settings?.AllowMarketingRequests != false;
                 return View(marketingData);
             }
 
-            marketingData.Action = "لم يتم الاتفاق";
-            marketingData.CreatedAt = DateTime.Now;
-            marketing.Add(marketingData);
-            marketing.save();
-            TempData["MarketingRequestSuccess"] = "تم إرسال طلب التسويق بنجاح، وسيقوم فريق الإدارة بمراجعته والتواصل معك.";
-            return RedirectToAction("Marketing");
+            try
+            {
+                await crmCatalogService.SubmitMarketingAsync(new CrmMarketingSubmission
+                {
+                    UserId = user?.Id ?? string.Empty,
+                    UserName = marketingData.Name ?? string.Empty,
+                    UserPhone = marketingData.phone ?? string.Empty,
+                    UserEmail = user?.Email ?? string.Empty,
+                    UserAddress = marketingData.Address ?? string.Empty,
+                    PropertyNo = Math.Max(0, marketingData.AqarNo),
+                    Type = marketingData.TypeOfAqar ?? string.Empty,
+                    Target = marketingData.Target ?? string.Empty,
+                    Region = marketingData.Region ?? string.Empty,
+                    Area = marketingData.Area,
+                    Price = marketingData.Price,
+                    Rooms = marketingData.Rooms,
+                    PlotNumber = marketingData.PlotNumber ?? string.Empty,
+                    Description = marketingData.Description ?? string.Empty
+                }, HttpContext.RequestAborted);
+                TempData["MarketingRequestSuccess"] = "تم إرسال طلب التسويق إلى مركز الطلبات في الـCRM بنجاح.";
+                return RedirectToAction("Marketing");
+            }
+            catch (CrmIntegrationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                PopulateCrmRequestDropdowns(catalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
+                ViewBag.RequestsEnabled = catalog?.Settings?.AllowMarketingRequests != false;
+                return View(marketingData);
+            }
         }
 
         [HttpGet]
         [Authorize]
-        public IActionResult PurchaseRequests(int page = 1, int pageSize = 8)
+        public async Task<IActionResult> PurchaseRequests(int page = 1, int pageSize = 8)
         {
             var userId = userManager.GetUserId(User);
             pageSize = Math.Clamp(pageSize, 4, 24);
-            var query = context.PurchaseRequests
-                .AsNoTracking()
-                .Include(item => item.Interests)
-                .Where(item => !item.SoftDelete && item.IsVisible)
-                .OrderByDescending(item => item.CreatedAt)
-                .ThenByDescending(item => item.Id);
+            List<CrmPublicPurchaseRequest> requests;
+            try
+            {
+                requests = await crmCatalogService.GetPublicPurchaseRequestsAsync(
+                    userId,
+                    HttpContext.RequestAborted);
+            }
+            catch (CrmIntegrationException ex)
+            {
+                logger.LogWarning(ex, "Unable to load CRM purchase requests");
+                requests = new List<CrmPublicPurchaseRequest>();
+                ViewBag.RequestsError = ex.Message;
+            }
 
-            int totalItems = query.Count();
+            int totalItems = requests.Count;
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
@@ -401,27 +597,28 @@ namespace Mohandseto.Controllers
             ViewBag.TotalItems = totalItems;
             ViewBag.CurrentUserId = userId;
 
-            return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+            return View(requests.Skip((page - 1) * pageSize).Take(pageSize).ToList());
         }
 
         [HttpGet]
         [Authorize]
-        public IActionResult PurchaseRequest()
+        public async Task<IActionResult> PurchaseRequest()
         {
-            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
-            ViewBag.OfferTypes = new SelectList(context.OfferType.AsNoTracking().Select(item => item.Name).ToList());
-            ViewBag.TypeOfAqars = new SelectList(context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList());
-            ViewBag.Regions = new SelectList(GetRegionLookupValues());
+            var user = await userManager.GetUserAsync(User);
+            var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+            PopulateCrmPurchaseLookups(catalog);
             ViewBag.CurrentUser = user;
+            ViewBag.RequestsEnabled = catalog?.Settings?.AllowPurchaseRequests != false;
             return View(new PurchaseRequest());
         }
 
         [HttpPost]
+        [EnableRateLimiting("forms")]
         [ValidateAntiForgeryToken]
         [Authorize]
-        public IActionResult PurchaseRequest(PurchaseRequest request)
+        public async Task<IActionResult> PurchaseRequest(PurchaseRequest request)
         {
-            var user = userManager.GetUserAsync(User).GetAwaiter().GetResult();
+            var user = await userManager.GetUserAsync(User);
             request.UserId = user?.Id;
             request.Name = user?.UserName ?? request.Name;
             request.Phone = user?.PhoneNumber ?? request.Phone;
@@ -433,58 +630,128 @@ namespace Mohandseto.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.OfferTypes = new SelectList(context.OfferType.AsNoTracking().Select(item => item.Name).ToList());
-                ViewBag.TypeOfAqars = new SelectList(context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList());
-                ViewBag.Regions = new SelectList(GetRegionLookupValues());
+                var invalidCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                PopulateCrmPurchaseLookups(invalidCatalog, request.TypeOfAqar, request.OfferType, request.Region);
                 ViewBag.CurrentUser = user;
+                ViewBag.RequestsEnabled = invalidCatalog?.Settings?.AllowPurchaseRequests != false;
                 return View(request);
             }
 
-            request.CreatedAt = DateTime.Now;
-            request.Status = "قيد التنفيذ";
-            request.IsVisible = false;
-            context.PurchaseRequests.Add(request);
-            context.SaveChanges();
+            try
+            {
+                await crmCatalogService.SubmitPurchaseAsync(new CrmPurchaseSubmission
+                {
+                    UserId = user?.Id ?? string.Empty,
+                    UserName = request.Name,
+                    UserPhone = request.Phone,
+                    UserEmail = request.Email ?? string.Empty,
+                    Region = request.Region,
+                    Type = request.TypeOfAqar ?? string.Empty,
+                    Target = request.OfferType ?? string.Empty,
+                    MinBudget = request.MinBudget,
+                    MaxBudget = request.MaxBudget,
+                    MinArea = request.MinArea,
+                    Description = request.Description ?? string.Empty
+                }, HttpContext.RequestAborted);
+                TempData["PurchaseRequestSuccess"] = "تم إرسال طلب الشراء إلى مركز الطلبات في الـCRM. سيظهر بعد مراجعة الإدارة.";
+                return RedirectToAction("PurchaseRequests");
+            }
+            catch (CrmIntegrationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
+                PopulateCrmPurchaseLookups(catalog, request.TypeOfAqar, request.OfferType, request.Region);
+                ViewBag.CurrentUser = user;
+                ViewBag.RequestsEnabled = catalog?.Settings?.AllowPurchaseRequests != false;
+                return View(request);
+            }
+        }
 
-            TempData["PurchaseRequestSuccess"] = "تم إرسال طلب الشراء بنجاح. سيظهر ضمن الطلبات بعد مراجعة الإدارة.";
+        [HttpPost]
+        [EnableRateLimiting("forms")]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public async Task<IActionResult> TogglePurchaseRequestInterest(string id)
+        {
+            var userId = userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(userId)) return Challenge();
+            var user = await userManager.GetUserAsync(User);
+            if (user is null) return Challenge();
+
+            try
+            {
+                await crmCatalogService.TogglePurchaseInterestAsync(new CrmInterestSubmission
+                {
+                    UserId = userId,
+                    UserName = user.UserName ?? string.Empty,
+                    UserPhone = user.PhoneNumber ?? string.Empty,
+                    UserEmail = user.Email ?? string.Empty,
+                    RequestId = id
+                }, HttpContext.RequestAborted);
+                TempData["PurchaseRequestSuccess"] = "تم تحديث اهتمامك بالطلب في مركز الـCRM.";
+            }
+            catch (CrmIntegrationException ex)
+            {
+                TempData["PurchaseRequestError"] = ex.Message;
+            }
             return RedirectToAction("PurchaseRequests");
         }
 
         [HttpPost]
+        [EnableRateLimiting("forms")]
         [ValidateAntiForgeryToken]
-        [Authorize]
-        public IActionResult TogglePurchaseRequestInterest(int id)
+        public async Task<IActionResult> BookInspection(InspectionBookingViewModel booking)
         {
-            var userId = userManager.GetUserId(User);
-            if (string.IsNullOrWhiteSpace(userId)) return Challenge();
-
-            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id && !item.SoftDelete && item.IsVisible);
-            if (request == null) return NotFound();
-
-            var existingInterest = context.PurchaseRequestInterests
-                .FirstOrDefault(item => item.PurchaseRequestId == id && item.UserId == userId);
-
-            if (existingInterest == null)
+            if (booking.BookingDateTime <= DateTime.Now)
             {
-                context.PurchaseRequestInterests.Add(new PurchaseRequestInterest
+                ModelState.AddModelError(nameof(booking.BookingDateTime), "اختر موعد معاينة في المستقبل.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["BookingError"] = string.Join(
+                    " ",
+                    ModelState.Values
+                        .SelectMany(value => value.Errors)
+                        .Select(error => error.ErrorMessage)
+                        .Where(message => !string.IsNullOrWhiteSpace(message)));
+                return RedirectToAction(nameof(Details), new { catalogId = booking.PropertyId });
+            }
+
+            var user = User.Identity?.IsAuthenticated == true
+                ? await userManager.GetUserAsync(User)
+                : null;
+            try
+            {
+                await crmCatalogService.SubmitBookingAsync(new CrmBookingSubmission
                 {
-                    PurchaseRequestId = id,
-                    UserId = userId,
-                    CreatedAt = DateTime.Now
-                });
-                TempData["PurchaseRequestSuccess"] = "تم تسجيل اهتمامك بالطلب، وستظهر بياناتك للإدارة للتواصل.";
+                    UserId = user?.Id ?? $"{booking.Phone}:{booking.Name}",
+                    UserName = booking.Name,
+                    UserPhone = booking.Phone,
+                    UserEmail = booking.Email ?? string.Empty,
+                    PropertyId = booking.PropertyId,
+                    BookingDateTime = booking.BookingDateTime.ToUniversalTime().ToString("O"),
+                    Notes = booking.Notes ?? string.Empty
+                }, HttpContext.RequestAborted);
+                TempData["BookingSuccess"] = "تم حجز طلب المعاينة وإرساله إلى شاشة المواعيد والمعاينات في الـCRM.";
             }
-            else
+            catch (CrmIntegrationException ex)
             {
-                context.PurchaseRequestInterests.Remove(existingInterest);
-                TempData["PurchaseRequestSuccess"] = "تم إلغاء اهتمامك بهذا الطلب.";
+                TempData["BookingError"] = ex.Message;
             }
-
-            context.SaveChanges();
-            return RedirectToAction("PurchaseRequests");
+            return RedirectToAction(nameof(Details), new { catalogId = booking.PropertyId });
         }
 
-        public IActionResult GetAqarbyArea(int AqarArea, int page = 1, int pageSize = 6)
+        // Was synchronous: two blocking EF Core calls (Count then ToList) each held a
+        // thread pool worker for the full SQL round trip. The table itself is tiny and
+        // well-indexed (a direct query measures ~23ms), so the slowness was never the
+        // database — it was requests queuing for a thread pool that starves under burst
+        // concurrency because .NET only injects new worker threads slowly by design.
+        // Measured: 30 concurrent requests to this action, 5 never completed within 30s.
+        // Converting to the async EF methods below frees the thread while waiting on I/O
+        // instead of blocking it, which is what a page real visitors browse concurrently
+        // needs.
+        public async Task<IActionResult> GetAqarbyArea(int AqarArea, int page = 1, int pageSize = 6)
         {
             pageSize = Math.Clamp(pageSize, 1, 24);
             var query = context.Aqars
@@ -499,7 +766,7 @@ namespace Mohandseto.Controllers
                 .ThenByDescending(a => a.PostDate)
                 .ThenByDescending(a => a.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
@@ -511,23 +778,23 @@ namespace Mohandseto.Controllers
             ViewBag.TotalItems = totalItems;
             ViewBag.AqarArea = AqarArea;
 
-            return View(query
+            return View(await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList());
+                .ToListAsync());
         }
 
         [HttpGet]
-        public IActionResult Applyoffer(int AqarId, int Minprice)
+        public async Task<IActionResult> Applyoffer(int AqarId, int Minprice)
         {
             ViewData["Minprice"] = Minprice;
             ViewData["AqarId"] = AqarId;
 
             var userId = userManager.GetUserId(User);
             var existingOffer = !string.IsNullOrEmpty(userId) &&
-                context.AqarUsers
+                await context.AqarUsers
                     .AsNoTracking()
-                    .Any(o => o.UserId == userId && o.AqarId == AqarId);
+                    .AnyAsync(o => o.UserId == userId && o.AqarId == AqarId);
 
             ViewData["ShowApply"] = !existingOffer;
             ViewData["ShowUpdate"] = existingOffer;
@@ -536,6 +803,7 @@ namespace Mohandseto.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("forms")]
         public async Task<IActionResult> Applyoffer(ApplyOfferViewModel Offerdata)
         {
             try
@@ -667,6 +935,7 @@ namespace Mohandseto.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("forms")]
         public async Task<IActionResult> UpdateOfferAsync(ApplyOfferViewModel Offerdata)
         {
             string userId = userManager.GetUserId(User);
@@ -742,6 +1011,7 @@ namespace Mohandseto.Controllers
         }
 
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "add")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(AddAqarViewModel AqarData)
@@ -833,6 +1103,7 @@ namespace Mohandseto.Controllers
                 // Save Aqar data
                 aqar.Add(data);
                 aqar.Save(); // Changed to async version
+                await PublishPropertyAsync(data);
 
                 return RedirectToAction("Index", "Dashboard");
             }
@@ -879,45 +1150,145 @@ namespace Mohandseto.Controllers
             ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
         }
 
-        private List<string> GetTargetLookupValues()
+        private void PopulateCrmRequestDropdowns(
+            CrmCatalog? catalog,
+            string? selectedType = null,
+            string? selectedTarget = null,
+            string? selectedRegion = null)
         {
-            var values = context.AqarTargets
-                .AsNoTracking()
-                .Where(item => !item.SoftDelete)
-                .OrderBy(item => item.DisplayOrder)
-                .ThenBy(item => item.Name)
-                .Select(item => item.Name)
-                .ToList();
+            if (catalog is null)
+            {
+                PopulateMarketingRequestDropdowns(selectedType, selectedTarget, selectedRegion);
+                return;
+            }
 
-            return values.Any()
-                ? values
-                : context.Aqars.AsNoTracking()
-                    .Where(item => !item.SoftDelete && item.Target != null && item.Target != "")
-                    .Select(item => item.Target)
-                    .Distinct()
-                    .OrderBy(item => item)
-                    .ToList();
+            ViewBag.Types = new SelectList(
+                OrderedLookupNames(catalog.Types),
+                selectedType);
+            ViewBag.Targets = new SelectList(
+                OrderedLookupNames(catalog.Targets),
+                selectedTarget);
+            ViewBag.Regions = new SelectList(
+                OrderedLookupNames(catalog.Regions),
+                selectedRegion);
         }
 
-        private List<string> GetRegionLookupValues()
+        private void PopulateCrmPurchaseLookups(
+            CrmCatalog? catalog,
+            string? selectedType = null,
+            string? selectedTarget = null,
+            string? selectedRegion = null)
         {
-            var values = context.AqarRegions
-                .AsNoTracking()
-                .Where(item => !item.SoftDelete)
-                .OrderBy(item => item.DisplayOrder)
-                .ThenBy(item => item.Name)
-                .Select(item => item.Name)
-                .ToList();
+            if (catalog is null)
+            {
+                ViewBag.OfferTypes = new SelectList(
+                    context.OfferType.AsNoTracking().Select(item => item.Name).ToList(),
+                    selectedTarget);
+                ViewBag.TypeOfAqars = new SelectList(
+                    context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList(),
+                    selectedType);
+                ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+                return;
+            }
 
-            return values.Any()
-                ? values
-                : context.Aqars.AsNoTracking()
-                    .Where(item => !item.SoftDelete && item.Region != null && item.Region != "")
-                    .Select(item => item.Region)
-                    .Distinct()
-                    .OrderBy(item => item)
-                    .ToList();
+            ViewBag.OfferTypes = new SelectList(
+                OrderedLookupNames(catalog.Targets),
+                selectedTarget);
+            ViewBag.TypeOfAqars = new SelectList(
+                OrderedLookupNames(catalog.Types),
+                selectedType);
+            ViewBag.Regions = new SelectList(
+                OrderedLookupNames(catalog.Regions),
+                selectedRegion);
         }
+
+        private static List<string> OrderedLookupNames(IEnumerable<CrmLookup>? items)
+        {
+            return (items ?? Enumerable.Empty<CrmLookup>())
+                .Where(item => !string.IsNullOrWhiteSpace(item.Name))
+                .OrderBy(item => item.Order)
+                .Select(item => item.Name!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Dropdown values change rarely but were re-queried on every form and listing
+        /// render, so they are held briefly in memory. <see cref="LookupCacheLifetime"/> is
+        /// short enough that an edit shows up without a restart.
+        /// </summary>
+        private static readonly TimeSpan LookupCacheLifetime = TimeSpan.FromMinutes(10);
+
+        private List<string> GetCachedLookup(string key, Func<List<string>> load) =>
+            cache.GetOrCreate(key, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = LookupCacheLifetime;
+                return load();
+            }) ?? new List<string>();
+
+        private List<string> GetTargetLookupValues() =>
+            GetCachedLookup("lookups:aqar-targets", () =>
+            {
+                var values = context.AqarTargets
+                    .AsNoTracking()
+                    .Where(item => !item.SoftDelete)
+                    .OrderBy(item => item.DisplayOrder)
+                    .ThenBy(item => item.Name)
+                    .Select(item => item.Name)
+                    .ToList();
+
+                return values.Count > 0
+                    ? values
+                    : context.Aqars.AsNoTracking()
+                        .Where(item => !item.SoftDelete && item.Target != null && item.Target != "")
+                        .Select(item => item.Target)
+                        .Distinct()
+                        .OrderBy(item => item)
+                        .ToList();
+            });
+
+        private List<string> GetRegionLookupValues() =>
+            GetCachedLookup("lookups:aqar-regions", () =>
+            {
+                var values = context.AqarRegions
+                    .AsNoTracking()
+                    .Where(item => !item.SoftDelete)
+                    .OrderBy(item => item.DisplayOrder)
+                    .ThenBy(item => item.Name)
+                    .Select(item => item.Name)
+                    .ToList();
+
+                return values.Count > 0
+                    ? values
+                    : context.Aqars.AsNoTracking()
+                        .Where(item => !item.SoftDelete && item.Region != null && item.Region != "")
+                        .Select(item => item.Region)
+                        .Distinct()
+                        .OrderBy(item => item)
+                        .ToList();
+            });
+
+        /// <summary>
+        /// Offer types that at least one live property uses. One GROUP BY replaces the
+        /// correlated COUNT this used to run per lookup row.
+        /// </summary>
+        private List<string> GetUsedOfferTypeNames() =>
+            GetCachedLookup("lookups:used-offer-types", () => context.Aqars
+                .AsNoTracking()
+                .Where(a => !a.SoftDelete && a.offerType.Name != null)
+                .GroupBy(a => a.offerType.Name)
+                .Select(group => group.Key)
+                .OrderBy(name => name)
+                .ToList());
+
+        private List<string> GetUsedTypeNames() =>
+            GetCachedLookup("lookups:used-aqar-types", () => context.Aqars
+                .AsNoTracking()
+                .Where(a => !a.SoftDelete && a.TypesOfAqar.Name != null)
+                .GroupBy(a => a.TypesOfAqar.Name)
+                .Select(group => group.Key)
+                .OrderBy(name => name)
+                .ToList());
 
         private async Task CleanupFiles(string[] filePaths)
         {
@@ -1005,9 +1376,34 @@ namespace Mohandseto.Controllers
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllAqars(int page = 1, int pageSize = 10)
+        [RequirePermission("properties", "view")]
+        public async Task<IActionResult> AllAqars(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
+            var sharedCatalog = await crmCatalogService.GetDashboardCatalogAsync(HttpContext.RequestAborted);
+            if (sharedCatalog?.Properties is not null)
+            {
+                var sharedRows = sharedCatalog.ToAqars()
+                    .OrderByDescending(item => item.IsFeatured)
+                    .ThenBy(item => item.TypeRank)
+                    .ThenBy(item => item.NoOfAqar)
+                    .ToList();
+                int sharedTotalItems = sharedRows.Count;
+                int sharedTotalPages = (int)Math.Ceiling(sharedTotalItems / (double)pageSize);
+                if (page < 1) page = 1;
+                if (page > sharedTotalPages) page = sharedTotalPages;
+                if (sharedTotalPages == 0) page = 1;
+
+                ViewBag.CurrentPage = page;
+                ViewBag.TotalPages = sharedTotalPages;
+                ViewBag.PageSize = pageSize;
+                ViewBag.TotalItems = sharedTotalItems;
+                ViewBag.IsSharedDashboard = true;
+                return View(sharedRows
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList());
+            }
 
             var query = context.Aqars
                 .AsNoTracking()
@@ -1036,8 +1432,193 @@ namespace Mohandseto.Controllers
             ViewBag.TotalPages = totalPages;
             ViewBag.PageSize = pageSize;
             ViewBag.TotalItems = totalItems;
+            ViewBag.IsSharedDashboard = false;
 
             return View(AllAqars);
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "edit")]
+        [HttpGet]
+        public async Task<IActionResult> UpdateSharedProperty(string sharedId)
+        {
+            var catalog = await crmCatalogService.GetDashboardCatalogAsync(HttpContext.RequestAborted);
+            var property = catalog?.FindProperty(sharedId);
+            if (catalog is null || property is null) return NotFound("العقار غير موجود في البيانات المشتركة.");
+
+            PopulateSharedPropertyLookups(catalog, property);
+            return View(new SharedPropertyViewModel
+            {
+                SharedId = property.Id ?? string.Empty,
+                NoOfAqar = property.NoOfAqar,
+                Title = property.Title ?? $"عقار رقم {property.NoOfAqar}",
+                Type = property.Type ?? string.Empty,
+                Target = property.Target ?? string.Empty,
+                Region = property.Region ?? string.Empty,
+                PartnerId = property.PartnerId ?? string.Empty,
+                Area = Convert.ToInt32(Math.Round(property.Area)),
+                NoOfRooms = property.NoOfRooms,
+                NoOfBaths = property.NoOfBaths,
+                NoOfHalls = property.NoOfHalls,
+                MinPrice = Convert.ToInt32(Math.Round(property.MinPrice)),
+                PricePerMeter = Convert.ToInt32(Math.Round(property.PricePerMeter)),
+                Description = property.Description ?? string.Empty,
+                Benefit = property.Benefit ?? string.Empty,
+                ImageUrls = string.Join(Environment.NewLine, property.Images ?? new List<string>()),
+                VideoUrl = property.VideoUrl ?? string.Empty,
+                LocationImageUrl = property.LocationImageUrl ?? string.Empty,
+                Status = property.Status ?? "active",
+                IsVisible = property.IsVisible,
+                PublishToApp = property.PublishToApp,
+                PublishToWeb = property.PublishToWeb,
+                IsFeatured = property.Featured || property.IsFeatured,
+                SortOrder = property.SortOrder,
+                SeoTitle = property.SeoTitle ?? string.Empty,
+                SeoDescription = property.SeoDescription ?? string.Empty
+            });
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "edit")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateSharedProperty(SharedPropertyViewModel model)
+        {
+            var catalog = await crmCatalogService.GetDashboardCatalogAsync(HttpContext.RequestAborted);
+            if (!ModelState.IsValid)
+            {
+                if (catalog is not null) PopulateSharedPropertyLookups(catalog, null);
+                return View(model);
+            }
+
+            var images = model.ImageUrls
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var result = await crmMirror.UpsertSharedAsync("properties", model.SharedId, new
+            {
+                noOfAqar = model.NoOfAqar,
+                title = model.Title,
+                type = model.Type,
+                target = model.Target,
+                region = model.Region,
+                partnerId = model.PartnerId ?? string.Empty,
+                area = model.Area,
+                noOfRooms = model.NoOfRooms,
+                noOfBaths = model.NoOfBaths,
+                noOfHalls = model.NoOfHalls,
+                description = model.Description ?? string.Empty,
+                benefit = model.Benefit ?? string.Empty,
+                minPrice = model.MinPrice,
+                pricePerMeter = model.PricePerMeter,
+                images,
+                videoUrl = model.VideoUrl?.Trim() ?? string.Empty,
+                locationImageUrl = model.LocationImageUrl?.Trim() ?? string.Empty,
+                status = model.Status,
+                isVisible = model.IsVisible,
+                publishToApp = model.PublishToApp,
+                publishToWeb = model.PublishToWeb,
+                featured = model.IsFeatured,
+                isFeatured = model.IsFeatured,
+                sortOrder = model.SortOrder,
+                seoTitle = model.SeoTitle ?? string.Empty,
+                seoDescription = model.SeoDescription ?? string.Empty
+            }, HttpContext.RequestAborted);
+
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError("", result.Warning ?? "تعذر حفظ التعديل في البيانات المشتركة.");
+                if (catalog is not null) PopulateSharedPropertyLookups(catalog, null);
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "تم تحديث العقار في CRM والويب والموبايل.";
+            return RedirectToAction(nameof(AllAqars));
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "edit")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateSharedPropertyRank(
+            string sharedId,
+            int noOfAqar,
+            int sortOrder,
+            bool isFeatured)
+        {
+            var result = await crmMirror.UpsertSharedAsync("properties", sharedId, new
+            {
+                noOfAqar,
+                sortOrder = Math.Max(0, sortOrder),
+                featured = isFeatured,
+                isFeatured
+            }, HttpContext.RequestAborted);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+                result.Succeeded
+                    ? "تم تحديث الترتيب في جميع الواجهات."
+                    : result.Warning ?? "تعذر تحديث الترتيب المشترك.";
+            return RedirectToAction(nameof(AllAqars));
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "delete")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSharedProperty(
+            string sharedId,
+            int noOfAqar)
+        {
+            var result = await crmMirror.DeleteSharedAsync(
+                "properties",
+                sharedId,
+                new { noOfAqar },
+                HttpContext.RequestAborted);
+            if (result.Succeeded)
+            {
+                // SQL is now only a web-side cache/legacy store. Remove its matching row
+                // too so a future emergency fallback cannot resurrect the deleted item.
+                var local = context.Aqars.FirstOrDefault(item =>
+                    !item.SoftDelete && item.NoOfAqar == noOfAqar);
+                if (local is not null)
+                {
+                    local.SoftDelete = true;
+                    context.SaveChanges();
+                }
+                TempData["SuccessMessage"] = "تم حذف العقار من CRM والويب والموبايل.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.Warning ?? "تعذر حذف العقار المشترك.";
+            }
+            return RedirectToAction(nameof(AllAqars));
+        }
+
+        private void PopulateSharedPropertyLookups(CrmCatalog catalog, CrmProperty? property)
+        {
+            static IEnumerable<SelectListItem> Items(
+                IEnumerable<CrmLookup>? rows,
+                string? selected,
+                bool allowEmpty = false)
+            {
+                var result = (rows ?? Enumerable.Empty<CrmLookup>())
+                    .Where(item => !string.IsNullOrWhiteSpace(item.Id))
+                    .OrderBy(item => item.Order)
+                    .Select(item => new SelectListItem(
+                        item.Name ?? item.Id ?? string.Empty,
+                        item.Id,
+                        string.Equals(item.Id, selected, StringComparison.Ordinal)))
+                    .ToList();
+                if (allowEmpty)
+                {
+                    result.Insert(0, new SelectListItem("بدون شريك", "", string.IsNullOrWhiteSpace(selected)));
+                }
+                return result;
+            }
+
+            ViewBag.SharedTypes = Items(catalog.Types, property?.Type);
+            ViewBag.SharedTargets = Items(catalog.Targets, property?.Target);
+            ViewBag.SharedRegions = Items(catalog.Regions, property?.Region);
+            ViewBag.SharedPartners = Items(catalog.Partners, property?.PartnerId, true);
         }
 
         [Authorize(Roles = "Admin,Moderator")]
@@ -1053,12 +1634,16 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int AqarId)
+        [RequirePermission("properties", "delete")]
+        public async Task<IActionResult> Delete(int AqarId)
         {
             try
             {
+                var removed = aqar.GetById(AqarId);
+                if (removed == null) return NotFound();
                 aqar.Delete(AqarId);
                 aqar.Save();
+                await PublishPropertyDeleteAsync(removed);
                 return RedirectToAction("AllAqars");
             }
             catch (Exception ex)
@@ -1080,12 +1665,16 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult HardDelete(int AqarId)
+        [RequirePermission("properties", "delete")]
+        public async Task<IActionResult> HardDelete(int AqarId)
         {
             try
             {
+                var removed = aqar.GetById(AqarId);
+                if (removed == null) return NotFound();
                 aqar.HardDelete(AqarId);
                 aqar.Save();
+                await PublishPropertyDeleteAsync(removed);
                 return RedirectToAction("AllAqars");
             }
             catch (Exception ex)
@@ -1204,6 +1793,7 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "edit")]
         public async Task<IActionResult> UpdateAqar(UpdateAqarViewModel model)
         {
             string[] savedImagePaths = new string[8];
@@ -1303,6 +1893,7 @@ namespace Mohandseto.Controllers
                 // Save changes
                 aqar.Update(entity);
                 aqar.Save();
+                await PublishPropertyAsync(entity);
 
                 return RedirectToAction("AllAqars");
             }
@@ -1321,6 +1912,88 @@ namespace Mohandseto.Controllers
                 PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
+        }
+
+        private async Task PublishPropertyAsync(Aqar property)
+        {
+            var typeName = types.GetAll().FirstOrDefault(item => item.Id == property.Type)?.Name ?? string.Empty;
+            var partnerName = property.PartnerId.HasValue
+                ? partners.GetById(property.PartnerId.Value)?.CompanyName
+                    ?? partners.GetById(property.PartnerId.Value)?.Name
+                    ?? string.Empty
+                : string.Empty;
+            var stateName = property.State.HasValue
+                ? state.GetAll().FirstOrDefault(item => item.Id == property.State)?.Name
+                : string.Empty;
+
+            var images = new[]
+            {
+                property.Image1, property.Image2, property.Image3, property.Image4,
+                property.Image5, property.Image6, property.Image7, property.Image8
+            }
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(value => AbsolutePublicUrl(value!))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            var result = await crmMirror.UpsertAsync("properties", property.Id, new
+            {
+                noOfAqar = property.NoOfAqar,
+                title = $"عقار رقم {property.NoOfAqar}",
+                typeName,
+                targetName = property.Target,
+                regionName = property.Region,
+                partnerName,
+                area = property.Area,
+                noOfRooms = property.NoOfRooms,
+                noOfBaths = property.NOOfBaths,
+                noOfHalls = property.NoOfHalls,
+                description = property.Description ?? string.Empty,
+                benefit = property.Benefit ?? string.Empty,
+                minPrice = property.Price,
+                pricePerMeter = property.MeterPrice ?? 0,
+                images,
+                videoUrl = string.IsNullOrWhiteSpace(property.VideoFile)
+                    ? string.Empty
+                    : AbsolutePublicUrl(property.VideoFile),
+                locationImageUrl = string.Empty,
+                status = SharedPropertyStatus(stateName),
+                isVisible = !property.SoftDelete,
+                publishToApp = true,
+                publishToWeb = true,
+                isFeatured = property.IsFeatured,
+                featured = property.IsFeatured,
+                sortOrder = Math.Max(0, property.TargetRank),
+                seoTitle = $"عقار رقم {property.NoOfAqar}",
+                seoDescription = property.Description ?? string.Empty
+            });
+
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private async Task PublishPropertyDeleteAsync(Aqar property)
+        {
+            var result = await crmMirror.DeleteAsync(
+                "properties",
+                property.Id,
+                new { noOfAqar = property.NoOfAqar, title = $"عقار رقم {property.NoOfAqar}" });
+            if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
+        }
+
+        private string AbsolutePublicUrl(string value)
+        {
+            if (Uri.TryCreate(value, UriKind.Absolute, out var absolute)) return absolute.ToString();
+            var path = value.Replace('\\', '/').TrimStart('/');
+            return $"{Request.Scheme}://{Request.Host}{Request.PathBase}/{path}";
+        }
+
+        private static string SharedPropertyStatus(string? value)
+        {
+            var normalized = (value ?? string.Empty).Trim().ToLowerInvariant();
+            if (normalized.Contains("sold") || normalized.Contains("مباع") || normalized.Contains("تم البيع")) return "sold";
+            if (normalized.Contains("reserved") || normalized.Contains("محجوز") || normalized.Contains("غير متاح")) return "reserved";
+            if (normalized.Contains("hidden") || normalized.Contains("مخفي")) return "hidden";
+            return "active";
         }
 
         private static string ToEditableText(string? value)

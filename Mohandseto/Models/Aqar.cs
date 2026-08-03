@@ -38,6 +38,22 @@ namespace Mohandseto.Models
         public int TypeRank { get; set; } = 0;
         public int TargetRank { get; set; } = 0;
         public int RegionRank { get; set; } = 0;
+        [NotMapped]
+        public string? CatalogId { get; set; }
+        [NotMapped]
+        public string? CatalogTitle { get; set; }
+        [NotMapped]
+        public List<string> CatalogImages { get; set; } = new();
+        [NotMapped]
+        public string? CatalogLocationImageUrl { get; set; }
+        [NotMapped]
+        public bool CatalogIsVisible { get; set; } = true;
+        [NotMapped]
+        public bool CatalogPublishToApp { get; set; } = true;
+        [NotMapped]
+        public bool CatalogPublishToWeb { get; set; } = true;
+        [NotMapped]
+        public string CatalogStatus { get; set; } = "active";
 
         [ForeignKey("state")]
         public int? State { get; set; }

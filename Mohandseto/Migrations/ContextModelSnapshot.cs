@@ -525,6 +525,34 @@ namespace Mohandseto.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Mohandseto.Models.FavoriteProperty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PropertyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "PropertyKey")
+                        .IsUnique();
+
+                    b.ToTable("FavoriteProperties");
+                });
+
             modelBuilder.Entity("Mohandseto.Models.FeedBack", b =>
                 {
                     b.Property<int>("Id")
@@ -1009,8 +1037,8 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Address")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("ConfirmPassword")
                         .IsRequired()
@@ -1018,7 +1046,8 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1027,7 +1056,8 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -1140,6 +1170,17 @@ namespace Mohandseto.Migrations
                         .IsRequired();
 
                     b.Navigation("ApplicationIdentityUsers");
+                });
+
+            modelBuilder.Entity("Mohandseto.Models.FavoriteProperty", b =>
+                {
+                    b.HasOne("Mohandseto.Models.ApplicationIdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Mohandseto.Models.Marketing", b =>
