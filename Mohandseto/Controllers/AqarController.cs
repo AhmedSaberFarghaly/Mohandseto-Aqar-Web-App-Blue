@@ -436,8 +436,19 @@ namespace Mohandseto.Controllers
                     ViewData["AllOffers"] = new List<UsersApplyToOffers>();
                     ViewBag.IsAuthorized = User.Identity?.IsAuthenticated == true;
                     ViewBag.IsCatalogProperty = true;
+                    // The booking form only needs three columns to prefill itself, not the
+                    // full tracked user row userManager.GetUserAsync would load and track.
                     ViewBag.CurrentUser = User.Identity?.IsAuthenticated == true
-                        ? await userManager.GetUserAsync(User)
+                        ? await context.Users
+                            .AsNoTracking()
+                            .Where(u => u.Id == userManager.GetUserId(User))
+                            .Select(u => new ApplicationIdentityUser
+                            {
+                                UserName = u.UserName,
+                                PhoneNumber = u.PhoneNumber,
+                                Email = u.Email
+                            })
+                            .FirstOrDefaultAsync(HttpContext.RequestAborted)
                         : null;
                     return View(catalogProperty.ToAqar(catalog));
                 }
@@ -446,17 +457,19 @@ namespace Mohandseto.Controllers
                 {
                     return BadRequest("Invalid property ID.");
                 }
-                Aqar AqarData = context.Aqars
+                Aqar? AqarData = await context.Aqars
                     .AsNoTracking()
                     .Include(a => a.state)
                     .Include(a => a.offerType)
                     .Include(a => a.TypesOfAqar)
-                    .FirstOrDefault(a => a.Id == AqarId.Value && !a.SoftDelete);
+                    .FirstOrDefaultAsync(
+                        a => a.Id == AqarId.Value && !a.SoftDelete,
+                        HttpContext.RequestAborted);
                 if (AqarData == null || AqarData.SoftDelete)
                 {
                     return NotFound("Property not found or has been deleted.");
                 }
-                var topOffers = context.AqarUsers
+                var topOffers = await context.AqarUsers
                     .AsNoTracking()
                     .Where(offer => offer.AqarId == AqarId.Value)
                     .OrderByDescending(offer => offer.PriceOffer)
@@ -466,7 +479,7 @@ namespace Mohandseto.Controllers
                         offer => offer.UserId,
                         user => user.Id,
                         (offer, user) => new { offer.PriceOffer, user.UserName })
-                    .ToList();
+                    .ToListAsync(HttpContext.RequestAborted);
 
                 int serialNumber = 1;
                 List<UsersApplyToOffers> Applies = topOffers
@@ -1577,12 +1590,13 @@ namespace Mohandseto.Controllers
             {
                 // SQL is now only a web-side cache/legacy store. Remove its matching row
                 // too so a future emergency fallback cannot resurrect the deleted item.
-                var local = context.Aqars.FirstOrDefault(item =>
-                    !item.SoftDelete && item.NoOfAqar == noOfAqar);
+                var local = await context.Aqars.FirstOrDefaultAsync(
+                    item => !item.SoftDelete && item.NoOfAqar == noOfAqar,
+                    HttpContext.RequestAborted);
                 if (local is not null)
                 {
                     local.SoftDelete = true;
-                    context.SaveChanges();
+                    await context.SaveChangesAsync(HttpContext.RequestAborted);
                 }
                 TempData["SuccessMessage"] = "تم حذف العقار من CRM والويب والموبايل.";
             }

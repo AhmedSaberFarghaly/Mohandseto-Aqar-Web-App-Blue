@@ -1,0 +1,311 @@
+.aqar-page {
+    direction: rtl;
+    padding-bottom: 3rem;
+}
+
+.aqar-page .intro-single {
+    padding-bottom: 1.5rem;
+}
+
+.aqar-slider-section {
+    margin-bottom: 3rem;
+}
+
+.aqar-slider-section:last-child {
+    margin-bottom: 0;
+}
+
+.aqar-slider-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+}
+
+.aqar-slider-heading h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.aqar-slider-heading span {
+    color: #64748b;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.aqar-slider-carousel .owl-stage {
+    display: flex;
+}
+
+.aqar-slider-carousel .owl-item {
+    display: flex;
+}
+
+.aqar-slider-carousel .carousel-item-b {
+    width: 100%;
+    height: 100%;
+    padding: .15rem;
+}
+
+.aqar-slider-carousel .home-real-card {
+    direction: rtl;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(13, 44, 87, .10);
+    border: 1px solid rgba(20, 75, 150, .08);
+}
+
+.aqar-slider-carousel .home-real-media {
+    position: relative;
+    height: 310px;
+    overflow: hidden;
+    background: #e8eef6;
+}
+
+.aqar-slider-carousel .home-real-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.aqar-slider-carousel .home-real-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(3, 20, 42, .08) 38%, rgba(3, 20, 42, .75) 100%);
+    pointer-events: none;
+}
+
+.aqar-slider-carousel .home-real-region,
+.aqar-slider-carousel .home-real-badge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
+    color: #fff;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 10px 20px rgba(26, 93, 184, .22);
+}
+
+.aqar-slider-carousel .home-real-region {
+    top: 16px;
+    right: 16px;
+    padding: .62rem 1rem;
+    font-size: .92rem;
+}
+
+.aqar-slider-carousel .home-real-favorite {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .38);
+    color: #fff;
+    font-size: 1.35rem;
+    backdrop-filter: blur(8px);
+    border: 0;
+    z-index: 3;
+    cursor: pointer;
+    transition: color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+.aqar-slider-carousel .home-real-favorite:hover,
+.aqar-slider-carousel .home-real-favorite:focus {
+    background: rgba(255, 255, 255, .92);
+    color: #dc3545;
+    outline: 0;
+    transform: scale(1.06);
+}
+
+.aqar-slider-carousel .home-real-favorite.is-active {
+    background: #fff;
+    color: #dc3545;
+}
+
+.aqar-slider-carousel .home-real-price {
+    position: absolute;
+    right: 18px;
+    left: 18px;
+    bottom: 22px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #fff;
+}
+
+.aqar-slider-carousel .home-real-price span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: .42rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 8px 18px rgba(26, 93, 184, .24);
+}
+
+.aqar-slider-carousel .home-real-price strong {
+    direction: ltr;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: .45rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2A6BC1 0%, #1b58aa 100%);
+    color: #fff;
+    font-size: 1.08rem;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: 0;
+    box-shadow: 0 8px 18px rgba(26, 93, 184, .24);
+    text-shadow: none;
+}
+
+.aqar-slider-carousel .home-real-badge {
+    right: 18px;
+    bottom: 18px;
+    padding: .5rem .82rem;
+    font-size: .84rem;
+    transform: translateY(42px);
+}
+
+.aqar-slider-carousel .home-real-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 1rem .78rem .82rem;
+    background: #fff;
+}
+
+.aqar-slider-carousel .home-real-info li {
+    min-width: 0;
+    text-align: center;
+    border-left: 1px solid #dce6f2;
+}
+
+/* See Home/Index.cshtml: border-left doesn't mirror with direction: rtl, so the
+   divider that needs zeroing is on the last DOM child, not the first. */
+.aqar-slider-carousel .home-real-info li:last-child {
+    border-left: 0;
+}
+
+.aqar-slider-carousel .home-real-info i {
+    display: block;
+    margin-bottom: .4rem;
+    color: #1763c9;
+    font-size: 1.08rem;
+    line-height: 1;
+}
+
+.aqar-slider-carousel .home-real-info span {
+    display: block;
+    color: #64748b;
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.aqar-slider-carousel .home-real-info strong {
+    display: block;
+    margin-top: .38rem;
+    color: #0e2a55;
+    font-size: .9rem;
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.aqar-slider-carousel .home-real-info sup {
+    font-size: .7em;
+}
+
+.aqar-slider-carousel .home-real-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    margin: 0 1rem 1rem;
+    min-height: 46px;
+    border-radius: 8px;
+    background: #f4f7fb;
+    color: #1763c9;
+    font-size: 1.02rem;
+    font-weight: 900;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgba(23, 99, 201, .04);
+}
+
+.aqar-slider-carousel .home-real-details:hover {
+    color: #0d4ea8;
+    background: #edf4ff;
+    text-decoration: none;
+}
+
+.aqar-slider-carousel .owl-nav {
+    margin-top: 1.1rem;
+    display: flex;
+    gap: .75rem;
+    justify-content: flex-start;
+}
+
+.aqar-slider-carousel .owl-nav button.owl-prev,
+.aqar-slider-carousel .owl-nav button.owl-next {
+    width: 46px;
+    height: 46px;
+    border-radius: 50% !important;
+    background: #2A6BC1 !important;
+    color: #fff !important;
+    font-size: 1.8rem !important;
+    line-height: 1 !important;
+    box-shadow: 0 12px 24px rgba(42, 107, 193, .25);
+}
+
+.empty-properties-state {
+    border: 1px dashed #b9d0f1;
+    border-radius: 10px;
+    padding: 2rem;
+    background: #f7fbff;
+    text-align: center;
+    color: #1f2937;
+}
+
+@media (max-width: 575.98px) {
+    .aqar-slider-heading {
+        align-items: flex-end;
+        gap: .65rem;
+        margin-bottom: 1rem;
+    }
+
+    .aqar-slider-heading h2 {
+        font-size: 1.45rem;
+    }
+
+    .aqar-slider-heading span {
+        font-size: .92rem;
+    }
+
+    .aqar-slider-carousel .home-real-media {
+        height: 290px;
+    }
+}

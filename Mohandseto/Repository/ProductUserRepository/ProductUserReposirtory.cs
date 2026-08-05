@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.ProductUserRepository
 {
@@ -12,7 +13,7 @@ namespace Mohandseto.Repository.ProductUserRepository
         }
         public List<ProductUser> GetAll()
         {
-            return context.ProductUsers.ToList();
+            return context.ProductUsers.AsNoTracking().ToList();
         }
         public ProductUser GetById(int Id)
         {
@@ -20,15 +21,15 @@ namespace Mohandseto.Repository.ProductUserRepository
         }
         public List<ProductUser> GetAllUserProducts(string UserId)
         {
-            return context.ProductUsers.Where(P => P.UserId == UserId).ToList();
+            return context.ProductUsers.AsNoTracking().Where(P => P.UserId == UserId).ToList();
         }
         public List<ProductUser> GetAllProductOrders(int productID)
         {
-            return context.ProductUsers.Where(p => p.ProductId == productID).ToList();
+            return context.ProductUsers.AsNoTracking().Where(p => p.ProductId == productID).ToList();
         }
         public List<ProductUser> GetAllProductOrdersInDate(DateTime OrdersTime)
         {
-            return context.ProductUsers.Where(p => p.Time == OrdersTime).ToList();
+            return context.ProductUsers.AsNoTracking().Where(p => p.Time == OrdersTime).ToList();
         }
         public void Add(ProductUser orderData)
         {

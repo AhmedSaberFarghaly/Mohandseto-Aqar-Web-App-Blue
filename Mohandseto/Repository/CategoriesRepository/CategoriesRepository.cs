@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.CategoriesRepository
 {
@@ -12,7 +13,7 @@ namespace Mohandseto.Repository.CategoriesRepository
         }
         public List<Categories> GetAll()
         {
-            return context.Categories.ToList();
+            return context.Categories.AsNoTracking().ToList();
         }
         public Categories GetByName(string CatName)
         {

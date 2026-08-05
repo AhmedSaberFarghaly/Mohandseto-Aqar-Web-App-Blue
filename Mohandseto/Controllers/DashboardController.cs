@@ -413,7 +413,7 @@ namespace Mohandseto.Controllers
             {
                 target.Name = target.Name.Trim();
                 context.AqarTargets.Add(target);
-                context.SaveChanges();
+                await context.SaveChangesAsync(HttpContext.RequestAborted);
                 ClearLookupCache();
                 // Saved locally first, then published so the app and the CRM see it too.
                 await PublishLookupAsync("targets", target.Id, target.Name, target.DisplayOrder);
@@ -428,12 +428,14 @@ namespace Mohandseto.Controllers
         [RequirePermission("targets", "edit")]
         public async Task<IActionResult> UpdateTarget(AqarTarget target)
         {
-            var existing = context.AqarTargets.FirstOrDefault(item => item.Id == target.Id && !item.SoftDelete);
+            var existing = await context.AqarTargets.FirstOrDefaultAsync(
+                item => item.Id == target.Id && !item.SoftDelete,
+                HttpContext.RequestAborted);
             if (existing == null) return NotFound();
 
             existing.Name = target.Name.Trim();
             existing.DisplayOrder = target.DisplayOrder;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             ClearLookupCache();
             await PublishLookupAsync("targets", existing.Id, existing.Name, existing.DisplayOrder);
             return RedirectToAction("navigation");
@@ -443,11 +445,13 @@ namespace Mohandseto.Controllers
         [RequirePermission("targets", "delete")]
         public async Task<IActionResult> DeleteTarget(int id)
         {
-            var target = context.AqarTargets.FirstOrDefault(item => item.Id == id);
+            var target = await context.AqarTargets.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (target == null) return NotFound();
 
             target.SoftDelete = true;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             ClearLookupCache();
             await PublishLookupDeleteAsync("targets", target.Id, target.Name);
             return RedirectToAction("navigation");
@@ -463,7 +467,7 @@ namespace Mohandseto.Controllers
             {
                 region.Name = region.Name.Trim();
                 context.AqarRegions.Add(region);
-                context.SaveChanges();
+                await context.SaveChangesAsync(HttpContext.RequestAborted);
                 ClearLookupCache();
                 await PublishLookupAsync("regions", region.Id, region.Name, region.DisplayOrder);
             }
@@ -477,12 +481,14 @@ namespace Mohandseto.Controllers
         [RequirePermission("regions", "edit")]
         public async Task<IActionResult> UpdateRegion(AqarRegion region)
         {
-            var existing = context.AqarRegions.FirstOrDefault(item => item.Id == region.Id && !item.SoftDelete);
+            var existing = await context.AqarRegions.FirstOrDefaultAsync(
+                item => item.Id == region.Id && !item.SoftDelete,
+                HttpContext.RequestAborted);
             if (existing == null) return NotFound();
 
             existing.Name = region.Name.Trim();
             existing.DisplayOrder = region.DisplayOrder;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             ClearLookupCache();
             await PublishLookupAsync("regions", existing.Id, existing.Name, existing.DisplayOrder);
             return RedirectToAction("navigation");
@@ -492,11 +498,13 @@ namespace Mohandseto.Controllers
         [RequirePermission("regions", "delete")]
         public async Task<IActionResult> DeleteRegion(int id)
         {
-            var region = context.AqarRegions.FirstOrDefault(item => item.Id == id);
+            var region = await context.AqarRegions.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (region == null) return NotFound();
 
             region.SoftDelete = true;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             ClearLookupCache();
             await PublishLookupDeleteAsync("regions", region.Id, region.Name);
             return RedirectToAction("navigation");
@@ -735,14 +743,16 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UpdateStateOfMarketingRequest(int Id, string NewState)
+        public async Task<IActionResult> UpdateStateOfMarketingRequest(int Id, string NewState)
         {
-            var request = context.Marketing.FirstOrDefault(item => item.Id == Id && !item.softDelete);
+            var request = await context.Marketing.FirstOrDefaultAsync(
+                item => item.Id == Id && !item.softDelete,
+                HttpContext.RequestAborted);
             if (request == null) return NotFound();
 
             request.Action = string.IsNullOrWhiteSpace(NewState) ? request.Action : NewState.Trim();
             request.UpdatedAt = DateTime.Now;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             return RedirectToAction("AllMarketingRequest");
         }
 
@@ -784,40 +794,46 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdatePurchaseRequest(int id, string status, bool isVisible, string? adminNote)
+        public async Task<IActionResult> UpdatePurchaseRequest(int id, string status, bool isVisible, string? adminNote)
         {
-            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id && !item.SoftDelete);
+            var request = await context.PurchaseRequests.FirstOrDefaultAsync(
+                item => item.Id == id && !item.SoftDelete,
+                HttpContext.RequestAborted);
             if (request == null) return NotFound();
 
             request.Status = string.IsNullOrWhiteSpace(status) ? request.Status : status.Trim();
             request.IsVisible = isVisible;
             request.AdminNote = adminNote;
             request.UpdatedAt = DateTime.Now;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
 
             return RedirectToAction("AllPurchaseRequests");
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult SoftDeletePurchaseRequest(int id)
+        public async Task<IActionResult> SoftDeletePurchaseRequest(int id)
         {
-            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id);
+            var request = await context.PurchaseRequests.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (request == null) return NotFound();
 
             request.SoftDelete = true;
             request.UpdatedAt = DateTime.Now;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             return RedirectToAction("AllPurchaseRequests");
         }
 
         [Authorize(Roles = "Admin")]
-        public IActionResult HardDeletePurchaseRequest(int id)
+        public async Task<IActionResult> HardDeletePurchaseRequest(int id)
         {
-            var request = context.PurchaseRequests.FirstOrDefault(item => item.Id == id);
+            var request = await context.PurchaseRequests.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (request == null) return NotFound();
 
             context.PurchaseRequests.Remove(request);
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             return RedirectToAction("AllPurchaseRequests");
         }
 
@@ -883,7 +899,9 @@ namespace Mohandseto.Controllers
             }
             else
             {
-                var existing = context.AdSlides.FirstOrDefault(item => item.Id == slide.Id && !item.SoftDelete);
+                var existing = await context.AdSlides.FirstOrDefaultAsync(
+                    item => item.Id == slide.Id && !item.SoftDelete,
+                    HttpContext.RequestAborted);
                 if (existing == null) return NotFound();
 
                 existing.Title = slide.Title;
@@ -899,7 +917,7 @@ namespace Mohandseto.Controllers
                 savedSlide = existing;
             }
 
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             await PublishSlideAsync(savedSlide);
             return RedirectToAction("AdSlides");
         }
@@ -939,15 +957,19 @@ namespace Mohandseto.Controllers
                 map.FileSize = saved.FileSize;
             }
 
+            SadatMap savedMap;
             if (map.Id == 0)
             {
                 map.RegionName = map.RegionName.Trim();
                 map.CreatedAt = DateTime.Now;
                 context.SadatMaps.Add(map);
+                savedMap = map;
             }
             else
             {
-                var existing = context.SadatMaps.FirstOrDefault(item => item.Id == map.Id && !item.SoftDelete);
+                var existing = await context.SadatMaps.FirstOrDefaultAsync(
+                    item => item.Id == map.Id && !item.SoftDelete,
+                    HttpContext.RequestAborted);
                 if (existing == null) return NotFound();
 
                 existing.RegionName = map.RegionName.Trim();
@@ -964,12 +986,12 @@ namespace Mohandseto.Controllers
                     existing.ContentType = map.ContentType;
                     existing.FileSize = map.FileSize;
                 }
+                savedMap = existing;
             }
 
-            context.SaveChanges();
-            var savedMap = map.Id == 0
-                ? map
-                : context.SadatMaps.AsNoTracking().First(item => item.Id == map.Id);
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
+            // savedMap already carries the values just persisted, so no need to re-query
+            // the row that was just written.
             await PublishMapAsync(savedMap);
             return RedirectToAction("navigation");
         }
@@ -977,12 +999,14 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> DeleteSadatMap(int id)
         {
-            var map = context.SadatMaps.FirstOrDefault(item => item.Id == id);
+            var map = await context.SadatMaps.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (map == null) return NotFound();
 
             map.SoftDelete = true;
             map.UpdatedAt = DateTime.Now;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             var result = await crmMirror.DeleteAsync("sadatMaps", map.Id, map.RegionName);
             if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
 
@@ -1081,12 +1105,14 @@ namespace Mohandseto.Controllers
         public async Task<IActionResult> DeleteAdSlide(int id)
         {
             if (!await CanAsync("adSlides", "delete")) return Forbid();
-            var slide = context.AdSlides.FirstOrDefault(item => item.Id == id);
+            var slide = await context.AdSlides.FirstOrDefaultAsync(
+                item => item.Id == id,
+                HttpContext.RequestAborted);
             if (slide == null) return NotFound();
 
             slide.SoftDelete = true;
             slide.UpdatedAt = DateTime.Now;
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             var result = await crmMirror.DeleteAsync("slides", slide.Id, slide.Title);
             if (result.Warning is not null) TempData["CrmMirrorWarning"] = result.Warning;
             return RedirectToAction("AdSlides");
@@ -1151,47 +1177,53 @@ namespace Mohandseto.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateAqarRank(int id, int typeRank, int targetRank, int regionRank, bool isFeatured)
+        public async Task<IActionResult> UpdateAqarRank(int id, int typeRank, int targetRank, int regionRank, bool isFeatured)
         {
-            var entity = context.Aqars.FirstOrDefault(item => item.Id == id && !item.SoftDelete);
+            var entity = await context.Aqars.FirstOrDefaultAsync(
+                item => item.Id == id && !item.SoftDelete,
+                HttpContext.RequestAborted);
             if (entity == null) return NotFound();
 
             entity.IsFeatured = isFeatured;
 
-            ReorderAqarsInGroup(
+            await ReorderAqarsInGroupAsync(
                 context.Aqars.Where(item => !item.SoftDelete && item.OfferType == entity.OfferType),
                 id,
                 Math.Max(1, targetRank),
                 item => item.TargetRank,
-                (item, rank) => item.TargetRank = rank);
+                (item, rank) => item.TargetRank = rank,
+                HttpContext.RequestAborted);
 
-            ReorderAqarsInGroup(
+            await ReorderAqarsInGroupAsync(
                 context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
                 id,
                 Math.Max(1, typeRank),
                 item => item.TypeRank,
-                (item, rank) => item.TypeRank = rank);
+                (item, rank) => item.TypeRank = rank,
+                HttpContext.RequestAborted);
 
-            ReorderAqarsInGroup(
+            await ReorderAqarsInGroupAsync(
                 context.Aqars.Where(item => !item.SoftDelete && item.Region == entity.Region),
                 id,
                 Math.Max(1, regionRank),
                 item => item.RegionRank,
-                (item, rank) => item.RegionRank = rank);
+                (item, rank) => item.RegionRank = rank,
+                HttpContext.RequestAborted);
 
-            context.SaveChanges();
+            await context.SaveChangesAsync(HttpContext.RequestAborted);
             return RedirectToAction("AllAqars", "Aqar");
         }
 
-        private static void ReorderAqarsInGroup(
+        private static async Task ReorderAqarsInGroupAsync(
             IQueryable<Aqar> groupQuery,
             int movedAqarId,
             int requestedRank,
             Func<Aqar, int> getRank,
-            Action<Aqar, int> setRank)
+            Action<Aqar, int> setRank,
+            CancellationToken cancellationToken)
         {
-            var orderedGroup = groupQuery
-                .AsEnumerable()
+            var fetched = await groupQuery.ToListAsync(cancellationToken);
+            var orderedGroup = fetched
                 .OrderBy(item => getRank(item) <= 0 ? int.MaxValue : getRank(item))
                 .ThenByDescending(item => item.PostDate)
                 .ThenByDescending(item => item.Id)

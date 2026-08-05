@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.OffertypeRepository
 {
@@ -13,7 +14,7 @@ namespace Mohandseto.Repository.OffertypeRepository
         public List<OfferType> GetAll()
         {
 
-            return context.OfferType.ToList();
+            return context.OfferType.AsNoTracking().ToList();
         }
         public void Add(OfferType OfferTypeeName)
         {

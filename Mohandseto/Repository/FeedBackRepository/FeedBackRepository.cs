@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
 
 namespace Mohandseto.Repository.FeedBackRepository
@@ -13,7 +14,7 @@ namespace Mohandseto.Repository.FeedBackRepository
         }
         public List<FeedBack> GetAll()
         {
-            return context.FeedBacks.ToList();
+            return context.FeedBacks.AsNoTracking().ToList();
         }
         public FeedBack GetById(int Id)
         {

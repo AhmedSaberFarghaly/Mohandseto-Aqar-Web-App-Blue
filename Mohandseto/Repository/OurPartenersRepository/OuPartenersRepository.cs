@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.OurPartenersRepository
 {
@@ -13,7 +14,7 @@ namespace Mohandseto.Repository.OurPartenersRepository
 
         public List<OurParteners> GetAll()
         {
-            return context.Parteners.Where(p => p.delete == false).ToList();
+            return context.Parteners.AsNoTracking().Where(p => p.delete == false).ToList();
         }
         public OurParteners GetById(int Id)
         {

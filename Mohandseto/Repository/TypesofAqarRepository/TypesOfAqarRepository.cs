@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
 using System.Linq;
 
@@ -15,7 +16,7 @@ namespace Mohandseto.Repository.TypesofAqarRepository
         public List<TypesOfAqar> GetAll()
         {
 
-            return context.TypesOfAqar.ToList();
+            return context.TypesOfAqar.AsNoTracking().ToList();
         }
         public void Add(TypesOfAqar TypeName)
         {

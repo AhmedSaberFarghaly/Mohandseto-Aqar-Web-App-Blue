@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.ProductsRepository
 {
@@ -12,7 +13,7 @@ namespace Mohandseto.Repository.ProductsRepository
         }
         public List<Products> GetAll()
         {
-            return context.Products.ToList();
+            return context.Products.AsNoTracking().ToList();
         }
         public Products GetById(int id)
         {

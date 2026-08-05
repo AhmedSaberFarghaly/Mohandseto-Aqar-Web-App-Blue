@@ -1,4 +1,5 @@
-﻿using Mohandseto.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using Mohandseto.Models;
 
 namespace Mohandseto.Repository.OwnersRepository
 {
@@ -13,7 +14,7 @@ namespace Mohandseto.Repository.OwnersRepository
 
         public List<Owners> GetAll()
         {
-            return context.owners.Where(o => o.delete == false).ToList();
+            return context.owners.AsNoTracking().Where(o => o.delete == false).ToList();
         }
         public Owners GetById(int Id)
         {

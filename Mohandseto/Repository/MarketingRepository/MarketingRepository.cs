@@ -14,7 +14,7 @@ namespace Mohandseto.Repository.MarketingRepository
 
         public List<Marketing> GetAll()
         {
-            return context.Marketing.ToList();
+            return context.Marketing.AsNoTracking().ToList();
         }
         public Marketing GetById(int Id)
         {

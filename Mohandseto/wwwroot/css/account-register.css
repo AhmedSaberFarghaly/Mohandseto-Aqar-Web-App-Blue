@@ -1,0 +1,335 @@
+body {
+    direction: rtl;
+    background:
+        radial-gradient(circle at 8% 12%, rgba(42, 107, 193, .13), transparent 28rem),
+        linear-gradient(145deg, #f7faff, #edf4ff);
+}
+
+.register-page {
+    min-height: calc(100vh - 90px);
+    padding: 132px 18px 56px;
+}
+
+.register-card {
+    display: grid;
+    grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr);
+    width: min(100%, 960px);
+    margin: auto;
+    overflow: hidden;
+    border: 1px solid rgba(42, 107, 193, .12);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(31, 78, 140, .14);
+}
+
+.register-intro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 600px;
+    padding: 42px 34px;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(155deg, #174f99, #2a6bc1 56%, #4b8ee3);
+}
+
+.register-intro::before,
+.register-intro::after {
+    position: absolute;
+    content: "";
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .09);
+}
+
+.register-intro::before {
+    width: 230px;
+    height: 230px;
+    top: -90px;
+    left: -90px;
+}
+
+.register-intro::after {
+    width: 170px;
+    height: 170px;
+    right: -75px;
+    bottom: 45px;
+}
+
+.intro-content,
+.account-sync {
+    position: relative;
+    z-index: 1;
+}
+
+.brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 28px;
+    border-radius: 18px;
+    color: #225ba5;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .13);
+}
+
+.brand-mark svg {
+    width: 29px;
+    height: 29px;
+}
+
+.register-intro h1 {
+    margin: 0 0 14px;
+    font-size: clamp(1.8rem, 3vw, 2.35rem);
+    font-weight: 900;
+    line-height: 1.35;
+}
+
+.register-intro p {
+    margin: 0;
+    color: rgba(255, 255, 255, .85);
+    line-height: 1.9;
+}
+
+.account-sync {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .11);
+    backdrop-filter: blur(7px);
+}
+
+.account-sync svg {
+    width: 24px;
+    min-width: 24px;
+    margin-top: 2px;
+}
+
+.account-sync strong,
+.account-sync span {
+    display: block;
+}
+
+.account-sync span {
+    margin-top: 3px;
+    color: rgba(255, 255, 255, .78);
+    font-size: .86rem;
+    line-height: 1.6;
+}
+
+.register-form-side {
+    padding: 42px 44px;
+}
+
+.form-heading {
+    margin-bottom: 26px;
+}
+
+.form-heading h2 {
+    margin: 0 0 7px;
+    color: #173d70;
+    font-size: 1.65rem;
+    font-weight: 900;
+}
+
+.form-heading p {
+    margin: 0;
+    color: #738198;
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.field-group {
+    min-width: 0;
+}
+
+.field-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.field-group label {
+    display: block;
+    margin: 0 3px 8px;
+    color: #263b57;
+    font-size: .92rem;
+    font-weight: 800;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.field-icon {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    color: #7f91aa;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.register-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 47px 0 45px;
+    border: 1px solid #dce5f1;
+    border-radius: 14px;
+    outline: none;
+    color: #1d314d;
+    background: #fbfdff;
+    text-align: right;
+    transition: .2s;
+}
+
+.register-input::placeholder {
+    color: #a5b1c2;
+}
+
+.register-input:focus {
+    border-color: #2a6bc1;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(42, 107, 193, .1);
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    color: #75869e;
+    background: transparent;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: #2a6bc1;
+    background: #edf4fd;
+    outline: none;
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.text-danger {
+    display: block;
+    margin: 6px 3px 0;
+    color: #c9364f !important;
+    font-size: .79rem;
+    text-align: right;
+}
+
+.validation-summary-errors {
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    border: 1px solid #f1c3cb;
+    border-radius: 12px;
+    background: #fff4f6;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.register-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 24px;
+    border: 0;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, #2a6bc1, #1b57a6);
+    box-shadow: 0 12px 25px rgba(42, 107, 193, .24);
+    font-weight: 900;
+    transition: .2s;
+}
+
+.register-submit:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(42, 107, 193, .3);
+}
+
+.login-link {
+    margin: 21px 0 0;
+    color: #718097;
+    text-align: center;
+}
+
+.login-link a {
+    color: #2463b4;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+@media (max-width: 780px) {
+    .register-page {
+        padding-top: 112px;
+    }
+
+    .register-card {
+        grid-template-columns: 1fr;
+        border-radius: 22px;
+    }
+
+    .register-intro {
+        min-height: auto;
+        padding: 28px 25px;
+    }
+
+    .brand-mark {
+        margin-bottom: 18px;
+    }
+
+    .account-sync {
+        margin-top: 24px;
+    }
+
+    .register-form-side {
+        padding: 30px 24px 34px;
+    }
+}
+
+@media (max-width: 560px) {
+    .register-page {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .register-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field-group.full-width {
+        grid-column: auto;
+    }
+}
