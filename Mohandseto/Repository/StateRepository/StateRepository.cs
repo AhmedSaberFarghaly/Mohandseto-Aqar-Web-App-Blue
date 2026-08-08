@@ -42,6 +42,28 @@ namespace Mohandseto.Repository.StateRepository
                 .ToList();
         }
 
+        // Dashboard home loads on every admin request; the sync version above still
+        // backs a couple of rarely-hit call sites but this is the one on the hot path,
+        // so it awaits the round trip instead of blocking a thread-pool thread for it.
+        public async Task<List<Aqar>> GetSolidAsync()
+        {
+            return await context.Aqars
+                .AsNoTracking()
+                .Where(a => a.state.Name == "تم البيع")
+                .Select(a => new Aqar
+                {
+                    Id = a.Id,
+                    EndDate = a.EndDate,
+                    EndPrice = a.EndPrice,
+                    Region = a.Region,
+                    Price = a.Price,
+                    state = a.state
+                })
+                .OrderByDescending(a => a.EndDate)
+                .Take(8)
+                .ToListAsync();
+        }
+
         public void Add(States StateName)
         {
             context.states.Add(StateName);

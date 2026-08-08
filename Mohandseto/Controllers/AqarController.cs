@@ -1175,10 +1175,10 @@ namespace Mohandseto.Controllers
         private async Task PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
             await ReconcileLocalLookupsFromCrmAsync();
-            ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
-            ViewBag.types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
-            ViewBag.offertype = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
-            ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
+            ViewBag.States = new SelectList(GetCachedEntities(StatesCacheKey, state.GetAll), "Id", "Name", selectedState);
+            ViewBag.types = new SelectList(GetCachedEntities(TypesCacheKey, types.GetAll), "Id", "Name", selectedType);
+            ViewBag.offertype = new SelectList(GetCachedEntities(OfferTypesCacheKey, offertype.GetAll), "Id", "Name", selectedOfferType);
+            ViewBag.Parteners = new SelectList(GetCachedEntities(PartnersCacheKey, partners.GetAll), "Id", "CompanyName", selectedPartner);
             ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), selectedTarget);
             ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
         }
@@ -1186,10 +1186,10 @@ namespace Mohandseto.Controllers
         private async Task PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
             await ReconcileLocalLookupsFromCrmAsync();
-            ViewBag.Types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
-            ViewBag.OfferTypes = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
-            ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
-            ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
+            ViewBag.Types = new SelectList(GetCachedEntities(TypesCacheKey, types.GetAll), "Id", "Name", selectedType);
+            ViewBag.OfferTypes = new SelectList(GetCachedEntities(OfferTypesCacheKey, offertype.GetAll), "Id", "Name", selectedOfferType);
+            ViewBag.States = new SelectList(GetCachedEntities(StatesCacheKey, state.GetAll), "Id", "Name", selectedState);
+            ViewBag.Parteners = new SelectList(GetCachedEntities(PartnersCacheKey, partners.GetAll), "Id", "CompanyName", selectedPartner);
             ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), selectedTarget);
             ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
         }
@@ -1277,6 +1277,25 @@ namespace Mohandseto.Controllers
                 return load();
             }) ?? new List<string>();
 
+        // Type/OfferType/State/Partner are tiny, rarely-changed tables, but AddAqar and
+        // UpdateAqar re-queried all four on every GET and every validation-failure
+        // re-render, four sequential blocking round trips per form load. Caching them
+        // like the Target/Region lookups above turns the common case into an in-memory
+        // hit; DashboardController clears the matching key the moment one of these
+        // tables is actually edited, so an admin change still shows up immediately
+        // instead of waiting out the TTL.
+        internal const string TypesCacheKey = "lookups:entities:types";
+        internal const string OfferTypesCacheKey = "lookups:entities:offertypes";
+        internal const string StatesCacheKey = "lookups:entities:states";
+        internal const string PartnersCacheKey = "lookups:entities:partners";
+
+        private List<T> GetCachedEntities<T>(string key, Func<List<T>> load) =>
+            cache.GetOrCreate(key, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = LookupCacheLifetime;
+                return load();
+            }) ?? new List<T>();
+
         /// <summary>
         /// CRM-first: a target/region added from the CRM, the app, or SharedLookups
         /// shows up here immediately (the catalog service's own short cache is the only
@@ -1347,18 +1366,18 @@ namespace Mohandseto.Controllers
         {
             ReconcileLocalNames(
                 await crmCatalogService.GetTypeNamesAsync(HttpContext.RequestAborted),
-                types.GetAll().Select(item => item.Name),
-                name => { types.Add(new TypesOfAqar { Name = name }); types.Save(); });
+                GetCachedEntities(TypesCacheKey, types.GetAll).Select(item => item.Name),
+                name => { types.Add(new TypesOfAqar { Name = name }); types.Save(); cache.Remove(TypesCacheKey); });
 
             ReconcileLocalNames(
                 await crmCatalogService.GetTargetNamesAsync(HttpContext.RequestAborted),
-                offertype.GetAll().Select(item => item.Name),
-                name => { offertype.Add(new OfferType { Name = name }); offertype.Save(); });
+                GetCachedEntities(OfferTypesCacheKey, offertype.GetAll).Select(item => item.Name),
+                name => { offertype.Add(new OfferType { Name = name }); offertype.Save(); cache.Remove(OfferTypesCacheKey); });
 
             ReconcileLocalNames(
                 await crmCatalogService.GetStatusNamesAsync(HttpContext.RequestAborted),
-                state.GetAll().Select(item => item.Name),
-                name => { state.Add(new States { Name = name }); state.Save(); });
+                GetCachedEntities(StatesCacheKey, state.GetAll).Select(item => item.Name),
+                name => { state.Add(new States { Name = name }); state.Save(); cache.Remove(StatesCacheKey); });
 
             // Partners carry real business data (phone, contract dates) that the CRM's
             // lookup shape does not have, so a reconciled row is a placeholder stub —
@@ -1366,8 +1385,8 @@ namespace Mohandseto.Controllers
             // details to be filled in locally afterward.
             ReconcileLocalNames(
                 await crmCatalogService.GetPartnerNamesAsync(HttpContext.RequestAborted),
-                partners.GetAll().Select(item => item.Name),
-                name => { partners.Add(new OurParteners { Name = name, CompanyName = name, Phone = 0 }); partners.Save(); });
+                GetCachedEntities(PartnersCacheKey, partners.GetAll).Select(item => item.Name),
+                name => { partners.Add(new OurParteners { Name = name, CompanyName = name, Phone = 0 }); partners.Save(); cache.Remove(PartnersCacheKey); });
         }
 
         private static void ReconcileLocalNames(
@@ -1883,7 +1902,7 @@ namespace Mohandseto.Controllers
 
         [Authorize(Roles = "Admin,Moderator")]
         [RequirePermission("properties", "view")]
-        public IActionResult DeletedAqars(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> DeletedAqars(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
 
@@ -1895,16 +1914,16 @@ namespace Mohandseto.Controllers
                 .Where(a => a.SoftDelete)
                 .OrderByDescending(a => a.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync(HttpContext.RequestAborted);
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
             if (totalPages == 0) page = 1;
 
-            List<Aqar> deletedAqars = query
+            List<Aqar> deletedAqars = await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList();
+                .ToListAsync(HttpContext.RequestAborted);
 
             ViewBag.CurrentPage = page;
             ViewBag.TotalPages = totalPages;
@@ -1939,7 +1958,7 @@ namespace Mohandseto.Controllers
         }
 
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UserOrders()
+        public async Task<IActionResult> UserOrders()
         {
             string userId = userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -1947,7 +1966,7 @@ namespace Mohandseto.Controllers
                 return Unauthorized();
             }
 
-            List<UserOrdersViewModel> allUserOrders = context.AqarUsers
+            List<UserOrdersViewModel> allUserOrders = await context.AqarUsers
                 .AsNoTracking()
                 .Where(offer => offer.UserId == userId)
                 .OrderByDescending(offer => offer.Time)
@@ -1976,7 +1995,7 @@ namespace Mohandseto.Controllers
                         Price = aqarData.Price
                     })
                 .Take(10)
-                .ToList();
+                .ToListAsync(HttpContext.RequestAborted);
 
             // 💬 If no orders found
             if (!allUserOrders.Any())
@@ -2199,14 +2218,14 @@ namespace Mohandseto.Controllers
 
         private async Task PublishPropertyAsync(Aqar property)
         {
-            var typeName = types.GetAll().FirstOrDefault(item => item.Id == property.Type)?.Name ?? string.Empty;
+            var typeName = GetCachedEntities(TypesCacheKey, types.GetAll).FirstOrDefault(item => item.Id == property.Type)?.Name ?? string.Empty;
             var partnerName = property.PartnerId.HasValue
                 ? partners.GetById(property.PartnerId.Value)?.CompanyName
                     ?? partners.GetById(property.PartnerId.Value)?.Name
                     ?? string.Empty
                 : string.Empty;
             var stateName = property.State.HasValue
-                ? state.GetAll().FirstOrDefault(item => item.Id == property.State)?.Name
+                ? GetCachedEntities(StatesCacheKey, state.GetAll).FirstOrDefault(item => item.Id == property.State)?.Name
                 : string.Empty;
 
             var images = new[]

@@ -70,6 +70,20 @@ namespace Mohandseto.Controllers
             this.webHostEnvironment = webHostEnvironment;
             this.cache = cache;
         }
+
+        // Mirrors AqarController's lookup cache so navigation() (the admin's landing
+        // page after every Type/OfferType/State edit) does not re-run the same query
+        // AddAqar/UpdateAqar already cache. Cache keys and invalidation live with
+        // AqarController.TypesCacheKey and friends so both controllers stay in sync.
+        private static readonly TimeSpan LookupCacheLifetime = TimeSpan.FromMinutes(10);
+
+        private List<T> GetCachedEntities<T>(string key, Func<List<T>> load) =>
+            cache.GetOrCreate(key, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = LookupCacheLifetime;
+                return load();
+            }) ?? new List<T>();
+
         public async Task<IActionResult> IndexAsync()
         {
             try
@@ -110,7 +124,7 @@ namespace Mohandseto.Controllers
                     .ToListAsync();
 
                 ViewData["UsersData"] = lastSixUsers;
-                return View(states.GetSolid());
+                return View(await states.GetSolidAsync());
 
             }
             catch (Exception ex)
@@ -123,7 +137,7 @@ namespace Mohandseto.Controllers
         // **********************************     Owners  ********************************
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllOwners(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> AllOwners(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.owners
@@ -131,7 +145,7 @@ namespace Mohandseto.Controllers
                 .Where(owner => !owner.delete)
                 .OrderByDescending(owner => owner.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
@@ -142,10 +156,10 @@ namespace Mohandseto.Controllers
             ViewBag.PageSize = pageSize;
             ViewBag.TotalItems = totalItems;
 
-            return View(query
+            return View(await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList());
+                .ToListAsync());
         }
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
@@ -242,6 +256,7 @@ namespace Mohandseto.Controllers
             {
                 partners.Add(PartenerData);
                 partners.Save();
+                cache.Remove(AqarController.PartnersCacheKey);
                 await PublishPartnerAsync(PartenerData);
                 return RedirectToAction("AllParteners");
             }
@@ -269,6 +284,7 @@ namespace Mohandseto.Controllers
             {
                 partners.Update(partenerData);
                 partners.Save();
+                cache.Remove(AqarController.PartnersCacheKey);
                 await PublishPartnerAsync(partenerData);
                 return RedirectToAction("AllParteners");
             }
@@ -292,6 +308,7 @@ namespace Mohandseto.Controllers
             if (removed == null) return NotFound();
             partners.Delete(PartenerId);
             partners.Save();
+            cache.Remove(AqarController.PartnersCacheKey);
             var result = await crmMirror.DeleteAsync(
                 "partners",
                 removed.Id,
@@ -302,14 +319,14 @@ namespace Mohandseto.Controllers
 
         // **********************************     FeedBack  ********************************
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllFeedBacks(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> AllFeedBacks(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.FeedBacks
                 .AsNoTracking()
                 .OrderByDescending(item => item.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
@@ -320,10 +337,10 @@ namespace Mohandseto.Controllers
             ViewBag.PageSize = pageSize;
             ViewBag.TotalItems = totalItems;
 
-            return View(query
+            return View(await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList());
+                .ToListAsync());
         }
        
         [AllowAnonymous]
@@ -376,9 +393,9 @@ namespace Mohandseto.Controllers
                 .ThenBy(item => item.Name)
                 .ToList();
 
-            ViewBag.Types = types.GetAll();
-            ViewBag.offerTypes = offertype.GetAll();
-            ViewBag.States = states.GetAll();
+            ViewBag.Types = GetCachedEntities(AqarController.TypesCacheKey, types.GetAll);
+            ViewBag.offerTypes = GetCachedEntities(AqarController.OfferTypesCacheKey, offertype.GetAll);
+            ViewBag.States = GetCachedEntities(AqarController.StatesCacheKey, states.GetAll);
             ViewBag.Targets = context.AqarTargets
                 .AsNoTracking()
                 .Where(item => !item.SoftDelete)
@@ -527,6 +544,7 @@ namespace Mohandseto.Controllers
             {
                 types.Add(TypeData);
                 types.Save();
+                cache.Remove(AqarController.TypesCacheKey);
                 await PublishLookupAsync("types", TypeData.Id, TypeData.Name, 0);
                 return RedirectToAction("navigation");
             }
@@ -549,6 +567,7 @@ namespace Mohandseto.Controllers
             {
                 types.Update(Typedata);
                 types.Save();
+                cache.Remove(AqarController.TypesCacheKey);
                 await PublishLookupAsync("types", Typedata.Id, Typedata.Name, 0);
                 return RedirectToAction("Navigation");
             }
@@ -570,6 +589,7 @@ namespace Mohandseto.Controllers
             var removedName = types.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             types.Delete(Id);
             types.Save();
+            cache.Remove(AqarController.TypesCacheKey);
             await PublishLookupDeleteAsync("types", Id, removedName);
             return RedirectToAction("Navigation");
         }
@@ -589,6 +609,7 @@ namespace Mohandseto.Controllers
             {
                 offertype.Add(offerTypeData);
                 offertype.Save();
+                cache.Remove(AqarController.OfferTypesCacheKey);
                 // "OfferType" here (بيع/إيجار) is the same concept the CRM/app call
                 // "targets" — the same resource key SharedLookups already reads/writes.
                 await PublishLookupAsync("targets", offerTypeData.Id, offerTypeData.Name, 0);
@@ -612,6 +633,7 @@ namespace Mohandseto.Controllers
             {
                 offertype.Update(offerTypeData);
                 offertype.Save();
+                cache.Remove(AqarController.OfferTypesCacheKey);
                 await PublishLookupAsync("targets", offerTypeData.Id, offerTypeData.Name, 0);
                 return RedirectToAction("Navigation");
             }
@@ -630,6 +652,7 @@ namespace Mohandseto.Controllers
             var removedName = offertype.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             offertype.Delete(Id);
             offertype.Save();
+            cache.Remove(AqarController.OfferTypesCacheKey);
             await PublishLookupDeleteAsync("targets", Id, removedName);
             return RedirectToAction("Navigation");
         }
@@ -649,6 +672,7 @@ namespace Mohandseto.Controllers
             {
                 states.Add(StateData);
                 states.Save();
+                cache.Remove(AqarController.StatesCacheKey);
                 // "State" here is the same concept the CRM/app call "statuses" — the same
                 // resource key the newer SharedLookups screen already reads and writes.
                 await PublishLookupAsync("statuses", StateData.Id, StateData.Name, 0);
@@ -672,6 +696,7 @@ namespace Mohandseto.Controllers
             {
                 states.Update(StateData);
                 states.Save();
+                cache.Remove(AqarController.StatesCacheKey);
                 await PublishLookupAsync("statuses", StateData.Id, StateData.Name, 0);
                 return RedirectToAction("Navigation");
             }
@@ -690,6 +715,7 @@ namespace Mohandseto.Controllers
             var removedName = states.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             states.Delete(Id);
             states.Save();
+            cache.Remove(AqarController.StatesCacheKey);
             await PublishLookupDeleteAsync("statuses", Id, removedName);
             return RedirectToAction("Navigation");
         }
@@ -705,7 +731,7 @@ namespace Mohandseto.Controllers
         }
         //******************************** Marketing *************************
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllMarketingRequest(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> AllMarketingRequest(int page = 1, int pageSize = 10)
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.Marketing
@@ -715,16 +741,16 @@ namespace Mohandseto.Controllers
                 .OrderByDescending(item => item.CreatedAt)
                 .ThenByDescending(item => item.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
             if (totalPages == 0) page = 1;
 
-            var requests = query
+            var requests = await query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList();
+                .ToListAsync();
 
             ViewBag.CurrentPage = page;
             ViewBag.TotalPages = totalPages;
@@ -767,7 +793,7 @@ namespace Mohandseto.Controllers
 
         //******************************** Purchase Requests *************************
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AllPurchaseRequests(int page = 1, int pageSize = 10, string status = "All")
+        public async Task<IActionResult> AllPurchaseRequests(int page = 1, int pageSize = 10, string status = "All")
         {
             pageSize = Math.Clamp(pageSize, 5, 50);
 
@@ -785,7 +811,7 @@ namespace Mohandseto.Controllers
 
             query = query.OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id);
 
-            int totalItems = query.Count();
+            int totalItems = await query.CountAsync();
             int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
             if (page < 1) page = 1;
             if (page > totalPages) page = totalPages;
@@ -797,7 +823,7 @@ namespace Mohandseto.Controllers
             ViewBag.TotalItems = totalItems;
             ViewBag.SelectedStatus = status;
 
-            return View(query.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+            return View(await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync());
         }
 
         [HttpPost]
@@ -1700,18 +1726,21 @@ namespace Mohandseto.Controllers
                 return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "broadcasts");
             }
 
+            // Each file uploads to the CRM independently, so they go out concurrently
+            // instead of one at a time — a broadcast with several attachments used to
+            // take one sequential CRM round trip per file.
             var files = (mediaFiles ?? new List<IFormFile>()).Where(file => file.Length > 0).Take(20).ToList();
-            var media = new List<CrmBroadcastMedia>();
-            foreach (var file in files)
+            var uploadResults = await Task.WhenAll(files.Select(file =>
+                crmBroadcastService.UploadAsync(file, HttpContext.RequestAborted)));
+
+            var failedIndex = Array.FindIndex(uploadResults, result => result.Media is null);
+            if (failedIndex >= 0)
             {
-                var uploaded = await crmBroadcastService.UploadAsync(file, HttpContext.RequestAborted);
-                if (uploaded.Media is null)
-                {
-                    TempData["ErrorMessage"] = uploaded.Error ?? $"تعذر رفع {file.FileName}.";
-                    return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "broadcasts");
-                }
-                media.Add(uploaded.Media);
+                TempData["ErrorMessage"] = uploadResults[failedIndex].Error ?? $"تعذر رفع {files[failedIndex].FileName}.";
+                return RedirectToAction(nameof(SharedContentHub), "Dashboard", null, "broadcasts");
             }
+
+            var media = uploadResults.Select(result => result.Media!).ToList();
 
             var result = await crmBroadcastService.SaveAsync(null, new
             {
@@ -1808,12 +1837,15 @@ namespace Mohandseto.Controllers
 
         /// <summary>
         /// Persists a full drag-and-drop reorder of a shared media list in one round trip
-        /// from the client, then mirrors the new order to the CRM one item at a time (it
-        /// has no batch-reorder endpoint). Bound from form data (not a JSON body) purely so
-        /// the standard __RequestVerificationToken form field still covers it, matching
-        /// every other POST on this page instead of needing header-based antiforgery
-        /// configured separately. Returns JSON since it's called from the drag-and-drop
-        /// script's fetch(), not a normal form submit.
+        /// from the client, then mirrors the new order to the CRM (it has no batch-reorder
+        /// endpoint, so it's still one call per item). Each item's new order is independent
+        /// of the others, so the calls go out concurrently over the shared HttpClient
+        /// instead of one at a time — a reorder of N items used to take N sequential CRM
+        /// round trips end to end. Bound from form data (not a JSON body) purely so the
+        /// standard __RequestVerificationToken form field still covers it, matching every
+        /// other POST on this page instead of needing header-based antiforgery configured
+        /// separately. Returns JSON since it's called from the drag-and-drop script's
+        /// fetch(), not a normal form submit.
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -1823,17 +1855,17 @@ namespace Mohandseto.Controllers
             if (!await CanAsync("adSlides", "edit")) return Forbid();
             if (orderedIds is null || orderedIds.Count == 0) return BadRequest("No items to reorder");
 
-            for (var index = 0; index < orderedIds.Count; index++)
-            {
-                var result = await crmMirror.UpsertSharedAsync(
+            var results = await Task.WhenAll(orderedIds.Select((id, index) =>
+                crmMirror.UpsertSharedAsync(
                     resource,
-                    orderedIds[index],
+                    id,
                     new { order = index + 1 },
-                    HttpContext.RequestAborted);
-                if (!result.Succeeded)
-                {
-                    return Json(new { succeeded = false, warning = result.Warning });
-                }
+                    HttpContext.RequestAborted)));
+
+            var failed = results.FirstOrDefault(result => !result.Succeeded);
+            if (failed is not null)
+            {
+                return Json(new { succeeded = false, warning = failed.Warning });
             }
 
             return Json(new { succeeded = true });

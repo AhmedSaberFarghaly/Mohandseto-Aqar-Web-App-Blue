@@ -8,6 +8,7 @@ namespace Mohandseto.Repository.StateRepository
         void Delete(int StateId);
         List<States> GetAll();
         List<Aqar> GetSolid();
+        Task<List<Aqar>> GetSolidAsync();
         void Save();
         void Update(States StateName);
          int GetUnavailableCount();
