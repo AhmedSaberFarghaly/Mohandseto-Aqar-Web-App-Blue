@@ -412,6 +412,7 @@ namespace Mohandseto.Controllers
 
             await context.SaveChangesAsync();
             var count = await context.FavoriteProperties.CountAsync(item => item.UserId == user.Id);
+            await MirrorFavoriteAsync(user, propertyKey, isFavorite);
             return Json(new { propertyKey, isFavorite, count });
         }
 
@@ -440,7 +441,8 @@ namespace Mohandseto.Controllers
                 .ToListAsync();
             var existingSet = existingKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var key in requestedKeys.Where(key => !existingSet.Contains(key)))
+            var newKeys = requestedKeys.Where(key => !existingSet.Contains(key)).ToList();
+            foreach (var key in newKeys)
             {
                 context.FavoriteProperties.Add(new FavoriteProperty
                 {
@@ -450,6 +452,10 @@ namespace Mohandseto.Controllers
             }
 
             await context.SaveChangesAsync();
+            foreach (var key in newKeys)
+            {
+                await MirrorFavoriteAsync(user, key, true);
+            }
             var keys = await context.FavoriteProperties
                 .AsNoTracking()
                 .Where(item => item.UserId == user.Id)
@@ -458,6 +464,29 @@ namespace Mohandseto.Controllers
                 .ToListAsync();
 
             return Json(new { keys, count = keys.Count });
+        }
+
+        /// <summary>
+        /// Only "catalog:{id}" keys carry a real Firestore property id — "local:{id}"
+        /// refers to a row that only exists in this site's own SQL table (no confirmed
+        /// Firestore counterpart id to write against), so those are deliberately left
+        /// local-only rather than risk mirroring a favorite against the wrong document.
+        /// </summary>
+        private async Task MirrorFavoriteAsync(ApplicationIdentityUser user, string propertyKey, bool isFavorite)
+        {
+            if (!propertyKey.StartsWith("catalog:", StringComparison.OrdinalIgnoreCase)) return;
+            var propertyId = propertyKey["catalog:".Length..];
+            if (string.IsNullOrWhiteSpace(propertyId)) return;
+
+            await crmCatalogService.SetFavoriteAsync(new CrmFavoriteSubmission
+            {
+                UserId = user.Id,
+                UserName = user.UserName ?? user.Email ?? string.Empty,
+                UserPhone = user.PhoneNumber ?? string.Empty,
+                UserEmail = user.Email ?? string.Empty,
+                PropertyId = propertyId,
+                IsFavorite = isFavorite
+            }, HttpContext.RequestAborted);
         }
 
         private static string? NormalizeFavoriteKey(string? propertyKey)
@@ -1055,8 +1084,6 @@ namespace Mohandseto.Controllers
                 UserDataFromRegisterForm.Email = AdminData.Email;
                 UserDataFromRegisterForm.Address = AdminData.Address;
                 UserDataFromRegisterForm.PhoneNumber = AdminData.Phone;
-                //UserDataFromRegisterForm.FrontND = AdminData.FrontId;
-                //UserDataFromRegisterForm.BackND = AdminData.BackId;
 
                 var rawPassword = UserDataFromRegisterForm.PasswordHash;
                 IdentityResult result = await usermanagr.CreateAsync(UserDataFromRegisterForm, rawPassword);

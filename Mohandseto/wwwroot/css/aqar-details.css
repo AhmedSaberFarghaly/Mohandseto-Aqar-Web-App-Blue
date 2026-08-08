@@ -325,11 +325,32 @@ font-size: 16px;
     }
 
     .property-media-thumbs {
-        grid-template-columns: repeat(3, minmax(105px, 1fr));
+        grid-template-columns: repeat(5, minmax(58px, 1fr));
+        gap: 5px;
+    }
+
+    .property-media-thumb {
+        border-radius: 7px;
     }
 
     .property-media-thumb img {
-        height: 68px;
+        height: 38px;
+    }
+}
+
+@media (max-width: 380px) {
+    .property-media-thumbs {
+        grid-template-columns: repeat(6, minmax(42px, 1fr));
+        gap: 4px;
+    }
+
+    .property-media-thumb {
+        border-width: 1px;
+        border-radius: 5px;
+    }
+
+    .property-media-thumb img {
+        height: 30px;
     }
 }
 

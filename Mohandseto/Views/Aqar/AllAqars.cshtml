@@ -1,6 +1,21 @@
 @{
     Layout = "_DashboardLayout";
     bool isShared = ViewBag.IsSharedDashboard == true;
+
+    string MediaUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase) || path.StartsWith("~/"))
+        {
+            return Url.Content(path);
+        }
+
+        return Url.Content("~/" + path.TrimStart('/'));
+    }
 }
 @model List<Aqar>
 
@@ -17,9 +32,14 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="text-muted">إجمالي العقارات: @ViewBag.TotalItems</span>
-        <span class="badge @(isShared ? "bg-success" : "bg-warning text-dark")">
-            @(isShared ? "بيانات موحّدة مباشرة" : "نسخة محلية مؤقتة - CRM غير متاح")
-        </span>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="DeletedAqars">
+                <i class="fas fa-trash-can"></i> العقارات المحذوفة
+            </a>
+            <span class="badge @(isShared ? "bg-success" : "bg-warning text-dark")">
+                @(isShared ? "بيانات موحّدة مباشرة" : "نسخة محلية مؤقتة - CRM غير متاح")
+            </span>
+        </div>
     </div>
 
     <div class="alert alert-info py-2">
@@ -30,6 +50,7 @@
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-primary">
                 <tr class="text-center">
+                    <th>صورة</th>
                     <th>النوع</th>
                     <th>المساحة</th>
                     <th>السعر</th>
@@ -45,7 +66,7 @@
                 @if (Model == null || !Model.Any())
                 {
                     <tr>
-                        <td colspan="9" class="text-center text-muted">لا توجد عقارات للعرض</td>
+                        <td colspan="10" class="text-center text-muted">لا توجد عقارات للعرض</td>
                     </tr>
                 }
                 else
@@ -53,6 +74,17 @@
                     @foreach (Aqar item in Model)
                     {
                         <tr class="text-center">
+                            <td>
+                                @{ var thumbnail = isShared ? item.CatalogImages?.FirstOrDefault() : item.Image1; }
+                                @if (!string.IsNullOrWhiteSpace(thumbnail))
+                                {
+                                    <img src="@MediaUrl(thumbnail)" alt="@item.TypesOfAqar?.Name" style="width:64px;height:48px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">لا صورة</span>
+                                }
+                            </td>
                             <td>@item.TypesOfAqar?.Name</td>
                             <td>@item.Area</td>
                             <td>@item.Price</td>
@@ -87,7 +119,26 @@
                                 }
                                 else
                                 {
-                                    <span>@(item.IsFeatured ? "مميز" : "عادي")</span>
+                                    <form asp-action="UpdateAqarRank" asp-controller="Dashboard" method="post" class="text-start">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <label class="form-check d-flex gap-2 justify-content-center mb-2">
+                                            <input class="form-check-input" type="checkbox" name="isFeatured" value="true" checked="@(item.IsFeatured ? "checked" : null)" />
+                                            <span>عقار مميز</span>
+                                        </label>
+                                        <div class="input-group input-group-sm mb-1">
+                                            <span class="input-group-text" style="min-width:5.5rem">ترتيب النوع</span>
+                                            <input name="typeRank" value="@item.TypeRank" min="1" type="number" class="form-control" aria-label="ترتيب النوع" />
+                                        </div>
+                                        <div class="input-group input-group-sm mb-1">
+                                            <span class="input-group-text" style="min-width:5.5rem">بيع/إيجار</span>
+                                            <input name="targetRank" value="@item.TargetRank" min="1" type="number" class="form-control" aria-label="ترتيب البيع أو الإيجار" />
+                                        </div>
+                                        <div class="input-group input-group-sm mb-2">
+                                            <span class="input-group-text" style="min-width:5.5rem">المنطقة</span>
+                                            <input name="regionRank" value="@item.RegionRank" min="1" type="number" class="form-control" aria-label="ترتيب المنطقة" />
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm w-100">حفظ الترتيب</button>
+                                    </form>
                                 }
                             </td>
                             <td>

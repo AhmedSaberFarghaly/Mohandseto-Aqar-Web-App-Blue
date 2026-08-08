@@ -1,6 +1,21 @@
 @model List<Mohandseto.Models.AdSlide>
 @{
     Layout = "_DashboardLayout";
+
+    string MediaUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase) || path.StartsWith("~/"))
+        {
+            return Url.Content(path);
+        }
+
+        return Url.Content("~/" + path.TrimStart('/'));
+    }
 }
 
 <div class="page-inner" dir="rtl">
@@ -76,7 +91,7 @@
                             <input type="hidden" name="Id" value="@item.Id" />
                             <input type="hidden" name="ImageUrl" value="@item.ImageUrl" />
                             <td>
-                                <img src="@item.ImageUrl" alt="@item.Title" style="width:100px;height:60px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async" />
+                                <img src="@MediaUrl(item.ImageUrl)" alt="@item.Title" style="width:100px;height:60px;object-fit:cover;border-radius:6px;" loading="lazy" decoding="async" />
                             </td>
                             <td>
                                 <input name="Title" value="@item.Title" class="form-control form-control-sm" required />

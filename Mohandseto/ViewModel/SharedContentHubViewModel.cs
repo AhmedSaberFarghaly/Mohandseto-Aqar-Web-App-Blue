@@ -11,5 +11,6 @@ namespace Mohandseto.ViewModel
         public List<CrmLookup> Categories { get; set; } = new();
         public List<CrmLookup> Units { get; set; } = new();
         public CrmPublicSettings Settings { get; set; } = new();
+        public List<CrmBroadcast> Broadcasts { get; set; } = new();
     }
 }

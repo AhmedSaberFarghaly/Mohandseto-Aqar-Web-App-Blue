@@ -1,0 +1,96 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "العقارات المحذوفة";
+}
+@model List<Aqar>
+
+<h3>العقارات المحذوفة (درافت)</h3>
+<div class="page-inner">
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted">إجمالي العقارات المحذوفة: @ViewBag.TotalItems</span>
+        <a class="btn btn-outline-primary btn-sm" asp-action="AllAqars">الرجوع لإدارة العقارات</a>
+    </div>
+
+    <div class="alert alert-info py-2">
+        العقارات هنا محذوفة (soft delete) ومخفية عن الموقع، ويمكن استعادتها أو حذفها نهائياً.
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-primary">
+                <tr class="text-center">
+                    <th>رقم العقار</th>
+                    <th>النوع</th>
+                    <th>المساحة</th>
+                    <th>السعر</th>
+                    <th>المنطقة</th>
+                    <th>استعادة</th>
+                    <th>حذف نهائي</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">لا توجد عقارات محذوفة</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (Aqar item in Model)
+                    {
+                        <tr class="text-center">
+                            <td>@item.NoOfAqar</td>
+                            <td>@item.TypesOfAqar?.Name</td>
+                            <td>@item.Area</td>
+                            <td>@item.Price</td>
+                            <td>@item.Region</td>
+                            <td>
+                                <form asp-action="RestoreAqar" asp-controller="Aqar" method="post"
+                                      onsubmit="return confirm('هل تريد استعادة هذا العقار؟');">
+                                    <input type="hidden" name="AqarId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-rotate-left"></i> استعادة</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a class="btn btn-danger btn-sm"
+                                   asp-action="ConfirmHardDelete"
+                                   asp-controller="Aqar"
+                                   asp-route-AqarId="@item.Id">حذف نهائي</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav aria-label="تقسيم صفحات العقارات المحذوفة">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="DeletedAqars" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-pageSize="@ViewBag.PageSize">السابق</a>
+                </li>
+                @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="DeletedAqars" asp-route-page="@i" asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                    </li>
+                }
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="DeletedAqars" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-pageSize="@ViewBag.PageSize">التالي</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

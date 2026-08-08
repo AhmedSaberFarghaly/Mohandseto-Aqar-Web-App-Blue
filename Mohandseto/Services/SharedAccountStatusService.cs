@@ -45,7 +45,7 @@ namespace Mohandseto.Services
             baseUrl = (configuration["Crm:BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
             integrationKey = configuration["Crm:IntegrationKey"]?.Trim() ?? string.Empty;
             cacheFor = TimeSpan.FromSeconds(
-                Math.Clamp(configuration.GetValue("Crm:AccountStatusCacheSeconds", 120), 30, 900));
+                Math.Clamp(configuration.GetValue("Crm:AccountStatusCacheSeconds", 120), 5, 900));
         }
 
         /// <summary>Without a key the CRM refuses account lookups, so do not call it.</summary>

@@ -247,8 +247,8 @@ namespace Mohandseto.Controllers
                 // COUNT per lookup row; a single grouped query answers both.
                 ViewBag.OfferTypes = new SelectList(GetUsedOfferTypeNames().Prepend("All"));
                 ViewBag.TypeOfAqars = new SelectList(GetUsedTypeNames().Prepend("All"));
-                ViewBag.Targets = new SelectList(GetTargetLookupValues(), target);
-                ViewBag.Regions = new SelectList(GetRegionLookupValues(), region);
+                ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), target);
+                ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), region);
 
                 ViewBag.SelectedOfferType = offerType;
                 ViewBag.SelectedTypeOfAqar = typeOfAqar;
@@ -469,6 +469,10 @@ namespace Mohandseto.Controllers
                 {
                     return NotFound("Property not found or has been deleted.");
                 }
+                if (!string.IsNullOrWhiteSpace(AqarData.LocationImage))
+                {
+                    AqarData.CatalogLocationImageUrl = AbsolutePublicUrl(AqarData.LocationImage);
+                }
                 var topOffers = await context.AqarUsers
                     .AsNoTracking()
                     .Where(offer => offer.AqarId == AqarId.Value)
@@ -506,7 +510,7 @@ namespace Mohandseto.Controllers
         public async Task<IActionResult> Marketing()
         {
             var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-            PopulateCrmRequestDropdowns(catalog);
+            await PopulateCrmRequestDropdowns(catalog);
             ViewBag.RequestsEnabled = catalog?.Settings?.AllowMarketingRequests != false;
             //var actionList = new List<SelectListItem>
             //{
@@ -541,7 +545,7 @@ namespace Mohandseto.Controllers
             if (!ModelState.IsValid)
             {
                 var invalidCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-                PopulateCrmRequestDropdowns(invalidCatalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
+                await PopulateCrmRequestDropdowns(invalidCatalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
                 ViewBag.RequestsEnabled = invalidCatalog?.Settings?.AllowMarketingRequests != false;
                 return View(marketingData);
             }
@@ -572,7 +576,7 @@ namespace Mohandseto.Controllers
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
                 var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-                PopulateCrmRequestDropdowns(catalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
+                await PopulateCrmRequestDropdowns(catalog, marketingData.TypeOfAqar, marketingData.Target, marketingData.Region);
                 ViewBag.RequestsEnabled = catalog?.Settings?.AllowMarketingRequests != false;
                 return View(marketingData);
             }
@@ -619,7 +623,7 @@ namespace Mohandseto.Controllers
         {
             var user = await userManager.GetUserAsync(User);
             var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-            PopulateCrmPurchaseLookups(catalog);
+            await PopulateCrmPurchaseLookups(catalog);
             ViewBag.CurrentUser = user;
             ViewBag.RequestsEnabled = catalog?.Settings?.AllowPurchaseRequests != false;
             return View(new PurchaseRequest());
@@ -644,7 +648,7 @@ namespace Mohandseto.Controllers
             if (!ModelState.IsValid)
             {
                 var invalidCatalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-                PopulateCrmPurchaseLookups(invalidCatalog, request.TypeOfAqar, request.OfferType, request.Region);
+                await PopulateCrmPurchaseLookups(invalidCatalog, request.TypeOfAqar, request.OfferType, request.Region);
                 ViewBag.CurrentUser = user;
                 ViewBag.RequestsEnabled = invalidCatalog?.Settings?.AllowPurchaseRequests != false;
                 return View(request);
@@ -673,7 +677,7 @@ namespace Mohandseto.Controllers
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
                 var catalog = await crmCatalogService.GetCatalogAsync(HttpContext.RequestAborted);
-                PopulateCrmPurchaseLookups(catalog, request.TypeOfAqar, request.OfferType, request.Region);
+                await PopulateCrmPurchaseLookups(catalog, request.TypeOfAqar, request.OfferType, request.Region);
                 ViewBag.CurrentUser = user;
                 ViewBag.RequestsEnabled = catalog?.Settings?.AllowPurchaseRequests != false;
                 return View(request);
@@ -1017,9 +1021,9 @@ namespace Mohandseto.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult AddAqar()
+        public async Task<IActionResult> AddAqar()
         {
-            PopulateAqarLookups();
+            await PopulateAqarLookups();
             return View();
         }
 
@@ -1029,9 +1033,18 @@ namespace Mohandseto.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(AddAqarViewModel AqarData)
         {
+            var selectedImages = (AqarData.Images ?? new List<IFormFile>())
+                .Where(file => file != null && file.Length > 0)
+                .Take(8)
+                .ToList();
+            if (selectedImages.Count < 5)
+            {
+                ModelState.AddModelError(nameof(AqarData.Images), "من فضلك اختر 5 صور على الأقل (حتى 8 صور).");
+            }
+
             if (!ModelState.IsValid)
             {
-                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
+                await PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
                 return View("AddAqar", AqarData);
             }
 
@@ -1040,19 +1053,14 @@ namespace Mohandseto.Controllers
             bool saveFailed = false;
             Aqar data = new Aqar();
             string videoPath = null;
+            string locationImagePath = null;
 
             try
             {
-                // Process images in parallel (only for non-null images)
-                var saveTasks = new List<Task<string>>();
-                if (AqarData.Image1 != null) saveTasks.Add(SaveFile(AqarData.Image1, "photos/AqarImages"));
-                if (AqarData.Image2 != null) saveTasks.Add(SaveFile(AqarData.Image2, "photos/AqarImages"));
-                if (AqarData.Image3 != null) saveTasks.Add(SaveFile(AqarData.Image3, "photos/AqarImages"));
-                if (AqarData.Image4 != null) saveTasks.Add(SaveFile(AqarData.Image4, "photos/AqarImages"));
-                if (AqarData.Image5 != null) saveTasks.Add(SaveFile(AqarData.Image5, "photos/AqarImages"));
-                if (AqarData.Image6 != null) saveTasks.Add(SaveFile(AqarData.Image6, "photos/AqarImages"));
-                if (AqarData.Image7 != null) saveTasks.Add(SaveFile(AqarData.Image7, "photos/AqarImages"));
-                if (AqarData.Image8 != null) saveTasks.Add(SaveFile(AqarData.Image8, "photos/AqarImages"));
+                // Process the selected images in parallel, in the order they were picked
+                var saveTasks = selectedImages
+                    .Select(file => SaveFile(file, "photos/AqarImages"))
+                    .ToList();
 
                 // Wait for all file operations to complete
                 var savedImagePathsList = await Task.WhenAll(saveTasks);
@@ -1078,7 +1086,15 @@ namespace Mohandseto.Controllers
                     {
                         await AqarData.VideoFile.CopyToAsync(stream);
                     }
-                }                // Map properties from ViewModel to Entity
+                }
+
+                // Save the location/plot image, kept separate from the gallery and the video
+                if (AqarData.LocationImage != null && AqarData.LocationImage.Length > 0)
+                {
+                    locationImagePath = await SaveFile(AqarData.LocationImage, "photos/AqarLocationImages");
+                }
+
+                // Map properties from ViewModel to Entity
                 data = new Aqar
                 {
                     Type = AqarData.Type,
@@ -1102,6 +1118,7 @@ namespace Mohandseto.Controllers
                     RegionRank = AqarData.RegionRank,
                     PartnerId = AqarData.PartnerId,
                     VideoFile = videoPath, // Save the relative path of the video
+                    LocationImage = locationImagePath,
                     PostDate = DateTime.Now, // Added timestamp
                     Image1 = savedImagePaths[0],
                     Image2 = savedImagePaths[1],
@@ -1116,6 +1133,24 @@ namespace Mohandseto.Controllers
                 // Save Aqar data
                 aqar.Add(data);
                 aqar.Save(); // Changed to async version
+
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.Type == data.Type),
+                    data.Id, Math.Max(1, AqarData.TypeRank),
+                    item => item.TypeRank, (item, rank) => item.TypeRank = rank,
+                    HttpContext.RequestAborted);
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.OfferType == data.OfferType),
+                    data.Id, Math.Max(1, AqarData.TargetRank),
+                    item => item.TargetRank, (item, rank) => item.TargetRank = rank,
+                    HttpContext.RequestAborted);
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.Region == data.Region),
+                    data.Id, Math.Max(1, AqarData.RegionRank),
+                    item => item.RegionRank, (item, rank) => item.RegionRank = rank,
+                    HttpContext.RequestAborted);
+                await context.SaveChangesAsync(HttpContext.RequestAborted);
+
                 await PublishPropertyAsync(data);
 
                 return RedirectToAction("Index", "Dashboard");
@@ -1129,41 +1164,44 @@ namespace Mohandseto.Controllers
                 }
 
                 if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
+                if (!string.IsNullOrEmpty(locationImagePath)) DeleteFile(locationImagePath);
 
                 ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
-                PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
+                await PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
                 return View("AddAqar", AqarData);
             }
         }
 
-        private void PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
+        private async Task PopulateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
+            await ReconcileLocalLookupsFromCrmAsync();
             ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
             ViewBag.types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
             ViewBag.offertype = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
             ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
-            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
-            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+            ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), selectedTarget);
+            ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
         }
 
-        private void PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
+        private async Task PopulateUpdateAqarLookups(int? selectedType = null, int? selectedOfferType = null, int? selectedState = null, int? selectedPartner = null, string? selectedTarget = null, string? selectedRegion = null)
         {
+            await ReconcileLocalLookupsFromCrmAsync();
             ViewBag.Types = new SelectList(types.GetAll(), "Id", "Name", selectedType);
             ViewBag.OfferTypes = new SelectList(offertype.GetAll(), "Id", "Name", selectedOfferType);
             ViewBag.States = new SelectList(state.GetAll(), "Id", "Name", selectedState);
             ViewBag.Parteners = new SelectList(partners.GetAll(), "Id", "CompanyName", selectedPartner);
-            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
-            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+            ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), selectedTarget);
+            ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
         }
 
-        private void PopulateMarketingRequestDropdowns(string? selectedType = null, string? selectedTarget = null, string? selectedRegion = null)
+        private async Task PopulateMarketingRequestDropdowns(string? selectedType = null, string? selectedTarget = null, string? selectedRegion = null)
         {
             ViewBag.Types = new SelectList(types.GetAll().Select(item => item.Name), selectedType);
-            ViewBag.Targets = new SelectList(GetTargetLookupValues(), selectedTarget);
-            ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+            ViewBag.Targets = new SelectList(await GetTargetLookupValuesAsync(), selectedTarget);
+            ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
         }
 
-        private void PopulateCrmRequestDropdowns(
+        private async Task PopulateCrmRequestDropdowns(
             CrmCatalog? catalog,
             string? selectedType = null,
             string? selectedTarget = null,
@@ -1171,7 +1209,7 @@ namespace Mohandseto.Controllers
         {
             if (catalog is null)
             {
-                PopulateMarketingRequestDropdowns(selectedType, selectedTarget, selectedRegion);
+                await PopulateMarketingRequestDropdowns(selectedType, selectedTarget, selectedRegion);
                 return;
             }
 
@@ -1186,7 +1224,7 @@ namespace Mohandseto.Controllers
                 selectedRegion);
         }
 
-        private void PopulateCrmPurchaseLookups(
+        private async Task PopulateCrmPurchaseLookups(
             CrmCatalog? catalog,
             string? selectedType = null,
             string? selectedTarget = null,
@@ -1200,7 +1238,7 @@ namespace Mohandseto.Controllers
                 ViewBag.TypeOfAqars = new SelectList(
                     context.TypesOfAqar.AsNoTracking().Select(item => item.Name).ToList(),
                     selectedType);
-                ViewBag.Regions = new SelectList(GetRegionLookupValues(), selectedRegion);
+                ViewBag.Regions = new SelectList(await GetRegionLookupValuesAsync(), selectedRegion);
                 return;
             }
 
@@ -1239,8 +1277,18 @@ namespace Mohandseto.Controllers
                 return load();
             }) ?? new List<string>();
 
-        private List<string> GetTargetLookupValues() =>
-            GetCachedLookup("lookups:aqar-targets", () =>
+        /// <summary>
+        /// CRM-first: a target/region added from the CRM, the app, or SharedLookups
+        /// shows up here immediately (the catalog service's own short cache is the only
+        /// delay). The local table is a fallback for when the CRM is unreachable, not a
+        /// second source of truth, so it is only consulted when the CRM list is empty.
+        /// </summary>
+        private async Task<List<string>> GetTargetLookupValuesAsync()
+        {
+            var crmNames = await crmCatalogService.GetTargetNamesAsync(HttpContext.RequestAborted);
+            if (crmNames.Count > 0) return crmNames;
+
+            return GetCachedLookup("lookups:aqar-targets", () =>
             {
                 var values = context.AqarTargets
                     .AsNoTracking()
@@ -1259,9 +1307,14 @@ namespace Mohandseto.Controllers
                         .OrderBy(item => item)
                         .ToList();
             });
+        }
 
-        private List<string> GetRegionLookupValues() =>
-            GetCachedLookup("lookups:aqar-regions", () =>
+        private async Task<List<string>> GetRegionLookupValuesAsync()
+        {
+            var crmNames = await crmCatalogService.GetRegionNamesAsync(HttpContext.RequestAborted);
+            if (crmNames.Count > 0) return crmNames;
+
+            return GetCachedLookup("lookups:aqar-regions", () =>
             {
                 var values = context.AqarRegions
                     .AsNoTracking()
@@ -1280,6 +1333,59 @@ namespace Mohandseto.Controllers
                         .OrderBy(item => item)
                         .ToList();
             });
+        }
+
+        /// <summary>
+        /// Type/OfferType/State are local integer foreign keys on Aqar, so their dropdowns
+        /// cannot simply be repointed at CRM-sourced values the way the plain string
+        /// Target/Region fields can — a value with no matching local row would save a
+        /// dangling id. Instead, any CRM name not yet present locally (by name, case-
+        /// insensitive) is added as a new local row, additive-only: existing local rows
+        /// are never renamed or removed, so ids already referenced by properties stay valid.
+        /// </summary>
+        private async Task ReconcileLocalLookupsFromCrmAsync()
+        {
+            ReconcileLocalNames(
+                await crmCatalogService.GetTypeNamesAsync(HttpContext.RequestAborted),
+                types.GetAll().Select(item => item.Name),
+                name => { types.Add(new TypesOfAqar { Name = name }); types.Save(); });
+
+            ReconcileLocalNames(
+                await crmCatalogService.GetTargetNamesAsync(HttpContext.RequestAborted),
+                offertype.GetAll().Select(item => item.Name),
+                name => { offertype.Add(new OfferType { Name = name }); offertype.Save(); });
+
+            ReconcileLocalNames(
+                await crmCatalogService.GetStatusNamesAsync(HttpContext.RequestAborted),
+                state.GetAll().Select(item => item.Name),
+                name => { state.Add(new States { Name = name }); state.Save(); });
+
+            // Partners carry real business data (phone, contract dates) that the CRM's
+            // lookup shape does not have, so a reconciled row is a placeholder stub —
+            // enough to make the new partner selectable immediately, with the real
+            // details to be filled in locally afterward.
+            ReconcileLocalNames(
+                await crmCatalogService.GetPartnerNamesAsync(HttpContext.RequestAborted),
+                partners.GetAll().Select(item => item.Name),
+                name => { partners.Add(new OurParteners { Name = name, CompanyName = name, Phone = 0 }); partners.Save(); });
+        }
+
+        private static void ReconcileLocalNames(
+            IEnumerable<string> crmNames,
+            IEnumerable<string> localNames,
+            Action<string> addLocal)
+        {
+            var existing = new HashSet<string>(
+                localNames.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (var name in crmNames)
+            {
+                var trimmed = name.Trim();
+                if (trimmed.Length == 0 || !existing.Add(trimmed)) continue;
+                addLocal(trimmed);
+            }
+        }
 
         /// <summary>
         /// Offer types that at least one live property uses. One GROUP BY replaces the
@@ -1302,6 +1408,74 @@ namespace Mohandseto.Controllers
                 .Select(group => group.Key)
                 .OrderBy(name => name)
                 .ToList());
+
+        /// <summary>
+        /// Current property count for a rank group (type/target/region), used by the
+        /// Add/Update Aqar forms to size the rank dropdown as the admin picks a
+        /// Type/OfferType/Region. "target" groups by OfferType, matching TargetRank's
+        /// existing meaning (sale vs. rent order) elsewhere in the app.
+        /// </summary>
+        [HttpGet]
+        [Authorize(Roles = "Admin,Moderator")]
+        public async Task<IActionResult> RankGroupSize(string groupKind, string? value, int? excludeId = null)
+        {
+            IQueryable<Aqar> query = groupKind switch
+            {
+                "type" when int.TryParse(value, out var typeId) =>
+                    context.Aqars.Where(item => !item.SoftDelete && item.Type == typeId),
+                "target" when int.TryParse(value, out var offerTypeId) =>
+                    context.Aqars.Where(item => !item.SoftDelete && item.OfferType == offerTypeId),
+                "region" when !string.IsNullOrWhiteSpace(value) =>
+                    context.Aqars.Where(item => !item.SoftDelete && item.Region == value),
+                _ => context.Aqars.Where(item => false)
+            };
+
+            if (excludeId.HasValue)
+            {
+                query = query.Where(item => item.Id != excludeId.Value);
+            }
+
+            int count = await query.AsNoTracking().CountAsync(HttpContext.RequestAborted);
+            return Json(new { count });
+        }
+
+        /// <summary>
+        /// Inserts <paramref name="movedAqarId"/> at <paramref name="requestedRank"/> within
+        /// its group and shifts everyone else to keep ranks contiguous. Mirrors
+        /// DashboardController.ReorderAqarsInGroupAsync; kept separate because the two
+        /// controllers do not share a base class and this one is small enough not to be
+        /// worth a shared service for.
+        /// </summary>
+        private static async Task ReorderAqarsInGroupAsync(
+            IQueryable<Aqar> groupQuery,
+            int movedAqarId,
+            int requestedRank,
+            Func<Aqar, int> getRank,
+            Action<Aqar, int> setRank,
+            CancellationToken cancellationToken)
+        {
+            var fetched = await groupQuery.ToListAsync(cancellationToken);
+            var orderedGroup = fetched
+                .OrderBy(item => getRank(item) <= 0 ? int.MaxValue : getRank(item))
+                .ThenByDescending(item => item.PostDate)
+                .ThenByDescending(item => item.Id)
+                .ToList();
+
+            var movedItem = orderedGroup.FirstOrDefault(item => item.Id == movedAqarId);
+            if (movedItem == null)
+            {
+                return;
+            }
+
+            orderedGroup.Remove(movedItem);
+            int insertIndex = Math.Clamp(requestedRank - 1, 0, orderedGroup.Count);
+            orderedGroup.Insert(insertIndex, movedItem);
+
+            for (int index = 0; index < orderedGroup.Count; index++)
+            {
+                setRank(orderedGroup[index], index + 1);
+            }
+        }
 
         private async Task CleanupFiles(string[] filePaths)
         {
@@ -1657,7 +1831,16 @@ namespace Mohandseto.Controllers
                 if (removed == null) return NotFound();
                 aqar.Delete(AqarId);
                 aqar.Save();
-                await PublishPropertyDeleteAsync(removed);
+                // A soft delete must stay recoverable in Firestore too, not just SQL:
+                // PublishPropertyDeleteAsync hard-deletes the mirrored document, so a
+                // later RestoreAqar would find nothing to match against and create a
+                // brand-new property instead, orphaning every booking, lead and
+                // favourite that pointed at the original. Publishing isVisible=false
+                // instead keeps the same document (matched by webId/noOfAqar) alive but
+                // hidden from the app, website and CRM catalogues, so RestoreAqar's
+                // later upsert updates it back to visible rather than recreating it.
+                removed.SoftDelete = true;
+                await PublishPropertyAsync(removed);
                 return RedirectToAction("AllAqars");
             }
             catch (Exception ex)
@@ -1670,7 +1853,7 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult ConfirmHardDelete(int AqarId)
         {
-            var aqarToDelete = aqar.GetById(AqarId);
+            var aqarToDelete = aqar.GetByIdIncludingDeleted(AqarId);
             if (aqarToDelete == null) return NotFound();
 
             return View("ConfirmHardDelete", aqarToDelete);
@@ -1684,16 +1867,73 @@ namespace Mohandseto.Controllers
         {
             try
             {
-                var removed = aqar.GetById(AqarId);
+                var removed = aqar.GetByIdIncludingDeleted(AqarId);
                 if (removed == null) return NotFound();
                 aqar.HardDelete(AqarId);
                 aqar.Save();
                 await PublishPropertyDeleteAsync(removed);
-                return RedirectToAction("AllAqars");
+                return RedirectToAction(removed.SoftDelete ? "DeletedAqars" : "AllAqars");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error deleting Aqar");
+                return RedirectToAction("Error", "Home");
+            }
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [RequirePermission("properties", "view")]
+        public IActionResult DeletedAqars(int page = 1, int pageSize = 10)
+        {
+            pageSize = Math.Clamp(pageSize, 5, 50);
+
+            var query = context.Aqars
+                .AsNoTracking()
+                .Include(a => a.state)
+                .Include(a => a.offerType)
+                .Include(a => a.TypesOfAqar)
+                .Where(a => a.SoftDelete)
+                .OrderByDescending(a => a.Id);
+
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            if (totalPages == 0) page = 1;
+
+            List<Aqar> deletedAqars = query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalItems = totalItems;
+
+            return View(deletedAqars);
+        }
+
+        [Authorize(Roles = "Admin,Moderator")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequirePermission("properties", "delete")]
+        public async Task<IActionResult> RestoreAqar(int AqarId)
+        {
+            try
+            {
+                var restored = aqar.GetByIdIncludingDeleted(AqarId);
+                if (restored == null) return NotFound();
+                aqar.Restore(AqarId);
+                aqar.Save();
+                restored.SoftDelete = false;
+                await PublishPropertyAsync(restored);
+                TempData["SuccessMessage"] = "تمت استعادة العقار من المحذوفات بنجاح.";
+                return RedirectToAction("DeletedAqars");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error restoring Aqar");
                 return RedirectToAction("Error", "Home");
             }
         }
@@ -1750,7 +1990,7 @@ namespace Mohandseto.Controllers
         //*********************************************************************************
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
-        public IActionResult UpdateAqar(int AqarId)
+        public async Task<IActionResult> UpdateAqar(int AqarId)
         {
             var aqarEntity = aqar.GetById(AqarId);
             if (aqarEntity == null || aqarEntity.SoftDelete)
@@ -1760,7 +2000,7 @@ namespace Mohandseto.Controllers
 
             try
             {
-                PopulateUpdateAqarLookups(aqarEntity.Type, aqarEntity.OfferType, aqarEntity.State, aqarEntity.PartnerId, aqarEntity.Target, aqarEntity.Region);
+                await PopulateUpdateAqarLookups(aqarEntity.Type, aqarEntity.OfferType, aqarEntity.State, aqarEntity.PartnerId, aqarEntity.Target, aqarEntity.Region);
 
                 var viewModel = new UpdateAqarViewModel
                 {
@@ -1774,6 +2014,9 @@ namespace Mohandseto.Controllers
                     NoOfRooms = aqarEntity.NoOfRooms,
                     NOOfBaths = aqarEntity.NOOfBaths,
                     NoOfHalls = aqarEntity.NoOfHalls,
+                    NoOfAqar = aqarEntity.NoOfAqar,
+                    MeterPrice = aqarEntity.MeterPrice,
+                    Benefit = aqarEntity.Benefit,
                     Description = ToEditableText(aqarEntity.Description),
                     State = aqarEntity.State,
                     EndDate = aqarEntity.EndDate,
@@ -1791,7 +2034,8 @@ namespace Mohandseto.Controllers
                     CurrentImage6 = aqarEntity.Image6,
                     CurrentImage7 = aqarEntity.Image7,
                     CurrentImage8 = aqarEntity.Image8,
-                    CurrentVideoFile = aqarEntity.VideoFile
+                    CurrentVideoFile = aqarEntity.VideoFile,
+                    CurrentLocationImage = aqarEntity.LocationImage
                 };
 
                 return View(viewModel);
@@ -1812,10 +2056,11 @@ namespace Mohandseto.Controllers
         {
             string[] savedImagePaths = new string[8];
             string videoPath = null;
+            string locationImagePath = null;
 
             if (!ModelState.IsValid)
             {
-                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
+                await PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
 
@@ -1824,21 +2069,13 @@ namespace Mohandseto.Controllers
 
             try
             {
-                var imageUploads = new (int Index, IFormFile File)[]
-                {
-                    (0, model.Image1),
-                    (1, model.Image2),
-                    (2, model.Image3),
-                    (3, model.Image4),
-                    (4, model.Image5),
-                    (5, model.Image6),
-                    (6, model.Image7),
-                    (7, model.Image8)
-                };
+                var selectedImages = (model.Images ?? new List<IFormFile>())
+                    .Where(file => file != null && file.Length > 0)
+                    .Take(8)
+                    .ToList();
 
-                var saveTasks = imageUploads
-                    .Where(item => item.File != null)
-                    .Select(async item => (item.Index, Path: await SaveFile(item.File, "photos/AqarImages")))
+                var saveTasks = selectedImages
+                    .Select(async (file, index) => (Index: index, Path: await SaveFile(file, "photos/AqarImages")))
                     .ToList();
 
                 foreach (var savedImage in await Task.WhenAll(saveTasks))
@@ -1863,6 +2100,12 @@ namespace Mohandseto.Controllers
                     }
                 }
 
+                // Save the location/plot image, kept separate from the gallery and the video
+                if (model.LocationImage != null && model.LocationImage.Length > 0)
+                {
+                    locationImagePath = await SaveFile(model.LocationImage, "photos/AqarLocationImages");
+                }
+
                 var entity = aqar.GetById(model.Id);
                 if (entity == null)
                 {
@@ -1881,6 +2124,9 @@ namespace Mohandseto.Controllers
                 entity.NoOfRooms = model.NoOfRooms;
                 entity.NOOfBaths = model.NOOfBaths;
                 entity.NoOfHalls = model.NoOfHalls;
+                entity.NoOfAqar = model.NoOfAqar;
+                entity.MeterPrice = model.MeterPrice;
+                entity.Benefit = model.Benefit;
                 entity.Description = model.Description;
                 entity.EndDate = model.EndDate;
                 entity.Price = model.Price;
@@ -1893,6 +2139,10 @@ namespace Mohandseto.Controllers
                 if (!string.IsNullOrEmpty(videoPath))
                 {
                     entity.VideoFile = videoPath;
+                }
+                if (!string.IsNullOrEmpty(locationImagePath))
+                {
+                    entity.LocationImage = locationImagePath;
                 }
                                               // Added timestamp
                 if (!string.IsNullOrEmpty(savedImagePaths[0])) entity.Image1 = savedImagePaths[0];
@@ -1907,6 +2157,24 @@ namespace Mohandseto.Controllers
                 // Save changes
                 aqar.Update(entity);
                 aqar.Save();
+
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
+                    entity.Id, Math.Max(1, model.TypeRank),
+                    item => item.TypeRank, (item, rank) => item.TypeRank = rank,
+                    HttpContext.RequestAborted);
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.OfferType == entity.OfferType),
+                    entity.Id, Math.Max(1, model.TargetRank),
+                    item => item.TargetRank, (item, rank) => item.TargetRank = rank,
+                    HttpContext.RequestAborted);
+                await ReorderAqarsInGroupAsync(
+                    context.Aqars.Where(item => !item.SoftDelete && item.Region == entity.Region),
+                    entity.Id, Math.Max(1, model.RegionRank),
+                    item => item.RegionRank, (item, rank) => item.RegionRank = rank,
+                    HttpContext.RequestAborted);
+                await context.SaveChangesAsync(HttpContext.RequestAborted);
+
                 await PublishPropertyAsync(entity);
 
                 return RedirectToAction("AllAqars");
@@ -1922,8 +2190,9 @@ namespace Mohandseto.Controllers
                 }
 
                 if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
+                if (!string.IsNullOrEmpty(locationImagePath)) DeleteFile(locationImagePath);
 
-                PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
+                await PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
             }
         }
@@ -1970,11 +2239,19 @@ namespace Mohandseto.Controllers
                 videoUrl = string.IsNullOrWhiteSpace(property.VideoFile)
                     ? string.Empty
                     : AbsolutePublicUrl(property.VideoFile),
-                locationImageUrl = string.Empty,
+                locationImageUrl = string.IsNullOrWhiteSpace(property.LocationImage)
+                    ? string.Empty
+                    : AbsolutePublicUrl(property.LocationImage),
                 status = SharedPropertyStatus(stateName),
                 isVisible = !property.SoftDelete,
-                publishToApp = true,
-                publishToWeb = true,
+                // Deliberately NOT publishToApp/publishToWeb: this legacy save path has no
+                // per-channel UI of its own (see UpdateSharedProperty for the one that
+                // does), and used to hardcode both to true on every save here, silently
+                // clobbering a "web only" or "app only" choice made through that screen or
+                // the CRM the moment this old form was used to edit anything else. Omitting
+                // them means the CRM's partial-update schema leaves whatever is already
+                // there untouched; a brand-new property (no existing CRM document to merge
+                // into) still defaults both to true via that schema's own create-path default.
                 isFeatured = property.IsFeatured,
                 featured = property.IsFeatured,
                 sortOrder = Math.Max(0, property.TargetRank),
@@ -2006,6 +2283,7 @@ namespace Mohandseto.Controllers
             var normalized = (value ?? string.Empty).Trim().ToLowerInvariant();
             if (normalized.Contains("sold") || normalized.Contains("مباع") || normalized.Contains("تم البيع")) return "sold";
             if (normalized.Contains("reserved") || normalized.Contains("محجوز") || normalized.Contains("غير متاح")) return "reserved";
+            if (normalized.Contains("hold") || normalized.Contains("تعليق") || normalized.Contains("معلق") || normalized.Contains("توقف")) return "on_hold";
             if (normalized.Contains("hidden") || normalized.Contains("مخفي")) return "hidden";
             return "active";
         }

@@ -45,9 +45,9 @@
                             <p class="sadat-map-description">@(string.IsNullOrWhiteSpace(map.FileName) ? $"خريطة {map.Name} جاهزة للفتح أو التحميل." : map.FileName)</p>
                             <div class="sadat-map-actions">
                                 <a class="sadat-map-btn primary" asp-controller="Home" asp-action="OpenSadatMap"
-                                   asp-route-id="@map.Id" target="_blank" rel="noopener">
+                                   asp-route-id="@map.Id">
                                     <i class="fa fa-eye" aria-hidden="true"></i>
-                                    فتح بالمتصفح
+                                    فتح الخريطة
                                 </a>
                                 <a class="sadat-map-btn secondary" asp-controller="Home" asp-action="DownloadSadatMap"
                                    asp-route-id="@map.Id">

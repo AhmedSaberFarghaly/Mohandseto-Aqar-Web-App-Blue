@@ -181,6 +181,32 @@
                 <input asp-for="NOOfBaths" class="form-control" />
                 <span asp-validation-for="NOOfBaths" class="text-danger"></span>
             </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="NoOfAqar" class="form-label">عدد الوحدات</label>
+                <input asp-for="NoOfAqar" class="form-control" />
+                <span asp-validation-for="NoOfAqar" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="MeterPrice" class="form-label">سعر المتر</label>
+                <input asp-for="MeterPrice" class="form-control" />
+                <span asp-validation-for="MeterPrice" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="PartnerId" class="form-label">الشريك / المطور</label>
+                <select asp-for="PartnerId" class="form-control form-select" asp-items="ViewBag.Parteners as SelectList">
+                    <option value="">-- بدون شريك --</option>
+                </select>
+                <span asp-validation-for="PartnerId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-8 mb-3">
+                <label asp-for="Benefit" class="form-label">ميزة العرض</label>
+                <input asp-for="Benefit" class="form-control" />
+                <span asp-validation-for="Benefit" class="text-danger"></span>
+            </div>
         </div>
 
         <div class="mb-3">
@@ -189,7 +215,7 @@
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        <h5 class="text-primary mb-3">الصور الحالية واستبدالها</h5>
+        <h5 class="text-primary mb-3">الصور الحالية</h5>
         <div class="current-media-grid">
             @foreach (var image in currentImages)
             {
@@ -204,10 +230,14 @@
                     {
                         <div class="text-muted mt-2 mb-2">لا توجد صورة مرفوعة</div>
                     }
-                    <label class="form-label mt-2" for="@image.Field">استبدال @image.Label</label>
-                    <input name="@image.Field" id="@image.Field" class="form-control" type="file" accept="image/*" />
                 </div>
             }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">استبدال/إضافة الصور</label>
+            <input name="Images" class="form-control" type="file" accept="image/*" multiple>
+            <small class="form-text text-muted">اختر صورة أو أكثر دفعة واحدة لتحل محل الصور الحالية بنفس الترتيب بدءًا من الصورة الأولى. الصور غير المستبدلة تبقى كما هي.</small>
         </div>
 
         <div class="mb-3">
@@ -230,6 +260,25 @@
             <span asp-validation-for="VideoFile" class="text-danger"></span>
         </div>
 
+        <div class="mb-3">
+            <label class="form-label">صورة الموقع الحالية (الخريطة/القطعة)</label>
+            @if (!string.IsNullOrWhiteSpace(Model.CurrentLocationImage))
+            {
+                <div class="current-media-card mb-2">
+                    <img src="@MediaUrl(Model.CurrentLocationImage)" alt="صورة الموقع" loading="lazy" decoding="async" />
+                    <small>@System.IO.Path.GetFileName(Model.CurrentLocationImage)</small>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted mb-2">لا توجد صورة موقع مرفوعة</div>
+            }
+            <label asp-for="LocationImage" class="form-label">استبدال صورة الموقع</label>
+            <input asp-for="LocationImage" type="file" class="form-control" accept="image/*" />
+            <small class="form-text text-muted">صورة منفصلة عن صور المعرض والفيديو.</small>
+            <span asp-validation-for="LocationImage" class="text-danger"></span>
+        </div>
+
         <div class="mb-3 form-check">
             <input asp-for="IsFeatured" class="form-check-input" />
             <label asp-for="IsFeatured" class="form-check-label">عقار مميز</label>
@@ -237,17 +286,27 @@
 
         <div class="row">
             <div class="col-md-4 mb-3">
-                <label asp-for="TargetRank" class="form-label">ترتيب البيع/الإيجار</label>
-                <input asp-for="TargetRank" class="form-control" />
+                <label for="TargetRank" class="form-label">ترتيب البيع/الإيجار</label>
+                <select id="TargetRank" name="TargetRank" class="form-control form-select"
+                        data-rank-kind="target" data-rank-source="OfferType" data-rank-exclude-id="@Model.Id"
+                        data-rank-initial="@Model.TargetRank"
+                        data-rank-endpoint="@Url.Action("RankGroupSize", "Aqar")"></select>
             </div>
             <div class="col-md-4 mb-3">
-                <label asp-for="TypeRank" class="form-label">ترتيب النوع</label>
-                <input asp-for="TypeRank" class="form-control" />
+                <label for="TypeRank" class="form-label">ترتيب النوع</label>
+                <select id="TypeRank" name="TypeRank" class="form-control form-select"
+                        data-rank-kind="type" data-rank-source="Type" data-rank-exclude-id="@Model.Id"
+                        data-rank-initial="@Model.TypeRank"
+                        data-rank-endpoint="@Url.Action("RankGroupSize", "Aqar")"></select>
             </div>
             <div class="col-md-4 mb-3">
-                <label asp-for="RegionRank" class="form-label">ترتيب المنطقة</label>
-                <input asp-for="RegionRank" class="form-control" />
+                <label for="RegionRank" class="form-label">ترتيب المنطقة</label>
+                <select id="RegionRank" name="RegionRank" class="form-control form-select"
+                        data-rank-kind="region" data-rank-source="Region" data-rank-exclude-id="@Model.Id"
+                        data-rank-initial="@Model.RegionRank"
+                        data-rank-endpoint="@Url.Action("RankGroupSize", "Aqar")"></select>
             </div>
+            <small class="form-text text-muted">الترتيب بيتحدث تلقائيًا حسب عدد العقارات الموجودة فعلاً في نفس النوع/العرض/المنطقة، واختيار رقم معين بيحجز العقار في المكان ده وبيزحزح الباقي.</small>
         </div>
 
         <div data-upload-progress class="mt-3" hidden>
@@ -269,6 +328,7 @@
 
 @section Scripts {
     <script src="~/Templete/js/upload-progress.js"></script>
+    <script src="~/js/aqar-rank-select.js"></script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

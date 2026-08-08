@@ -398,6 +398,31 @@ namespace Mohandseto.Services
             CancellationToken cancellationToken = default) =>
             PostSubmissionAsync(submission, cancellationToken);
 
+        /// <summary>
+        /// Mirrors a website favorite into Firestore so the CRM's "most favorited"
+        /// reporting (and the app) see it too — previously this only ever wrote to the
+        /// local FavoriteProperties table. Best-effort and silent to the customer: a
+        /// heart-icon click should never surface a CRM connectivity error, so a failure
+        /// is logged and swallowed rather than thrown. The bool return exists for
+        /// callers that do want to know (the integration tests), not for AccountController,
+        /// which intentionally ignores it.
+        /// </summary>
+        public async Task<bool> SetFavoriteAsync(
+            CrmFavoriteSubmission submission,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await PostSubmissionAsync(submission, cancellationToken);
+                return true;
+            }
+            catch (CrmIntegrationException ex)
+            {
+                logger.LogWarning(ex, "Could not mirror favorite to the CRM for property {PropertyId}", submission.PropertyId);
+                return false;
+            }
+        }
+
         private async Task PostSubmissionAsync<T>(
             T submission,
             CancellationToken cancellationToken)
@@ -497,6 +522,47 @@ namespace Mohandseto.Services
                 .Distinct()
                 .ToList();
         }
+
+        /// <summary>
+        /// "Target" here is the same concept as OfferType (بيع/إيجار) — see
+        /// CrmProperty.ToAqar(), which maps the CRM's single "target" value onto both
+        /// the local Target string and the local OfferType.Name.
+        /// </summary>
+        public async Task<List<string>> GetTargetNamesAsync(CancellationToken cancellationToken = default)
+        {
+            var catalog = await GetCatalogAsync(cancellationToken);
+            if (catalog?.Targets == null) return new List<string>();
+            return catalog.Targets
+                .Where(t => !string.IsNullOrWhiteSpace(t.Name))
+                .OrderBy(t => t.Order)
+                .Select(t => t.Name!)
+                .Distinct()
+                .ToList();
+        }
+
+        public async Task<List<string>> GetStatusNamesAsync(CancellationToken cancellationToken = default)
+        {
+            var catalog = await GetCatalogAsync(cancellationToken);
+            if (catalog?.Statuses == null) return new List<string>();
+            return catalog.Statuses
+                .Where(s => !string.IsNullOrWhiteSpace(s.Name))
+                .OrderBy(s => s.Order)
+                .Select(s => s.Name!)
+                .Distinct()
+                .ToList();
+        }
+
+        public async Task<List<string>> GetPartnerNamesAsync(CancellationToken cancellationToken = default)
+        {
+            var catalog = await GetCatalogAsync(cancellationToken);
+            if (catalog?.Partners == null) return new List<string>();
+            return catalog.Partners
+                .Where(p => !string.IsNullOrWhiteSpace(p.Name))
+                .OrderBy(p => p.Order)
+                .Select(p => p.Name!)
+                .Distinct()
+                .ToList();
+        }
     }
 
     public class CrmCatalogEnvelope
@@ -521,6 +587,7 @@ namespace Mohandseto.Services
         [JsonPropertyName("supplies")] public List<CrmSupply>? Supplies { get; set; }
         [JsonPropertyName("maps")] public List<CrmMap>? Maps { get; set; }
         [JsonPropertyName("settings")] public CrmPublicSettings? Settings { get; set; }
+        [JsonPropertyName("experience")] public CrmExperience? Experience { get; set; }
 
         // A catalogue instance is immutable once loaded, so everything derived from it is
         // built once and shared by every request that sees this instance. A refresh produces
@@ -782,6 +849,28 @@ namespace Mohandseto.Services
         [JsonPropertyName("isVisible")] public bool IsVisible { get; set; } = true;
         [JsonPropertyName("publishToApp")] public bool PublishToApp { get; set; } = true;
         [JsonPropertyName("publishToWeb")] public bool PublishToWeb { get; set; } = true;
+        [JsonPropertyName("priceHistory")] public List<CrmSupplyPriceChange>? PriceHistory { get; set; }
+
+        /// <summary>Rate of the latest price move as a percentage of the price before it, for display next to the raw currency change.</summary>
+        public double? LatestChangeRatePercent
+        {
+            get
+            {
+                var basePrice = Price - Change;
+                return basePrice > 0 ? Change / basePrice * 100 : null;
+            }
+        }
+    }
+
+    public class CrmSupplyPriceChange
+    {
+        [JsonPropertyName("oldPrice")] public double OldPrice { get; set; }
+        [JsonPropertyName("newPrice")] public double NewPrice { get; set; }
+        [JsonPropertyName("change")] public double Change { get; set; }
+        [JsonPropertyName("changedAt")] public string? ChangedAt { get; set; }
+        [JsonPropertyName("source")] public string? Source { get; set; }
+
+        public double? RatePercent => OldPrice > 0 ? Change / OldPrice * 100 : null;
     }
 
     public class CrmMap
@@ -825,6 +914,59 @@ namespace Mohandseto.Services
         [JsonPropertyName("homePropertyColumns")] public int HomePropertyColumns { get; set; } = 2;
         [JsonPropertyName("homeSectionOrder")] public List<string> HomeSectionOrder { get; set; } =
             new() { "main-slider", "side-slider", "categories", "featured", "offers", "supplies", "maps" };
+    }
+
+    /// <summary>
+    /// Channel-specific page composition calculated by the CRM. Property ids are
+    /// already filtered and sorted there, so the website only has to render them.
+    /// </summary>
+    public class CrmExperience
+    {
+        [JsonPropertyName("version")] public int Version { get; set; } = 1;
+        [JsonPropertyName("channel")] public string Channel { get; set; } = "web";
+        [JsonPropertyName("footer")] public CrmExperienceFooter Footer { get; set; } = new();
+        [JsonPropertyName("pages")] public CrmExperiencePages Pages { get; set; } = new();
+    }
+
+    public class CrmExperienceFooter
+    {
+        [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+        [JsonPropertyName("style")] public string Style { get; set; } = "full";
+        [JsonPropertyName("showContact")] public bool ShowContact { get; set; } = true;
+        [JsonPropertyName("showSocial")] public bool ShowSocial { get; set; } = true;
+        [JsonPropertyName("showNewsletter")] public bool ShowNewsletter { get; set; }
+    }
+
+    public class CrmExperiencePages
+    {
+        [JsonPropertyName("home")] public CrmExperiencePage Home { get; set; } = new();
+        [JsonPropertyName("properties")] public CrmExperiencePage Properties { get; set; } = new();
+        [JsonPropertyName("supplies")] public CrmExperiencePage Supplies { get; set; } = new();
+    }
+
+    public class CrmExperiencePage
+    {
+        [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+        [JsonPropertyName("sections")] public List<CrmExperienceSection> Sections { get; set; } = new();
+
+        public CrmExperienceSection? Find(string id, string? kind = null) =>
+            Sections.FirstOrDefault(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase))
+            ?? (kind is null ? null : Sections.FirstOrDefault(item => string.Equals(item.Kind, kind, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    public class CrmExperienceSection
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+        [JsonPropertyName("kind")] public string Kind { get; set; } = string.Empty;
+        [JsonPropertyName("title")] public string Title { get; set; } = string.Empty;
+        [JsonPropertyName("subtitle")] public string Subtitle { get; set; } = string.Empty;
+        [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
+        [JsonPropertyName("showTitle")] public bool ShowTitle { get; set; } = true;
+        [JsonPropertyName("style")] public string Style { get; set; } = "cards";
+        [JsonPropertyName("columns")] public int Columns { get; set; } = 2;
+        [JsonPropertyName("maxItems")] public int MaxItems { get; set; } = 10;
+        [JsonPropertyName("accentColor")] public string AccentColor { get; set; } = "#1e56a0";
+        [JsonPropertyName("resolvedPropertyIds")] public List<string> ResolvedPropertyIds { get; set; } = new();
     }
 
     public class CrmMarketingSubmission
@@ -872,6 +1014,17 @@ namespace Mohandseto.Services
         public string PropertyId { get; set; } = string.Empty;
         public string BookingDateTime { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
+    }
+
+    public class CrmFavoriteSubmission
+    {
+        public string Kind { get; set; } = "favorite";
+        public string UserId { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string UserPhone { get; set; } = string.Empty;
+        public string UserEmail { get; set; } = string.Empty;
+        public string PropertyId { get; set; } = string.Empty;
+        public bool IsFavorite { get; set; }
     }
 
     public class CrmInterestSubmission

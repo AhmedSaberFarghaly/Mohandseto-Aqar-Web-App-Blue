@@ -32,7 +32,7 @@
     Func<string, bool> isDashboardAction = action => isRoute("Dashboard", action);
 
     var propertiesOpen = string.Equals(currentController, "Aqar", StringComparison.OrdinalIgnoreCase)
-        && new[] { "AddAqar", "AllAqars", "UpdateAqar", "ConfirmDelete", "ConfirmHardDelete" }
+        && new[] { "AddAqar", "AllAqars", "UpdateAqar", "ConfirmDelete", "ConfirmHardDelete", "DeletedAqars" }
             .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
     var lookupsOpen = isDashboardAction("navigation") || isDashboardAction("SharedLookups")
         || new[] { "AddType", "UpdateType", "AddState", "UpdateState", "AddOfferType", "UpdateOfferType" }
@@ -41,11 +41,12 @@
         .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
     var reportsOpen = new[] { "Statistics", "StatisticsReport", "ExportStatisticsCsv" }
         .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
-    var networkOpen = new[] { "AddOwners", "AllOwners", "UpdateOwner", "AddPartener", "AllParteners", "UpdatePartener" }
+    var networkOpen = new[] { "AddOwners", "AllOwners", "UpdateOwner" }
         .Contains(currentAction, StringComparer.OrdinalIgnoreCase);
     var usersOpen = isDashboardAction("UserPermissions")
         || (string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
             && new[] { "AddAdmin", "AddRole" }.Contains(currentAction, StringComparer.OrdinalIgnoreCase));
+    var contentOpen = isDashboardAction("SharedContentHub");
 
     var dashboardPageTitle = ViewData["Title"]?.ToString();
     if (string.IsNullOrWhiteSpace(dashboardPageTitle))
@@ -54,14 +55,12 @@
         {
             "Index" => "نظرة عامة",
             "navigation" => "القوائم والمناطق",
-            "AdSlides" => "سلايدر الصفحة الرئيسية",
             "AllPurchaseRequests" => "طلبات الشراء",
             "AllMarketingRequest" => "طلبات التسويق",
             "AllFeedBacks" => "طلبات التواصل",
             "Statistics" => "الإحصائيات والتقارير",
             "UserPermissions" => "صلاحيات المستخدمين",
             "AllOwners" => "المؤسسون",
-            "AllParteners" => "الشركاء",
             _ => "مركز الإدارة"
         };
     }
@@ -128,6 +127,7 @@
                     <div class="dash-nav-submenu">
                         <a class="@(isRoute("Aqar", "AddAqar") ? "active" : "")" asp-controller="Aqar" asp-action="AddAqar">إضافة عقار جديد</a>
                         <a class="@(isRoute("Aqar", "AllAqars") ? "active" : "")" asp-controller="Aqar" asp-action="AllAqars">إدارة وترتيب العقارات</a>
+                        <a class="@(isRoute("Aqar", "DeletedAqars") ? "active" : "")" asp-controller="Aqar" asp-action="DeletedAqars">العقارات المحذوفة (درافت)</a>
                         <a asp-controller="Aqar" asp-action="AqarSell">معاينة شاشة العقارات</a>
                     </div>
                 </details>
@@ -144,19 +144,26 @@
                         <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="targets">أهداف العقارات</a>
                         <a asp-controller="Dashboard" asp-action="navigation" asp-fragment="offers">أنواع العروض</a>
                         <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="regions">المناطق</a>
+                        <a asp-controller="Dashboard" asp-action="SharedLookups" asp-fragment="partners">الشركاء والملاك</a>
                         <a asp-controller="Dashboard" asp-action="navigation" asp-fragment="sadat-maps">خرائط السادات</a>
                     </div>
                 </details>
 
-                <a class="dash-nav-link @(isDashboardAction("SharedContentHub") ? "active" : "")" asp-controller="Dashboard" asp-action="SharedContentHub">
-                    <span class="dash-nav-icon"><i class="fas fa-cloud"></i></span>
-                    <span class="dash-nav-text">المحتوى المشترك</span>
-                </a>
-
-                <a class="dash-nav-link @(isDashboardAction("AdSlides") ? "active" : "")" asp-controller="Dashboard" asp-action="AdSlides">
-                    <span class="dash-nav-icon"><i class="fas fa-images"></i></span>
-                    <span class="dash-nav-text">سلايدر الرئيسية</span>
-                </a>
+                <details class="dash-nav-group" @(contentOpen ? "open" : null)>
+                    <summary>
+                        <span class="dash-nav-icon"><i class="fas fa-cloud"></i></span>
+                        <span class="dash-nav-text">المحتوى المشترك</span>
+                        <i class="fas fa-chevron-down dash-nav-caret"></i>
+                    </summary>
+                    <div class="dash-nav-submenu">
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="settings">إعدادات الرئيسية</a>
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="broadcasts">الإعلانات الجماعية</a>
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="slides">السلايدر</a>
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="offers">العروض</a>
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="maps">الخرائط</a>
+                        <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="supplies">التوريدات والأسعار</a>
+                    </div>
+                </details>
 
                 <div class="dash-nav-label">الطلبات والمتابعة</div>
                 <details class="dash-nav-group" @(requestsOpen ? "open" : null)>
@@ -189,14 +196,12 @@
                 <details class="dash-nav-group" @(networkOpen ? "open" : null)>
                     <summary>
                         <span class="dash-nav-icon"><i class="fas fa-handshake"></i></span>
-                        <span class="dash-nav-text">الفريق والشركاء</span>
+                        <span class="dash-nav-text">المؤسسون</span>
                         <i class="fas fa-chevron-down dash-nav-caret"></i>
                     </summary>
                     <div class="dash-nav-submenu">
                         <a class="@(isDashboardAction("AllOwners") ? "active" : "")" asp-controller="Dashboard" asp-action="AllOwners">إدارة المؤسسين</a>
                         <a class="@(isDashboardAction("AddOwners") ? "active" : "")" asp-controller="Dashboard" asp-action="AddOwners">إضافة مؤسس</a>
-                        <a class="@(isDashboardAction("AllParteners") ? "active" : "")" asp-controller="Dashboard" asp-action="AllParteners">إدارة الشركاء</a>
-                        <a class="@(isDashboardAction("AddPartener") ? "active" : "")" asp-controller="Dashboard" asp-action="AddPartener">إضافة شريك</a>
                     </div>
                 </details>
 
@@ -253,6 +258,12 @@
             </header>
 
             <main class="dash-content">
+                @if (TempData["CrmMirrorWarning"] is string crmMirrorWarning)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-triangle-exclamation"></i> @crmMirrorWarning
+                    </div>
+                }
                 @RenderBody()
             </main>
 

@@ -1,7 +1,54 @@
+@using Mohandseto.Services
 @model Mohandseto.ViewModel.SharedContentHubViewModel
 @{
     Layout = "_DashboardLayout";
     ViewData["Title"] = "المحتوى المشترك";
+
+    var supplyCategoryNames = Model.Categories
+        .Where(item => !string.IsNullOrWhiteSpace(item.Id))
+        .ToDictionary(item => item.Id!, item => item.Name ?? item.Id!);
+    var supplyUnitNames = Model.Units
+        .Where(item => !string.IsNullOrWhiteSpace(item.Id))
+        .ToDictionary(item => item.Id!, item => item.Name ?? item.Id!);
+
+    string SupplyCategoryName(CrmSupply item) =>
+        !string.IsNullOrWhiteSpace(item.Category) && supplyCategoryNames.TryGetValue(item.Category, out var name)
+            ? name : "بدون فئة";
+    string SupplyUnitName(CrmSupply item) =>
+        !string.IsNullOrWhiteSpace(item.Unit) && supplyUnitNames.TryGetValue(item.Unit, out var name)
+            ? name : "غير محددة";
+}
+
+@functions {
+    private static string FormatSupplyDate(string? changedAt)
+    {
+        if (string.IsNullOrWhiteSpace(changedAt)) return "";
+        return DateTime.TryParse(changedAt, out var parsed) ? parsed.ToString("dd MMM yyyy") : changedAt;
+    }
+
+    private static string SupplyPriceSourceLabel(string? source) => source switch
+    {
+        "created" => "أول تسجيل",
+        "manage_supplies_price" or "manage_prices" => "تحديث سعر",
+        _ => string.IsNullOrWhiteSpace(source) ? "تعديل" : source
+    };
+
+    private static string SupplyRateCss(double? value) =>
+        value is > 0 ? "up" : value is < 0 ? "down" : "stable";
+
+    private static string SupplyRateText(double? value) =>
+        value is null ? "" : $"{(value > 0 ? "+" : "")}{value.Value.ToString("0.#")}%";
+}
+
+@section DashboardStyles {
+    <link rel="stylesheet" href="~/css/supplies-admin.css" asp-append-version="true">
+    <style>
+        .broadcast-web-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.broadcast-web-card{border:1px solid #e4e8ef;border-radius:12px;padding:12px;background:#fff}.broadcast-web-card h5{margin:0 0 5px}.broadcast-web-card p{font-size:13px;color:#596579}.broadcast-web-media{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.broadcast-web-media img,.broadcast-web-media video{width:100%;height:82px;object-fit:cover;border-radius:8px;background:#eef1f5}.broadcast-file-note{font-size:12px;color:#6b7280}.broadcast-web-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#6b7280;margin-top:8px}@@media(max-width:900px){.broadcast-web-grid{grid-template-columns:1fr 1fr}}@@media(max-width:600px){.broadcast-web-grid{grid-template-columns:1fr}}
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/shared-content-reorder.js" asp-append-version="true"></script>
 }
 
 <div class="page-inner">
@@ -50,63 +97,159 @@
         </div>
     </div>
 
+    <div class="card shadow-sm mb-4" id="broadcasts">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">الإعلانات الجماعية المشتركة</h4>
+            <span class="badge bg-secondary">@Model.Broadcasts.Count</span>
+        </div>
+        <div class="card-body">
+            <form asp-action="SaveSharedBroadcast" method="post" enctype="multipart/form-data" class="row g-3 mb-4">
+                <div class="col-md-4"><label class="form-label">عنوان الإعلان</label><input name="title" maxlength="120" class="form-control" required /></div>
+                <div class="col-md-3"><label class="form-label">الفئة المستهدفة</label><select name="targetAudience" class="form-select"><option value="all">الجميع</option><option value="users">العملاء</option><option value="admins">المديرون</option><option value="direct_user">عميل محدد</option></select></div>
+                <div class="col-md-3"><label class="form-label">معرّف العميل (للمحدد)</label><input name="recipientUserId" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label">رابط داخلي</label><input name="route" class="form-control" placeholder="/properties/123" dir="ltr" /></div>
+                <div class="col-12"><label class="form-label">نص الإعلان</label><textarea name="body" maxlength="500" rows="3" class="form-control" required></textarea></div>
+                <div class="col-12"><label class="form-label">الصور والفيديوهات</label><input name="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple class="form-control" /><div class="broadcast-file-note mt-1">يمكن اختيار حتى 20 صورة وفيديو معًا، بحد رفع مباشر 8MB لكل ملف.</div></div>
+                <div class="col-12"><button class="btn btn-primary" type="submit"><i class="fa fa-paper-plane"></i> إرسال الإعلان للجميع</button></div>
+            </form>
+
+            @if (!Model.Broadcasts.Any())
+            {
+                <div class="text-muted text-center p-4">لا توجد إعلانات جماعية بعد.</div>
+            }
+            else
+            {
+                <div class="broadcast-web-grid">
+                    @foreach (var item in Model.Broadcasts)
+                    {
+                        <article class="broadcast-web-card">
+                            <h5>@item.Title</h5><p>@item.Body</p>
+                            @if (item.Media.Any())
+                            {
+                                <div class="broadcast-web-media">
+                                    @foreach (var media in item.Media.Take(6))
+                                    {
+                                        if (media.Type == "video") { <video src="@media.Url" controls preload="metadata"></video> }
+                                        else { <img src="@media.Url" alt="@media.Name" loading="lazy" /> }
+                                    }
+                                </div>
+                            }
+                            <div class="broadcast-web-meta"><span>@item.TargetAudience · @item.Media.Count ملف</span><span>@item.CreatedAt</span></div>
+                            <form asp-action="DeleteSharedBroadcast" method="post" class="mt-2" onsubmit="return confirm('حذف الإعلان من المصدر المشترك؟');"><input type="hidden" name="sharedId" value="@item.Id" /><button class="btn btn-outline-danger btn-sm">حذف</button></form>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
     @foreach (var mediaGroup in new[] {
         new { Resource = "slides", Label = "السلايدر", Items = Model.Slides },
         new { Resource = "offers", Label = "العروض", Items = Model.Offers }
     })
     {
+        var orderedMedia = mediaGroup.Items.OrderBy(entry => entry.Order).ToList();
         <div class="card shadow-sm mb-4" id="@mediaGroup.Resource">
-            <div class="card-header"><h4 class="card-title mb-0">@mediaGroup.Label</h4></div>
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h4 class="card-title mb-0">@mediaGroup.Label</h4>
+                <span class="badge bg-secondary">@orderedMedia.Count</span>
+            </div>
             <div class="card-body">
-                <form asp-action="SaveSharedSlide" method="post" class="row g-2 mb-3">
-                    <input type="hidden" name="resource" value="@mediaGroup.Resource" />
-                    <div class="col-md-3"><input name="title" class="form-control" placeholder="العنوان" required /></div>
-                    <div class="col-md-4"><input name="imageUrl" class="form-control" placeholder="رابط الصورة الكامل" dir="ltr" /></div>
-                    <div class="col-md-2"><input name="order" type="number" min="0" value="0" class="form-control" /></div>
-                    <input type="hidden" name="isActive" value="true" /><input type="hidden" name="publishToApp" value="true" /><input type="hidden" name="publishToWeb" value="true" />
-                    <div class="col-md-3"><button class="btn btn-primary w-100">إضافة</button></div>
-                </form>
-                <div class="table-responsive">
-                    <table class="table table-bordered align-middle">
-                        <thead><tr><th>العنوان والصورة</th><th>النشر والترتيب</th><th>حذف</th></tr></thead>
-                        <tbody>
-                            @foreach (var item in mediaGroup.Items)
-                            {
-                                <tr>
-                                    <td>
-                                        <form asp-action="SaveSharedSlide" method="post" class="row g-2">
+                <details class="supply-add-panel mb-4">
+                    <summary class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> إضافة إلى @mediaGroup.Label
+                    </summary>
+                    <form asp-action="SaveSharedSlide" method="post" enctype="multipart/form-data" class="row g-2 mt-3">
+                        <input type="hidden" name="resource" value="@mediaGroup.Resource" />
+                        <div class="col-md-5"><label class="form-label small">العنوان</label><input name="title" class="form-control form-control-sm" placeholder="العنوان" required /></div>
+                        <div class="col-md-4"><label class="form-label small">اختر صورة</label><input name="imageFile" type="file" accept="image/*" class="form-control form-control-sm" required /></div>
+                        <div class="col-md-3"><label class="form-label small">الترتيب</label><input name="order" type="number" min="0" value="@(orderedMedia.Count + 1)" class="form-control form-control-sm" /></div>
+                        <input type="hidden" name="isActive" value="true" /><input type="hidden" name="publishToApp" value="true" /><input type="hidden" name="publishToWeb" value="true" />
+                        <div class="col-12"><button class="btn btn-primary btn-sm">إضافة</button></div>
+                    </form>
+                </details>
+
+                @if (!orderedMedia.Any())
+                {
+                    <div class="text-muted text-center p-4">لا توجد عناصر مضافة بعد</div>
+                }
+                else
+                {
+                    <div class="supply-admin-grid slide-admin-grid" data-reorder-resource="@mediaGroup.Resource">
+                        @foreach (var item in orderedMedia)
+                        {
+                            var position = orderedMedia.IndexOf(item) + 1;
+                            <article class="slide-admin-card" draggable="true" data-shared-id="@item.Id">
+                                <div class="slide-admin-media">
+                                    <span class="slide-admin-drag-handle" title="اسحب لإعادة الترتيب"><i class="fas fa-grip-vertical"></i></span>
+                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Title" loading="lazy" decoding="async" />
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-image" aria-hidden="true"></i>
+                                    }
+                                    <span class="slide-admin-position">#@position</span>
+                                </div>
+                                <div class="supply-admin-info">
+                                    <div class="supply-admin-title-row">
+                                        <h5>@item.Title</h5>
+                                        <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">@(item.IsActive ? "نشط" : "متوقف")</span>
+                                    </div>
+                                    <div class="supply-admin-flags">
+                                        <span class="badge @(item.PublishToApp ? "bg-primary" : "bg-light text-dark")">موبايل</span>
+                                        <span class="badge @(item.PublishToWeb ? "bg-info text-dark" : "bg-light text-dark")">ويب</span>
+                                        @if (mediaGroup.Resource == "slides")
+                                        {
+                                            <span class="badge bg-light text-dark">@(item.Placement == "side" ? "جانبي" : "رئيسي")</span>
+                                        }
+                                    </div>
+
+                                    <details class="supply-admin-edit">
+                                        <summary>تعديل / حذف</summary>
+                                        <form asp-action="SaveSharedSlide" method="post" enctype="multipart/form-data" class="row g-2 mt-2">
                                             <input type="hidden" name="resource" value="@mediaGroup.Resource" /><input type="hidden" name="sharedId" value="@item.Id" />
-                                            <div class="col-12"><input name="title" value="@item.Title" class="form-control form-control-sm" required /></div>
-                                            <div class="col-12"><input name="description" value="@item.Description" class="form-control form-control-sm" placeholder="الوصف" /></div>
-                                            <div class="col-12"><input name="imageUrl" value="@item.ImageUrl" class="form-control form-control-sm" dir="ltr" /></div>
-                                            <div class="col-3"><input name="order" value="@item.Order" min="0" type="number" class="form-control form-control-sm" /></div>
-                                            <div class="col-9 d-flex flex-wrap gap-2 align-items-center">
-                                                <label><input type="checkbox" name="isActive" value="true" checked="@(item.IsActive ? "checked" : null)" /> نشط</label>
-                                                <label><input type="checkbox" name="publishToApp" value="true" checked="@(item.PublishToApp ? "checked" : null)" /> موبايل</label>
-                                                <label><input type="checkbox" name="publishToWeb" value="true" checked="@(item.PublishToWeb ? "checked" : null)" /> ويب</label>
-                                                @if (mediaGroup.Resource == "slides")
-                                                {
-                                                    <select name="placement" class="form-select form-select-sm w-auto">
+                                            <input type="hidden" name="imageUrl" value="@item.ImageUrl" />
+                                            <div class="col-12"><label class="form-label small">العنوان</label><input name="title" value="@item.Title" class="form-control form-control-sm" required /></div>
+                                            <div class="col-12"><label class="form-label small">الوصف</label><input name="description" value="@item.Description" class="form-control form-control-sm" placeholder="الوصف" /></div>
+                                            <div class="col-12"><label class="form-label small">تغيير الصورة (اختياري)</label><input name="imageFile" type="file" accept="image/*" class="form-control form-control-sm" /></div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small">الترتيب</label>
+                                                <select name="order" class="form-select form-select-sm">
+                                                    @for (var option = 1; option <= orderedMedia.Count; option++)
+                                                    {
+                                                        <option value="@option" selected="@(option == position ? "selected" : null)">@option</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            @if (mediaGroup.Resource == "slides")
+                                            {
+                                                <div class="col-md-6">
+                                                    <label class="form-label small">الموضع</label>
+                                                    <select name="placement" class="form-select form-select-sm">
                                                         <option value="main" selected="@(item.Placement != "side" ? "selected" : null)">رئيسي</option>
                                                         <option value="side" selected="@(item.Placement == "side" ? "selected" : null)">جانبي</option>
                                                     </select>
-                                                }
+                                                </div>
+                                            }
+                                            <div class="col-12 d-flex flex-wrap gap-3">
+                                                <label><input type="checkbox" name="isActive" value="true" checked="@(item.IsActive ? "checked" : null)" /> نشط</label>
+                                                <label><input type="checkbox" name="publishToApp" value="true" checked="@(item.PublishToApp ? "checked" : null)" /> موبايل</label>
+                                                <label><input type="checkbox" name="publishToWeb" value="true" checked="@(item.PublishToWeb ? "checked" : null)" /> ويب</label>
                                             </div>
-                                            <div class="col-12"><button class="btn btn-primary btn-sm">حفظ في الجميع</button></div>
+                                            <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">حفظ في الجميع</button></div>
                                         </form>
-                                    </td>
-                                    <td class="text-center">@item.Order</td>
-                                    <td>
-                                        <form asp-action="DeleteSharedContent" method="post" onsubmit="return confirm('حذف من جميع الواجهات؟');">
+                                        <form asp-action="DeleteSharedContent" method="post" class="mt-2" onsubmit="return confirm('حذف من جميع الواجهات؟');">
                                             <input type="hidden" name="resource" value="@mediaGroup.Resource" /><input type="hidden" name="sharedId" value="@item.Id" />
                                             <button class="btn btn-outline-danger btn-sm">حذف</button>
                                         </form>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                    </details>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
             </div>
         </div>
     }
@@ -143,27 +286,135 @@
     </div>
 
     <div class="card shadow-sm" id="supplies">
-        <div class="card-header"><h4 class="card-title mb-0">التوريدات والأسعار</h4></div>
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h4 class="card-title mb-0">التوريدات والأسعار</h4>
+            <span class="badge bg-secondary">@Model.Supplies.Count صنف</span>
+        </div>
         <div class="card-body">
-            <div class="table-responsive"><table class="table table-bordered align-middle"><tbody>
-                @foreach (var item in Model.Supplies)
-                {
-                    <tr><td>
-                        <form asp-action="SaveSharedSupply" method="post" class="row g-2">
-                            <input type="hidden" name="sharedId" value="@item.Id" />
-                            <div class="col-md-2"><input name="name" value="@item.Name" class="form-control form-control-sm" required /></div>
-                            <div class="col-md-2"><select name="category" class="form-select form-select-sm">@foreach (var option in Model.Categories) { <option value="@option.Id" selected="@(option.Id == item.Category ? "selected" : null)">@option.Name</option> }</select></div>
-                            <div class="col-md-2"><select name="unit" class="form-select form-select-sm">@foreach (var option in Model.Units) { <option value="@option.Id" selected="@(option.Id == item.Unit ? "selected" : null)">@option.Name</option> }</select></div>
-                            <div class="col-md-2"><input name="price" value="@item.Price" type="number" min="0" step="0.01" class="form-control form-control-sm" /></div>
-                            <div class="col-md-1"><input name="order" value="@item.Order" type="number" min="0" class="form-control form-control-sm" /></div>
-                            <div class="col-md-3 d-flex flex-wrap gap-2 align-items-center"><label><input type="checkbox" name="isVisible" value="true" checked="@(item.IsVisible ? "checked" : null)" /> ظاهر</label><label><input type="checkbox" name="publishToApp" value="true" checked="@(item.PublishToApp ? "checked" : null)" /> موبايل</label><label><input type="checkbox" name="publishToWeb" value="true" checked="@(item.PublishToWeb ? "checked" : null)" /> ويب</label></div>
-                            <div class="col-md-8"><input name="description" value="@item.Description" class="form-control form-control-sm" placeholder="الوصف" /></div>
-                            <div class="col-md-4"><input name="image" value="@item.Image" class="form-control form-control-sm" placeholder="رابط الصورة" dir="ltr" /></div>
-                            <div class="col-12"><button class="btn btn-primary btn-sm">حفظ السعر للجميع</button></div>
-                        </form>
-                    </td><td><form asp-action="DeleteSharedContent" method="post" onsubmit="return confirm('حذف التوريد من الجميع؟');"><input type="hidden" name="resource" value="supplies" /><input type="hidden" name="sharedId" value="@item.Id" /><button class="btn btn-outline-danger btn-sm">حذف</button></form></td></tr>
-                }
-            </tbody></table></div>
+            <details class="supply-add-panel mb-4">
+                <summary class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> إضافة صنف جديد
+                </summary>
+                <form asp-action="SaveSharedSupply" method="post" class="row g-2 mt-3">
+                    <div class="col-md-3"><label class="form-label small">اسم المنتج</label><input name="name" class="form-control form-control-sm" placeholder="اسم المنتج" required /></div>
+                    <div class="col-md-3"><label class="form-label small">الفئة</label><select name="category" class="form-select form-select-sm" required><option value="">الفئة...</option>@foreach (var option in Model.Categories) { <option value="@option.Id">@option.Name</option> }</select></div>
+                    <div class="col-md-3"><label class="form-label small">الوحدة</label><select name="unit" class="form-select form-select-sm" required><option value="">الوحدة...</option>@foreach (var option in Model.Units) { <option value="@option.Id">@option.Name</option> }</select></div>
+                    <div class="col-md-3"><label class="form-label small">السعر</label><input name="price" type="number" min="0" step="0.01" class="form-control form-control-sm" placeholder="السعر" required /></div>
+                    <div class="col-md-2"><label class="form-label small">الترتيب</label><input name="order" type="number" min="0" value="0" class="form-control form-control-sm" /></div>
+                    <div class="col-md-6 d-flex flex-wrap gap-3 align-items-end pb-1">
+                        <label><input type="checkbox" name="isVisible" value="true" checked /> ظاهر</label>
+                        <label><input type="checkbox" name="publishToApp" value="true" checked /> موبايل</label>
+                        <label><input type="checkbox" name="publishToWeb" value="true" checked /> ويب</label>
+                    </div>
+                    <div class="col-md-8"><label class="form-label small">الوصف</label><input name="description" class="form-control form-control-sm" placeholder="الوصف" /></div>
+                    <div class="col-md-4"><label class="form-label small">رابط الصورة</label><input name="image" class="form-control form-control-sm" placeholder="رابط الصورة" dir="ltr" /></div>
+                    <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">إضافة منتج جديد</button></div>
+                </form>
+            </details>
+
+            @if (!Model.Supplies.Any())
+            {
+                <div class="text-muted text-center p-4">لا توجد أصناف مضافة بعد</div>
+            }
+            else
+            {
+                <div class="supply-admin-grid">
+                    @foreach (var item in Model.Supplies.OrderBy(entry => entry.Order))
+                    {
+                        var history = (item.PriceHistory ?? new List<CrmSupplyPriceChange>())
+                            .OrderByDescending(entry => entry.ChangedAt)
+                            .ToList();
+                        var rateCss = SupplyRateCss(item.LatestChangeRatePercent);
+                        <article class="supply-admin-card">
+                            <div class="supply-admin-media">
+                                @if (!string.IsNullOrWhiteSpace(item.Image))
+                                {
+                                    <img src="@item.Image" alt="@item.Name" loading="lazy" decoding="async" />
+                                }
+                                else
+                                {
+                                    <i class="fa fa-cubes" aria-hidden="true"></i>
+                                }
+                            </div>
+                            <div class="supply-admin-info">
+                                <div class="supply-admin-title-row">
+                                    <h5>@item.Name</h5>
+                                    <span class="badge bg-light text-dark">@SupplyCategoryName(item)</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <p class="text-muted small mb-2">@item.Description</p>
+                                }
+                                <div class="supply-admin-price-row">
+                                    <span class="supply-admin-price">@item.Price.ToString("N0") <small>ج.م / @SupplyUnitName(item)</small></span>
+                                    @if (item.Change != 0)
+                                    {
+                                        <span class="supply-admin-rate @rateCss">
+                                            <i class="fa fa-arrow-@(rateCss == "up" ? "up" : "down")" aria-hidden="true"></i>
+                                            @item.Change.ToString("+#,##0;-#,##0") (@SupplyRateText(item.LatestChangeRatePercent))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="supply-admin-rate stable"><i class="fa fa-minus" aria-hidden="true"></i> ثابت</span>
+                                    }
+                                </div>
+                                <div class="supply-admin-flags">
+                                    <span class="badge @(item.IsVisible ? "bg-success" : "bg-secondary")">@(item.IsVisible ? "ظاهر" : "مخفي")</span>
+                                    <span class="badge @(item.PublishToApp ? "bg-primary" : "bg-light text-dark")">موبايل</span>
+                                    <span class="badge @(item.PublishToWeb ? "bg-info text-dark" : "bg-light text-dark")">ويب</span>
+                                </div>
+
+                                @if (history.Any())
+                                {
+                                    <details class="supply-admin-history">
+                                        <summary>سجل حركة السعر (@history.Count)</summary>
+                                        <ul>
+                                            @foreach (var entry in history)
+                                            {
+                                                var entryCss = SupplyRateCss(entry.RatePercent);
+                                                <li>
+                                                    <span class="supply-history-date">@FormatSupplyDate(entry.ChangedAt)</span>
+                                                    <span class="supply-history-move">@entry.OldPrice.ToString("N0") ← @entry.NewPrice.ToString("N0")</span>
+                                                    <span class="supply-history-change @entryCss">@entry.Change.ToString("+#,##0;-#,##0;0") (@SupplyRateText(entry.RatePercent))</span>
+                                                    <span class="supply-history-source">@SupplyPriceSourceLabel(entry.Source)</span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </details>
+                                }
+
+                                <details class="supply-admin-edit">
+                                    <summary>تعديل / حذف</summary>
+                                    <form asp-action="SaveSharedSupply" method="post" class="row g-2 mt-2">
+                                        <input type="hidden" name="sharedId" value="@item.Id" />
+                                        <div class="col-md-6"><input name="name" value="@item.Name" class="form-control form-control-sm" required /></div>
+                                        <div class="col-md-6"><select name="category" class="form-select form-select-sm">@foreach (var option in Model.Categories) { <option value="@option.Id" selected="@(option.Id == item.Category ? "selected" : null)">@option.Name</option> }</select></div>
+                                        <div class="col-md-6"><select name="unit" class="form-select form-select-sm">@foreach (var option in Model.Units) { <option value="@option.Id" selected="@(option.Id == item.Unit ? "selected" : null)">@option.Name</option> }</select></div>
+                                        <div class="col-md-6"><input name="price" value="@item.Price" type="number" min="0" step="0.01" class="form-control form-control-sm" /></div>
+                                        <div class="col-md-6"><input name="order" value="@item.Order" type="number" min="0" class="form-control form-control-sm" placeholder="الترتيب" /></div>
+                                        <div class="col-12 d-flex flex-wrap gap-3">
+                                            <label><input type="checkbox" name="isVisible" value="true" checked="@(item.IsVisible ? "checked" : null)" /> ظاهر</label>
+                                            <label><input type="checkbox" name="publishToApp" value="true" checked="@(item.PublishToApp ? "checked" : null)" /> موبايل</label>
+                                            <label><input type="checkbox" name="publishToWeb" value="true" checked="@(item.PublishToWeb ? "checked" : null)" /> ويب</label>
+                                        </div>
+                                        <div class="col-12"><input name="description" value="@item.Description" class="form-control form-control-sm" placeholder="الوصف" /></div>
+                                        <div class="col-12"><input name="image" value="@item.Image" class="form-control form-control-sm" placeholder="رابط الصورة" dir="ltr" /></div>
+                                        <div class="col-12 d-flex gap-2">
+                                            <button class="btn btn-primary btn-sm" type="submit">حفظ</button>
+                                        </div>
+                                    </form>
+                                    <form asp-action="DeleteSharedContent" method="post" class="mt-2" onsubmit="return confirm('حذف التوريد من الجميع؟');">
+                                        <input type="hidden" name="resource" value="supplies" />
+                                        <input type="hidden" name="sharedId" value="@item.Id" />
+                                        <button class="btn btn-outline-danger btn-sm">حذف الصنف</button>
+                                    </form>
+                                </details>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
         </div>
     </div>
 </div>

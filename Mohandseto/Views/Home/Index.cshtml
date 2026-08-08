@@ -12,12 +12,37 @@
     var crmSupplies = ViewData["CrmSupplies"] as List<Mohandseto.Services.CrmSupply> ?? new List<Mohandseto.Services.CrmSupply>();
     var crmMaps = ViewData["CrmMaps"] as List<Mohandseto.Services.CrmMap> ?? new List<Mohandseto.Services.CrmMap>();
     var homeSettings = ViewData["CrmSettings"] as Mohandseto.Services.CrmPublicSettings ?? new Mohandseto.Services.CrmPublicSettings();
-    var homeSectionOrder = homeSettings.HomeSectionOrder ?? new List<string>();
+    var homeExperience = (ViewData["CrmExperience"] as Mohandseto.Services.CrmExperience)?.Pages.Home;
+    var homeSectionOrder = homeExperience?.Sections.Select(item => item.Id).ToList() ?? homeSettings.HomeSectionOrder ?? new List<string>();
+    Func<string, string, Mohandseto.Services.CrmExperienceSection?> configuredSection = (id, kind) =>
+        homeExperience?.Find(id, kind);
+    Func<string, string, bool, bool> sectionEnabled = (id, kind, fallback) =>
+        configuredSection(id, kind)?.Enabled ?? fallback;
     Func<string, int> sectionOrder = key =>
     {
         var index = homeSectionOrder.FindIndex(item => string.Equals(item, key, StringComparison.OrdinalIgnoreCase));
         return index >= 0 ? index : 50;
     };
+    var propertyByCatalogId = homeAqars
+        .Where(item => !string.IsNullOrWhiteSpace(item.CatalogId))
+        .GroupBy(item => item.CatalogId!, StringComparer.OrdinalIgnoreCase)
+        .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+    Func<Mohandseto.Services.CrmExperienceSection, List<Mohandseto.Models.Aqar>> sectionProperties = section =>
+        section.ResolvedPropertyIds
+            .Where(propertyByCatalogId.ContainsKey)
+            .Select(id => propertyByCatalogId[id])
+            .Take(Math.Clamp(section.MaxItems, 1, 50))
+            .ToList();
+    var featuredSection = configuredSection("featured", "property-carousel");
+    if (featuredSection is not null && featuredSection.ResolvedPropertyIds.Count > 0)
+    {
+        featuredAqars = sectionProperties(featuredSection);
+    }
+    var customPropertySections = (homeExperience?.Sections ?? new List<Mohandseto.Services.CrmExperienceSection>())
+        .Where(item => item.Enabled
+            && item.Id != "featured"
+            && (item.Kind == "property-carousel" || item.Kind == "property-grid"))
+        .ToList();
     // Desktop always shows three cards; tablet and mobile counts are controlled below.
     const int propertyColumns = 3;
     var firstSliderImage = adSlides.FirstOrDefault()?.ImageUrl ?? "~/Templete/img/slide-1.jpg";
@@ -37,8 +62,14 @@
     };
     var slides = adSlides.Any() ? adSlides : fallbackSlides.ToList();
 }
+@if (homeExperience?.Enabled == false)
+{
+    <section class="section-t8"><div class="container"><div class="alert alert-info text-center">هذه الصفحة غير متاحة حاليًا.</div></div></section>
+}
+else
+{
 <div class="crm-home-sections">
-@if (homeSettings.HomeShowMainSlider)
+@if (sectionEnabled("main-slider", "main-slider", homeSettings.HomeShowMainSlider))
 {
 <div style="order:@sectionOrder("main-slider")">
 <div class="intro intro-carousel">
@@ -76,7 +107,7 @@
 </div>
 }
 <!--/ Carousel end /-->
-@if (homeSettings.HomeShowSideSlider && sideSlides.Any())
+@if (sectionEnabled("side-slider", "side-slider", homeSettings.HomeShowSideSlider) && sideSlides.Any())
 {
     <section class="crm-side-slider" style="order:@sectionOrder("side-slider")">
         <div class="container">
@@ -99,7 +130,7 @@
     </section>
 }
 
-@if (homeSettings.HomeShowCategories && crmPropertyTypes.Any())
+@if (sectionEnabled("categories", "categories", homeSettings.HomeShowCategories) && crmPropertyTypes.Any())
 {
     <section class="section-t8" style="order:@sectionOrder("categories");padding-top:3rem">
         <div class="container">
@@ -146,7 +177,7 @@
     </section>
 }
 
-@if (homeSettings.HomeShowOffers && crmOffers.Any())
+@if (sectionEnabled("offers", "offers", homeSettings.HomeShowOffers) && crmOffers.Any())
 {
     <section class="section-t8" style="order:@sectionOrder("offers");padding-top:3rem">
         <div class="container">
@@ -170,7 +201,7 @@
     </section>
 }
 
-@if (homeSettings.HomeShowSupplies && crmSupplies.Any())
+@if (sectionEnabled("supplies", "supplies-carousel", homeSettings.HomeShowSupplies) && crmSupplies.Any())
 {
     <section class="section-t8" style="order:@sectionOrder("supplies");padding-top:3rem">
         <div class="container">
@@ -194,7 +225,7 @@
     </section>
 }
 
-@if (homeSettings.HomeShowMaps && crmMaps.Any())
+@if (sectionEnabled("maps", "maps", homeSettings.HomeShowMaps) && crmMaps.Any())
 {
     <section class="section-t8" style="order:@sectionOrder("maps");padding-top:3rem">
         <div class="container">
@@ -216,6 +247,8 @@
 <!--/ Services Star /-->
 <!--***********************************************************-->
 <!-- Services Section -->
+@if (sectionEnabled("services", "services", true))
+{
 <section class="home-services-section" style="order:90">
     <div class="container">
         <div class="home-services-heading">
@@ -268,9 +301,10 @@
         </div>
     </div>
 </section>
+}
 <!--/ Services End /-->
 <!--/ Property Star /-->
-@if (homeSettings.HomeShowFeatured && featuredAqars.Any())
+@if (sectionEnabled("featured", "property-carousel", homeSettings.HomeShowFeatured) && featuredAqars.Any())
 {
     <section class="section-property section-t8" style="order:@sectionOrder("featured");padding-top:2rem">
         <div class="container">
@@ -289,7 +323,41 @@
         </div>
     </section>
 }
-<section class="section-property section-t8" style="order:@sectionOrder("properties");padding-top:2rem">
+@foreach (var dynamicSection in customPropertySections)
+{
+    var dynamicProperties = sectionProperties(dynamicSection);
+    if (dynamicProperties.Count == 0) continue;
+    var dynamicColumns = Math.Clamp(dynamicSection.Columns, 1, 4);
+    var dynamicTitle = string.IsNullOrWhiteSpace(dynamicSection.Title) ? "عقارات مختارة" : dynamicSection.Title;
+    <section class="section-property section-t8 crm-dynamic-property-section style-@dynamicSection.Style" style="order:@sectionOrder(dynamicSection.Id);--crm-section-accent:@dynamicSection.AccentColor;--crm-section-columns:@dynamicColumns;padding-top:2rem">
+        <div class="container">
+            <div class="home-property-block">
+                @if (dynamicSection.ShowTitle)
+                {
+                    <div class="title-wrap home-section-title d-flex justify-content-between">
+                        <div class="title-box"><h2 class="title-a">@dynamicTitle</h2>@if (!string.IsNullOrWhiteSpace(dynamicSection.Subtitle)) { <p>@dynamicSection.Subtitle</p> }</div>
+                        <div class="title-link"><a asp-action="Aqarsell" asp-controller="Aqar">عرض الكل</a></div>
+                    </div>
+                }
+                @if (dynamicSection.Style == "grid" || dynamicSection.Kind == "property-grid")
+                {
+                    <div class="crm-dynamic-property-grid">
+                        @foreach (var item in dynamicProperties) { @await Html.PartialAsync("_HomePropertyCard", item) }
+                    </div>
+                }
+                else
+                {
+                    <div class="owl-carousel owl-theme crm-dynamic-property-carousel">
+                        @foreach (var item in dynamicProperties) { @await Html.PartialAsync("_HomePropertyCard", item) }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+@if (sectionEnabled("property-feed", "property-feed", true))
+{
+<section class="section-property section-t8" style="order:@sectionOrder("property-feed");padding-top:2rem">
     <div class="container">
         <div class="home-property-block">
             <div class="title-wrap home-section-title d-flex justify-content-between">
@@ -331,7 +399,9 @@
         </div>
     </div>
 </section>
+}
 </div>
+}
 <!--/ Property End /-->
 @* Founders section removed from the homepage.
 <!--/ Agents Star /-->
@@ -551,7 +621,7 @@
 @section Scripts {
     <script>
         $(function () {
-            $('#property-carousel-all, #property-carousel-sale, #property-carousel-rent, #property-carousel-featured').owlCarousel({
+            $('#property-carousel-all, #property-carousel-sale, #property-carousel-rent, #property-carousel-featured, .crm-dynamic-property-carousel').owlCarousel({
                 loop: true,
                 margin: 18,
                 nav: true,

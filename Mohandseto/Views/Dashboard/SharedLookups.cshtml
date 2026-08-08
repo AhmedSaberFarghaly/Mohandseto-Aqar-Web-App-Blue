@@ -29,6 +29,13 @@
                 <div class="card shadow-sm h-100">
                     <div class="card-header"><h4 class="card-title mb-0">@lookupGroup.Label</h4></div>
                     <div class="card-body">
+                        @if (lookupGroup.Resource is "categories" or "units")
+                        {
+                            <div class="alert alert-info py-2 small">
+                                هذه بس تصنيف/وحدات القياس. إضافة أو تعديل أصناف التوريدات نفسها (الاسم، السعر، الصورة) من
+                                <a asp-controller="Dashboard" asp-action="SharedContentHub" asp-fragment="supplies">شاشة "المحتوى المشترك" — التوريدات والأسعار</a>.
+                            </div>
+                        }
                         <form asp-action="SaveSharedLookup" method="post" class="row g-2 mb-3">
                             <input type="hidden" name="resource" value="@lookupGroup.Resource" />
                             <div class="col-7"><input name="name" class="form-control" placeholder="اسم جديد" required /></div>

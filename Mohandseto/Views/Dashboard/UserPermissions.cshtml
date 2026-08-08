@@ -4,6 +4,8 @@
     Layout = "_DashboardLayout";
     var users = ViewBag.Users;
     var granted = AppPermissions.CountGranted(Model.Permissions);
+    var appUsers = ViewBag.AppUsers as IReadOnlyList<AppUser> ?? Array.Empty<AppUser>();
+    var appUsersWarning = ViewBag.AppUsersWarning as string;
 }
 
 <div class="page-inner">
@@ -51,5 +53,62 @@
                 <span class="text-muted small">@granted من @AppPermissions.TotalPermissions صلاحية</span>
             </div>
         </form>
+    }
+
+    <hr class="my-4" />
+
+    <h4 class="mb-1">مستخدمو التطبيق</h4>
+    <p class="text-muted small mb-3">
+        حسابات تطبيق الموبايل (Firestore) — نظام هوية منفصل عن حسابات الموقع أعلاه، فلا تظهر معه في نفس القائمة.
+        هذه القائمة للعرض فقط؛ تعديل دور أو صلاحيات مستخدم التطبيق يتم من الـ CRM.
+    </p>
+    @if (!string.IsNullOrWhiteSpace(appUsersWarning))
+    {
+        <div class="alert alert-warning py-2">@appUsersWarning</div>
+    }
+    else if (appUsers.Count == 0)
+    {
+        <p class="text-muted">لا يوجد مستخدمو تطبيق حاليًا.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-primary">
+                    <tr class="text-center">
+                        <th>الاسم</th>
+                        <th>الهاتف</th>
+                        <th>البريد</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appUser in appUsers)
+                    {
+                        <tr class="text-center">
+                            <td>@(string.IsNullOrWhiteSpace(appUser.Name) ? "—" : appUser.Name)</td>
+                            <td>@(string.IsNullOrWhiteSpace(appUser.Phone) ? "—" : appUser.Phone)</td>
+                            <td>@(string.IsNullOrWhiteSpace(appUser.Email) ? "—" : appUser.Email)</td>
+                            <td>@appUser.Role</td>
+                            <td>
+                                @if (!appUser.IsActive)
+                                {
+                                    <span class="badge bg-secondary">موقوف</span>
+                                }
+                                else if (appUser.IsPhoneBlocked)
+                                {
+                                    <span class="badge bg-warning text-dark">هاتف محظور</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">نشط</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </div>

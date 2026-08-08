@@ -61,9 +61,12 @@ public class HomeController : Controller
             ViewData["Aqars"] = crmCatalog.ToAqars()
                 .OrderByDescending(item => item.IsFeatured)
                 .ThenBy(item => item.TypeRank)
-                .Take(18)
                 .ToList();
-            ViewData["AdSlides"] = (crmCatalog.Slides ?? new List<CrmSlide>())
+            // A reachable CRM with no main slides yet must not blank out a slider that
+            // still has slides added locally through the dashboard — those only reach
+            // the CRM once its own publish step succeeds, so this keeps them visible in
+            // the meantime instead of the site looking broken.
+            var crmMainSlides = (crmCatalog.Slides ?? new List<CrmSlide>())
                 .Where(slide => slide.Placement != "side")
                 .OrderBy(slide => slide.Order)
                 .Take(8)
@@ -77,6 +80,7 @@ public class HomeController : Controller
                     IsActive = true
                 })
                 .ToList();
+            ViewData["AdSlides"] = crmMainSlides.Count > 0 ? crmMainSlides : GetLocalAdSlides();
             ViewData["SideSlides"] = (crmCatalog.SideSlides ?? crmCatalog.Slides?.Where(slide => slide.Placement == "side").ToList() ?? new List<CrmSlide>())
                 .OrderBy(slide => slide.Order)
                 .Take(8)
@@ -93,10 +97,12 @@ public class HomeController : Controller
             ViewData["CrmSupplies"] = (crmCatalog.Supplies ?? new List<CrmSupply>())
                 .OrderBy(item => item.Order)
                 .ToList();
-            ViewData["CrmMaps"] = (crmCatalog.Maps ?? new List<CrmMap>())
+            var crmMapsList = (crmCatalog.Maps ?? new List<CrmMap>())
                 .OrderBy(item => item.Order)
                 .ToList();
+            ViewData["CrmMaps"] = crmMapsList.Count > 0 ? crmMapsList : GetLocalMapsAsCrmMaps();
             ViewData["CrmSettings"] = crmCatalog.Settings ?? new CrmPublicSettings();
+            ViewData["CrmExperience"] = crmCatalog.Experience;
             ViewBag.CatalogSource = "crm";
             return View();
         }
@@ -120,18 +126,7 @@ public class HomeController : Controller
                     .ToList();
             }) ?? new List<Aqar>();
 
-            ViewData["AdSlides"] = cache.GetOrCreate("home:ad-slides", entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
-
-                return context.AdSlides
-                    .AsNoTracking()
-                    .Where(slide => !slide.SoftDelete && slide.IsActive)
-                    .OrderBy(slide => slide.DisplayOrder)
-                    .ThenByDescending(slide => slide.Id)
-                    .Take(8)
-                    .ToList();
-            }) ?? new List<AdSlide>();
+            ViewData["AdSlides"] = GetLocalAdSlides();
         }
         catch (Exception ex)
         {
@@ -143,6 +138,38 @@ public class HomeController : Controller
 
         return View();
     }
+
+    private List<CrmMap> GetLocalMapsAsCrmMaps() =>
+        context.SadatMaps
+            .AsNoTracking()
+            .Where(item => !item.SoftDelete && item.IsActive)
+            .OrderBy(item => item.DisplayOrder)
+            .ThenBy(item => item.RegionName)
+            .Select(item => new CrmMap
+            {
+                Id = item.Id.ToString(),
+                Name = string.IsNullOrWhiteSpace(item.Title) ? item.RegionName : item.Title,
+                FileName = item.OriginalFileName,
+                FileUrl = item.FilePath,
+                FileSizeBytes = item.FileSize,
+                Order = item.DisplayOrder
+            })
+            .ToList();
+
+    private List<AdSlide> GetLocalAdSlides() =>
+        cache.GetOrCreate("home:ad-slides", entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+
+            return context.AdSlides
+                .AsNoTracking()
+                .Where(slide => !slide.SoftDelete && slide.IsActive)
+                .OrderBy(slide => slide.DisplayOrder)
+                .ThenByDescending(slide => slide.Id)
+                .Take(8)
+                .ToList();
+        }) ?? new List<AdSlide>();
+
     public IActionResult About()
     {
         return View();

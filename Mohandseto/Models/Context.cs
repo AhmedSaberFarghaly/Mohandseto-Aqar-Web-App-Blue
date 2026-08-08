@@ -73,6 +73,12 @@ namespace Mohandseto.Models
             modelBuilder.Entity<Aqar>()
                 .HasIndex(a => new { a.SoftDelete, a.Area });
 
+            modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.Region });
+
+            modelBuilder.Entity<Aqar>()
+                .HasIndex(a => new { a.SoftDelete, a.Target });
+
             modelBuilder.Entity<AqarUser>()
                 .HasIndex(offer => new { offer.AqarId, offer.PriceOffer });
 

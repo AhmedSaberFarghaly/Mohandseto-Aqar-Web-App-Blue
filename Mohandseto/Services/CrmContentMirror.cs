@@ -142,6 +142,53 @@ namespace Mohandseto.Services
             }
         }
 
+        /// <summary>
+        /// Read-only list of mobile app accounts (Firestore's `user` collection), for the
+        /// "صلاحيات المستخدمين" screen to show alongside the website's own AspNetUsers.
+        /// The website uses ASP.NET Identity ids while the app uses Firebase ids, so the
+        /// two account stores were never merged — an app-only account was invisible here.
+        /// One attempt, not three, same reasoning as ProvisionStaffAsync: this runs while
+        /// a page is rendering, so a slow or unreachable CRM should show an empty section
+        /// with a warning rather than hold the whole page up on retries.
+        /// </summary>
+        public async Task<(IReadOnlyList<AppUser> Users, string? Warning)> GetAppUsersAsync(
+            CancellationToken cancellationToken = default)
+        {
+            if (!IsConfigured)
+            {
+                return (Array.Empty<AppUser>(), "قائمة مستخدمي التطبيق غير متاحة: مفتاح التكامل مع الـ CRM غير مضبوط.");
+            }
+
+            try
+            {
+                var client = httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(10);
+
+                using var request = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/api/public/web-users");
+                request.Headers.TryAddWithoutValidation("x-web-integration-key", integrationKey);
+
+                using var response = await client.SendAsync(request, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                    logger.LogWarning(
+                        "Fetching app users from the CRM returned {Status}: {Body}",
+                        (int)response.StatusCode, body);
+                    return (Array.Empty<AppUser>(), "تعذر تحميل مستخدمي التطبيق من الـ CRM.");
+                }
+
+                var payload = await response.Content.ReadFromJsonAsync<AppUsersEnvelope>(JsonOptions, cancellationToken);
+                return ((IReadOnlyList<AppUser>?)payload?.Data ?? Array.Empty<AppUser>(), null);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not fetch app users from the CRM");
+                return (Array.Empty<AppUser>(), "تعذر الاتصال بالـ CRM لتحميل مستخدمي التطبيق.");
+            }
+        }
+
+        private sealed record AppUsersEnvelope(List<AppUser> Data);
+
         private async Task<MirrorResult> SendAsync(
             string resource,
             string operation,
@@ -217,6 +264,16 @@ namespace Mohandseto.Services
             return MirrorResult.Failed(lastException?.Message ?? "CRM is unavailable");
         }
     }
+
+    /// <summary>Mirrors lib/customer-data.ts's normalizeCustomer shape on the CRM.</summary>
+    public sealed record AppUser(
+        string Id,
+        string Name,
+        string Phone,
+        string Email,
+        bool IsActive,
+        bool IsPhoneBlocked,
+        string Role);
 
     public sealed record MirrorResult(bool Succeeded, bool WasSkipped, string? Reason)
     {

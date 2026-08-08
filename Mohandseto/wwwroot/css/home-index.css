@@ -702,6 +702,11 @@
 
 /* Rounded header styles are already applied via Bootstrap classes like .rounded-top */
 .crm-home-sections { display: flex; flex-direction: column; }
+.crm-dynamic-property-section .title-a{border-color:var(--crm-section-accent,#1e56a0)}
+.crm-dynamic-property-grid{display:grid;grid-template-columns:repeat(var(--crm-section-columns,3),minmax(0,1fr));gap:18px}
+.crm-dynamic-property-grid>.carousel-item-b{min-width:0}
+@media(max-width:900px){.crm-dynamic-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.crm-dynamic-property-grid{grid-template-columns:1fr}}
 .crm-home-mini-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
 .crm-home-mini-card { display:block; overflow:hidden; border:1px solid #dce8f8; border-radius:10px; background:#fff; box-shadow:0 12px 28px rgba(8,42,93,.08); color:#082a5d; transition:transform .18s ease; }
 .crm-home-mini-card:hover { color:#1d6ed0; text-decoration:none; transform:translateY(-2px); }

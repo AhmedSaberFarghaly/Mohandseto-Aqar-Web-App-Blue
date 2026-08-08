@@ -13,6 +13,9 @@
         public int NoOfRooms { get; set; }
         public int NOOfBaths { get; set; }
         public int NoOfHalls { get; set; }
+        public int NoOfAqar { get; set; }
+        public int? MeterPrice { get; set; }
+        public string? Benefit { get; set; }
         public string Description { get; set; }
         public DateTime? EndDate { get; set; }
         public int Price { get; set; }
@@ -21,16 +24,13 @@
         public int TargetRank { get; set; } = 0;
         public int RegionRank { get; set; } = 0;
 
-        // File Uploads - IFormFile only in ViewModel
-        public IFormFile Image1 { get; set; }
-        public IFormFile Image2 { get; set; }
-        public IFormFile Image3 { get; set; }
-        public IFormFile Image4 { get; set; }
-        public IFormFile Image5 { get; set; }
-        public IFormFile Image6 { get; set; }
-        public IFormFile Image7 { get; set; }
-        public IFormFile Image8 { get; set; }
+        /// <summary>Selected together from one multi-file picker; fills the image slots in order starting from the first, leaving the rest untouched.</summary>
+        public List<IFormFile>? Images { get; set; }
         public IFormFile VideoFile { get; set; }
+
+        /// <summary>Map/plot image, kept separate from the gallery and the video.</summary>
+        public IFormFile? LocationImage { get; set; }
+        public string? CurrentLocationImage { get; set; }
 
         public string? CurrentImage1 { get; set; }
         public string? CurrentImage2 { get; set; }

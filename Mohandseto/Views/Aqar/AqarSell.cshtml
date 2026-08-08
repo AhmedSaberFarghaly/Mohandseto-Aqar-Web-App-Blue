@@ -1,15 +1,27 @@
 @model List<Aqar>
+@inject Mohandseto.Services.CrmCatalogService CrmCatalogService
 @{
     Layout = "_AdvancedLayout";
     var allAqars = ViewBag.AllAqars as List<Aqar> ?? Model ?? new List<Aqar>();
     var saleAqars = ViewBag.SaleAqars as List<Aqar> ?? new List<Aqar>();
     var rentAqars = ViewBag.RentAqars as List<Aqar> ?? new List<Aqar>();
     var regionGroups = ViewBag.RegionSliderGroups as IDictionary<string, List<Aqar>> ?? new Dictionary<string, List<Aqar>>();
+    var propertyExperience = (await CrmCatalogService.GetCatalogAsync(Context.RequestAborted))?.Experience?.Pages.Properties;
+    var filtersSection = propertyExperience?.Find("property-filters", "property-filters");
+    var resultsSection = propertyExperience?.Find("property-results", "property-grid");
+    var showFilters = filtersSection?.Enabled ?? true;
+    var showResults = resultsSection?.Enabled ?? true;
 }
 @section Head {
     <link rel="stylesheet" href="~/css/aqar-sell.css" asp-append-version="true">
 }
 
+@if (propertyExperience?.Enabled == false)
+{
+<section class="intro-single"><div class="container"><div class="empty-properties-state"><h3>صفحة العقارات غير متاحة حاليًا</h3><p>يمكن إعادة تشغيلها من مصمم التطبيق والويب في الـCRM.</p></div></div></section>
+}
+else
+{
 <section class="intro-single">
     <div class="container">
         <div class="row">
@@ -33,6 +45,23 @@
     </div>
 </section>
 
+@if (showFilters)
+{
+<section class="aqar-builder-filters">
+    <div class="container">
+        <form method="get" asp-action="AqarSell" asp-controller="Aqar">
+            <label><span>بحث</span><input type="search" name="search" value="@Context.Request.Query["search"]" placeholder="منطقة، نوع أو وصف..." /></label>
+            <label><span>السعر من</span><input type="number" name="minPrice" value="@Context.Request.Query["minPrice"]" /></label>
+            <label><span>السعر إلى</span><input type="number" name="maxPrice" value="@Context.Request.Query["maxPrice"]" /></label>
+            <label><span>المساحة من</span><input type="number" name="minArea" value="@Context.Request.Query["minArea"]" /></label>
+            <button type="submit"><i class="fa fa-filter" aria-hidden="true"></i> تطبيق الفلتر</button>
+        </form>
+    </div>
+</section>
+}
+
+@if (showResults)
+{
 <section class="aqar-page">
     <div class="container">
         @if (!allAqars.Any())
@@ -107,6 +136,8 @@
         }
     </div>
 </section>
+}
+}
 
 @section Scripts {
     <script>

@@ -32,6 +32,17 @@ namespace Mohandseto.Repository.AqarRepository
                             ToList();
 
         }
+        public List<Aqar> GetAllDeletedAqar()
+        {
+            return context.Aqars.
+                            AsNoTracking().
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
+                            Where(A => A.SoftDelete == true).
+                            ToList();
+
+        }
         public List<Aqar> GetAqartoHome()
         {
             return context.Aqars.
@@ -52,6 +63,14 @@ namespace Mohandseto.Repository.AqarRepository
                             Include(A => A.offerType).
                             Include(A => A.TypesOfAqar).
                             Where(A => A.SoftDelete == false).
+                            FirstOrDefault(A => A.Id == AqarId);
+        }
+        public Aqar GetByIdIncludingDeleted(int AqarId)
+        {
+            return context.Aqars.
+                            Include(A => A.state).
+                            Include(A => A.offerType).
+                            Include(A => A.TypesOfAqar).
                             FirstOrDefault(A => A.Id == AqarId);
         }
         public List<Aqar> GetByArea(int Area)
@@ -99,6 +118,16 @@ namespace Mohandseto.Repository.AqarRepository
             if (orgAqar != null)
             {
                context.Remove(orgAqar);
+            }
+        }
+        public void Restore(int Id)
+        {
+            Aqar orgAqar = context.Aqars.FirstOrDefault(a => a.Id == Id);
+            if (orgAqar != null)
+            {
+                orgAqar.SoftDelete = false;
+
+                context.Update(orgAqar);
             }
         }
         public void Save()

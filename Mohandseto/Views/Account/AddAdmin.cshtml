@@ -73,20 +73,6 @@
                 </div>
             </div>
             <div class="mb-2">
-                <div class="form-group">
-                    <label asp-for="FrontId" class="control-label"></label>
-                    <input asp-for="FrontId" class="form-control" type="file" accept="image/*,.pdf" />
-                    <span asp-validation-for="FrontId" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-2">
-                <div class="form-group">
-                    <label asp-for="BackId" class="control-label"></label>
-                    <input asp-for="BackId" class="form-control" type="file" accept="image/*,.pdf" />
-                    <span asp-validation-for="BackId" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="mb-2">
                 <label class="control-label">Choose Role</label>
                 <select class="form-select" name="RoleName">
                     @foreach (var item in ViewBag.Roles)

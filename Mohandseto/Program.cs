@@ -169,6 +169,8 @@ namespace Mohandseto
             // Publishes this dashboard's content edits back to the CRM, so a change made
             // here reaches the mobile app and the CRM instead of staying in SQL.
             builder.Services.AddScoped<Mohandseto.Services.CrmContentMirror>();
+            builder.Services.AddScoped<Mohandseto.Services.CrmBroadcastService>();
+            builder.Services.AddSingleton<Mohandseto.Services.CrmVisitTrackingService>();
             builder.WebHost.ConfigureKestrel(options =>
                 options.Limits.MaxRequestBodySize = 520 * 1024 * 1024
             );
@@ -256,6 +258,36 @@ namespace Mohandseto
             });
 
             app.UseRouting();
+
+            app.Use(async (context, next) =>
+            {
+                var isNewVisit = Mohandseto.Services.CrmVisitTrackingService.ShouldTrack(context)
+                    && !context.Request.Cookies.ContainsKey(Mohandseto.Services.CrmVisitTrackingService.CookieName);
+                var visitId = isNewVisit ? Guid.NewGuid().ToString("N") : string.Empty;
+                if (isNewVisit)
+                {
+                    context.Response.Cookies.Append(
+                        Mohandseto.Services.CrmVisitTrackingService.CookieName,
+                        visitId,
+                        new CookieOptions
+                        {
+                            HttpOnly = true,
+                            IsEssential = true,
+                            Secure = context.Request.IsHttps,
+                            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+                            MaxAge = TimeSpan.FromMinutes(30)
+                        });
+                }
+
+                await next();
+
+                if (isNewVisit && context.Response.StatusCode is >= 200 and < 400)
+                {
+                    var referrerHost = context.Request.GetTypedHeaders().Referer?.Host ?? string.Empty;
+                    var tracker = context.RequestServices.GetRequiredService<Mohandseto.Services.CrmVisitTrackingService>();
+                    _ = tracker.TrackAsync(visitId, context.Request.Path.Value ?? "/", referrerHost);
+                }
+            });
 
             app.UseRateLimiter();
             app.UseAuthentication();

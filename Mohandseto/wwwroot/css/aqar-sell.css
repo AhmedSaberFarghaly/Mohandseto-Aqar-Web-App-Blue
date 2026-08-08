@@ -309,3 +309,7 @@
         height: 290px;
     }
 }
+.aqar-builder-filters{padding:18px 0 0;background:#f7f9fc}
+.aqar-builder-filters form{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;gap:10px;align-items:end;background:#fff;border:1px solid #e4eaf2;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(20,52,92,.06)}
+.aqar-builder-filters label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;color:#64748b}.aqar-builder-filters input{border:1px solid #dbe3ee;border-radius:9px;padding:9px 10px;min-width:0}.aqar-builder-filters button{border:0;background:#1e56a0;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;white-space:nowrap}
+@media(max-width:900px){.aqar-builder-filters form{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.aqar-builder-filters form{grid-template-columns:1fr}}

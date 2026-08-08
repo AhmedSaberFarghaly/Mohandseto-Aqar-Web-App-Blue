@@ -1,5 +1,4 @@
 @model Aqar
-@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebHostEnvironment
 @{
     var imageUrl = Model.Image1 ?? string.Empty;
     if (string.IsNullOrWhiteSpace(imageUrl))
@@ -15,16 +14,9 @@
         imageUrl = Url.Content("~/" + imageUrl.TrimStart('~', '/'));
     }
 
-    if (!imageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-    {
-        var localImagePath = imageUrl.TrimStart('~', '/').Replace('/', System.IO.Path.DirectorySeparatorChar);
-        var absoluteImagePath = System.IO.Path.Combine(WebHostEnvironment.WebRootPath, localImagePath);
-        if (!System.IO.File.Exists(absoluteImagePath))
-        {
-            imageUrl = Url.Content("~/Templete/img/property-1.jpg");
-        }
-    }
-
+    // Missing files are handled by the onerror fallback on the <img> below instead of a
+    // per-card File.Exists() disk check here, which blocked the request thread once per
+    // card (dozens of times per home page render).
     var region = string.IsNullOrWhiteSpace(Model.Region) ? "المنطقة غير محددة" : Model.Region;
     var offer = string.IsNullOrWhiteSpace(Model.offerType?.Name) ? "عقار" : Model.offerType.Name;
     var displayPrice = Model.MeterPrice.GetValueOrDefault() > 0

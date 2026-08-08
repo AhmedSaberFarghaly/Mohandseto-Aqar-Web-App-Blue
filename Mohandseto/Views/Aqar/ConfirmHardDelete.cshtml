@@ -8,7 +8,7 @@
         <input type="hidden" value="@Model.Id" name="AqarId" />
         <div class="dash-actions">
             <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> حذف نهائي</button>
-            <a asp-action="AllAqars" class="btn btn-secondary">إلغاء</a>
+            <a asp-action="@(Model.SoftDelete ? "DeletedAqars" : "AllAqars")" class="btn btn-secondary">إلغاء</a>
         </div>
     </form>
 </div></div>

@@ -35,17 +35,14 @@ namespace Mohandseto.ViewModel
         public string? Benefit { get; set; }
         public string? Description { get; set; }
 
-        public IFormFile Image1 { get; set; }
-        public IFormFile Image2 { get; set; }
-        public IFormFile Image3 { get; set; }
-        public IFormFile Image4 { get; set; }
-        public IFormFile Image5 { get; set; }
-        public IFormFile? Image6 { get; set; }
-        public IFormFile? Image7 { get; set; }
-        public IFormFile? Image8 { get; set; }
+        /// <summary>Selected together from one multi-file picker; mapped to the 8 image slots in order.</summary>
+        public List<IFormFile>? Images { get; set; }
 
         [DataType(DataType.Upload)]
         public IFormFile VideoFile { get; set; }
+
+        /// <summary>Map/plot image, kept separate from the gallery and the video.</summary>
+        public IFormFile? LocationImage { get; set; }
 
         public string? Record { get; set; }
         public DateTime? PostDate { get; set; } = DateTime.Now;

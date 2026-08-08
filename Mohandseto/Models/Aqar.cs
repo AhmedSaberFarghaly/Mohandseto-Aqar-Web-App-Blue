@@ -29,6 +29,7 @@ namespace Mohandseto.Models
         [DataType(DataType.Upload)]
         //[FileExtensions(Extensions = "mp4,mov,avi", ErrorMessage = "Only video files (.mp4, .mov, .avi) are allowed.")]
         public string VideoFile { get; set; }
+        public string? LocationImage { get; set; }
         public DateTime? PostDate { get; set; }= DateTime.Now;
         public DateTime? EndDate { get; set; }=DateTime.Now.AddDays(10);
         public int Price { get; set; }

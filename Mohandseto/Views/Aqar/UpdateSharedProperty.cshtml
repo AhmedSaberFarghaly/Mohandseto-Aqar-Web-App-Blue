@@ -87,15 +87,17 @@
                 </div>
                 <div class="col-md-3">
                     <label asp-for="Status" class="form-label">الحالة</label>
-                    <select asp-for="Status" class="form-select">
+                    <select asp-for="Status" class="form-select" id="statusSelect" onchange="handleStatusChange(this.value)">
                         <option value="active">متاح</option>
                         <option value="reserved">محجوز</option>
                         <option value="sold">تم البيع</option>
+                        <option value="on_hold">تعليق</option>
                         <option value="hidden">مخفي</option>
                     </select>
+                    <small id="statusHideHint" class="text-muted d-none">حالة "تم البيع"/"تعليق" تخفي العقار تلقائيًا من الويب والتطبيق، استخدم مربع "ظاهر" لإبقائه ظاهرًا رغم ذلك.</small>
                 </div>
                 <div class="col-md-9 d-flex flex-wrap align-items-end gap-4 pb-2">
-                    <label class="form-check"><input asp-for="IsVisible" class="form-check-input" /> ظاهر</label>
+                    <label class="form-check"><input asp-for="IsVisible" class="form-check-input" id="isVisibleInput" /> ظاهر</label>
                     <label class="form-check"><input asp-for="PublishToApp" class="form-check-input" /> نشر في الموبايل</label>
                     <label class="form-check"><input asp-for="PublishToWeb" class="form-check-input" /> نشر في الويب</label>
                     <label class="form-check"><input asp-for="IsFeatured" class="form-check-input" /> عقار مميز</label>
@@ -119,4 +121,16 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        var previousStatus = document.getElementById("statusSelect").value;
+        function hidesByDefault(status) { return status === "sold" || status === "on_hold"; }
+        function handleStatusChange(status) {
+            document.getElementById("statusHideHint").classList.toggle("d-none", !hidesByDefault(status));
+            if (hidesByDefault(status) && !hidesByDefault(previousStatus)) {
+                document.getElementById("isVisibleInput").checked = false;
+            }
+            previousStatus = status;
+        }
+        handleStatusChange(previousStatus);
+    </script>
 }

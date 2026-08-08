@@ -3,7 +3,7 @@
 <div class="card dash-confirm-card"><div class="card-body">
     <div class="dash-confirm-icon"><i class="fas fa-building-circle-xmark"></i></div>
     <h1>نقل العقار إلى المحذوفات؟</h1>
-    <p>سيتم إخفاء العقار رقم <strong>#@Model.Id</strong> من الموقع، ويمكن التعامل معه لاحقاً من السجلات المحذوفة.</p>
+    <p>سيتم إخفاء العقار رقم <strong>#@Model.Id</strong> من الموقع، ويمكن التعامل معه لاحقاً من <a asp-action="DeletedAqars" asp-controller="Aqar">السجلات المحذوفة</a>.</p>
     <form asp-action="Delete" method="post">
         <input type="hidden" value="@Model.Id" name="AqarId" />
         <div class="dash-actions">

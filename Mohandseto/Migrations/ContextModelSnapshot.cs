@@ -344,6 +344,9 @@ namespace Mohandseto.Migrations
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("bit");
 
+                    b.Property<string>("LocationImage")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("MeterPrice")
                         .HasColumnType("int");
 
@@ -373,7 +376,7 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Region")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("RegionRank")
                         .HasColumnType("int");
@@ -386,7 +389,7 @@ namespace Mohandseto.Migrations
 
                     b.Property<string>("Target")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("TargetRank")
                         .HasColumnType("int");
@@ -412,6 +415,10 @@ namespace Mohandseto.Migrations
                     b.HasIndex("Type");
 
                     b.HasIndex("SoftDelete", "Area");
+
+                    b.HasIndex("SoftDelete", "Region");
+
+                    b.HasIndex("SoftDelete", "Target");
 
                     b.HasIndex("SoftDelete", "OfferType", "Type");
 

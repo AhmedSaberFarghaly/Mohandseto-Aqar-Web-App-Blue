@@ -1,0 +1,331 @@
+.supply-add-panel summary {
+    list-style: none;
+    cursor: pointer;
+    width: fit-content;
+}
+
+.supply-add-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.supply-add-panel[open] summary {
+    margin-bottom: 4px;
+}
+
+.supply-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.supply-admin-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e6ebf3;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(15, 45, 90, .06);
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.supply-admin-card:hover {
+    box-shadow: 0 12px 26px rgba(15, 45, 90, .12);
+    transform: translateY(-2px);
+}
+
+.supply-admin-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    background: linear-gradient(155deg, #eef4ff 0%, #f7fafd 100%);
+    color: #9fb2cc;
+    font-size: 2.4rem;
+}
+
+.supply-admin-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.supply-admin-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px 16px;
+}
+
+.supply-admin-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.supply-admin-title-row h5 {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #17233f;
+}
+
+.supply-admin-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f6f9fd;
+}
+
+.supply-admin-price {
+    font-weight: 800;
+    font-size: 1.12rem;
+    color: #17233f;
+}
+
+.supply-admin-price small {
+    font-weight: 600;
+    color: #6b7a99;
+    font-size: .72rem;
+}
+
+.supply-admin-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: .78rem;
+    white-space: nowrap;
+}
+
+.supply-admin-rate.up {
+    background: rgba(22, 163, 74, .12);
+    color: #16a34a;
+}
+
+.supply-admin-rate.down {
+    background: rgba(220, 38, 38, .12);
+    color: #dc2626;
+}
+
+.supply-admin-rate.stable {
+    background: rgba(107, 114, 128, .12);
+    color: #6b7280;
+}
+
+.supply-admin-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.supply-admin-history,
+.supply-admin-edit {
+    border-top: 1px dashed #e2e9f3;
+    padding-top: 8px;
+    margin-top: 2px;
+}
+
+.supply-admin-history summary,
+.supply-admin-edit summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: .84rem;
+    color: #2a6bc1;
+    list-style: none;
+}
+
+.supply-admin-history summary::-webkit-details-marker,
+.supply-admin-edit summary::-webkit-details-marker {
+    display: none;
+}
+
+.supply-admin-history summary::before {
+    content: "\f1da";
+    font-family: "FontAwesome";
+    margin-left: 6px;
+}
+
+.supply-admin-edit summary::before {
+    content: "\f044";
+    font-family: "FontAwesome";
+    margin-left: 6px;
+}
+
+.supply-admin-history ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.supply-admin-history li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+        "date move change"
+        "source source source";
+    align-items: center;
+    gap: 4px 10px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: .78rem;
+}
+
+.supply-history-date {
+    grid-area: date;
+    color: #6b7a99;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.supply-history-move {
+    grid-area: move;
+    color: #17233f;
+    font-weight: 700;
+    direction: ltr;
+    text-align: right;
+}
+
+.supply-history-change {
+    grid-area: change;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.supply-history-change.up { color: #16a34a; }
+.supply-history-change.down { color: #dc2626; }
+.supply-history-change.stable { color: #6b7280; }
+
+.supply-history-source {
+    grid-area: source;
+    color: #94a3b8;
+    font-size: .72rem;
+}
+
+@media (max-width: 575.98px) {
+    .supply-admin-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Slides/offers cards reuse .supply-admin-grid/.supply-admin-info/.supply-admin-edit;
+   only the media area differs (wide slide aspect ratio vs. square product photo). */
+.slide-admin-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e6ebf3;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(15, 45, 90, .06);
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.slide-admin-card:hover {
+    box-shadow: 0 12px 26px rgba(15, 45, 90, .12);
+    transform: translateY(-2px);
+}
+
+.slide-admin-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 8;
+    background: linear-gradient(155deg, #eef4ff 0%, #f7fafd 100%);
+    color: #9fb2cc;
+    font-size: 2rem;
+}
+
+.slide-admin-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slide-admin-position {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(7, 26, 52, .68);
+    color: #fff;
+    font-weight: 800;
+    font-size: .76rem;
+    backdrop-filter: blur(4px);
+}
+
+.slide-admin-grid {
+    position: relative;
+}
+
+.slide-admin-card {
+    cursor: grab;
+}
+
+.slide-admin-drag-handle {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(7, 26, 52, .6);
+    color: #fff;
+    font-size: .82rem;
+    backdrop-filter: blur(4px);
+}
+
+.slide-admin-card.is-dragging {
+    opacity: .45;
+    cursor: grabbing;
+}
+
+.slide-admin-card.is-drop-target {
+    outline: 2px dashed #2a6bc1;
+    outline-offset: 3px;
+}
+
+.slide-admin-reorder-status {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: .82rem;
+    font-weight: 700;
+    color: #16a34a;
+    background: rgba(22, 163, 74, .1);
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: opacity .2s ease;
+}
+
+.slide-admin-reorder-status.is-visible {
+    opacity: 1;
+    height: auto;
+    padding: 6px 12px;
+}
+
+.slide-admin-reorder-status.is-error {
+    color: #dc2626;
+    background: rgba(220, 38, 38, .1);
+}
