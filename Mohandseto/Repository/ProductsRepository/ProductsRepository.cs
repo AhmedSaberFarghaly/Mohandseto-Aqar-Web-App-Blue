@@ -1,44 +1,23 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.ProductsRepository
 {
-    public class ProductsRepository : IProductsRepository
+    public class ProductsRepository : EfLookupRepository<Products>, IProductsRepository
     {
-        private readonly Context context;
+        public ProductsRepository(Context context) : base(context) { }
 
-        public ProductsRepository(Context context)
-        {
-            this.context = context;
-        }
-        public List<Products> GetAll()
-        {
-            return context.Products.AsNoTracking().ToList();
-        }
+        protected override DbSet<Products> Set => context.Products;
+
         public Products GetById(int id)
         {
             return context.Products.FirstOrDefault(p => p.Id == id);
         }
+
         public Products GetByName(string Name)
         {
             return context.Products.FirstOrDefault(p => p.Name == Name);
-        }
-        public void Add(Products Productdata)
-        {
-            context.Products.Add(Productdata);
-        }
-        public void Update(Products Productupdate)
-        {
-            context.Products.Update(Productupdate);
-        }
-        public void Delete(int id)
-        {
-            Products orgProduct = GetById(id);
-            context.Products.Remove(orgProduct);
-        }
-        public void Save()
-        {
-            context.SaveChanges();
         }
     }
 }

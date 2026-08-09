@@ -31,7 +31,7 @@ namespace Mohandseto.Repository.MarketingRepository
         }
         public void Delete(int Id)
         {
-            Marketing marketing = context.Marketing.FirstOrDefault(GetById(Id));
+            Marketing marketing = GetById(Id);
             if (marketing != null)
             {
                 context.Marketing.Remove(marketing);
