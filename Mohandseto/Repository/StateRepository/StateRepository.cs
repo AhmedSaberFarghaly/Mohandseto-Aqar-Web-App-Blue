@@ -1,27 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
-using Mohandseto.Repository.AqarRepository;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.StateRepository
 {
-    public class StateRepository : IStateRepository
+    public class StateRepository : EfLookupRepository<States>, IStateRepository
     {
-        private readonly Context context;
-        private readonly IAqarRepository aqar;
+        public StateRepository(Context context) : base(context) { }
 
-        public StateRepository(Context context,
-                                IAqarRepository aqar)
-        {
-            this.context = context;
-            this.aqar = aqar;
-        }
-
-        public List<States> GetAll()
-        {
-            return context.states
-                .AsNoTracking()
-                .ToList();
-        }
+        protected override DbSet<States> Set => context.states;
 
         public List<Aqar> GetSolid()
         {
@@ -62,30 +49,6 @@ namespace Mohandseto.Repository.StateRepository
                 .OrderByDescending(a => a.EndDate)
                 .Take(8)
                 .ToListAsync();
-        }
-
-        public void Add(States StateName)
-        {
-            context.states.Add(StateName);
-        }
-
-        public void Update(States StateName)
-        {
-            context.Update(StateName);
-        }
-
-        public void Delete(int StateId)
-        {
-            States OrgState = context.states.FirstOrDefault(s => s.Id == StateId);
-            if (OrgState != null)
-            {
-                context.states.Remove(OrgState);
-            }
-        }
-
-        public void Save()
-        {
-            context.SaveChanges();
         }
 
         public int GetAvailableCount()

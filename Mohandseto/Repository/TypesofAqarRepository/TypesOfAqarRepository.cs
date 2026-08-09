@@ -1,39 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
-using System.Linq;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.TypesofAqarRepository
 {
-    public class TypesOfAqarRepository : ITypesOfAqarRepository
+    public class TypesOfAqarRepository : EfLookupRepository<TypesOfAqar>, ITypesOfAqarRepository
     {
-        private readonly Context context;
+        public TypesOfAqarRepository(Context context) : base(context) { }
 
-        public TypesOfAqarRepository(Context context)
-        {
-            this.context = context;
-        }
-        public List<TypesOfAqar> GetAll()
-        {
-
-            return context.TypesOfAqar.AsNoTracking().ToList();
-        }
-        public void Add(TypesOfAqar TypeName)
-        {
-            context.TypesOfAqar.Add(TypeName);
-        }
-        public void Update(TypesOfAqar TypeName)
-        {
-            context.Update(TypeName);
-        }
-        public void Delete(int TypeId)
-        {
-            TypesOfAqar Orgtype = context.TypesOfAqar.FirstOrDefault(t => t.Id == TypeId);
-            context.TypesOfAqar.Remove(Orgtype);
-        }
-        public void Save()
-        {
-            context.SaveChanges();
-        }
+        protected override DbSet<TypesOfAqar> Set => context.TypesOfAqar;
     }
 }
