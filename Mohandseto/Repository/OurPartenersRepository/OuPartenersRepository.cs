@@ -1,45 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.OurPartenersRepository
 {
-    public class OuPartenersRepository:IOuPartenersRepository
+    public class OuPartenersRepository : EfSoftDeleteRepository<OurParteners>, IOuPartenersRepository
     {
-        private readonly Context context;
+        public OuPartenersRepository(Context context) : base(context) { }
 
-        public OuPartenersRepository(Context context)
-        {
-            this.context = context;
-        }
+        protected override DbSet<OurParteners> Set => context.Parteners;
+        protected override Expression<Func<OurParteners, bool>> NotDeleted => partner => !partner.delete;
+        protected override void MarkDeleted(OurParteners entity) => entity.delete = true;
 
-        public List<OurParteners> GetAll()
-        {
-            return context.Parteners.AsNoTracking().Where(p => p.delete == false).ToList();
-        }
         public OurParteners GetById(int Id)
         {
             return context.Parteners.Where(p => p.delete == false).FirstOrDefault(p => p.Id == Id);
-        }
-
-        public void Add(OurParteners OurPartener)
-        {
-            context.Add(OurPartener);
-        }
-        public void Update(OurParteners OurPartener)
-        {
-            context.Update(OurPartener);
-        }
-
-        public void Delete(int id)
-        {
-            OurParteners orgOwner = GetById(id);
-            orgOwner.delete = true;
-
-            context.Update(orgOwner);
-        }
-        public void Save()
-        {
-            context.SaveChanges();
         }
     }
 }

@@ -1,45 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.OwnersRepository
 {
-    public class OwnersRepository:IOwnersRepository
+    public class OwnersRepository : EfSoftDeleteRepository<Owners>, IOwnersRepository
     {
-        private readonly Context context;
+        public OwnersRepository(Context context) : base(context) { }
 
-        public OwnersRepository(Context context)
-        {
-            this.context = context;
-        }
+        protected override DbSet<Owners> Set => context.owners;
+        protected override Expression<Func<Owners, bool>> NotDeleted => owner => !owner.delete;
+        protected override void MarkDeleted(Owners entity) => entity.delete = true;
 
-        public List<Owners> GetAll()
-        {
-            return context.owners.AsNoTracking().Where(o => o.delete == false).ToList();
-        }
         public Owners GetById(int Id)
         {
             return context.owners.Where(o => o.delete == false).FirstOrDefault(o => o.Id == Id);
-        }
-
-        public void Add(Owners owner)
-        {
-            context.Add(owner);
-        }
-        public void Update(Owners owner)
-        {
-            context.Update(owner);
-        }
-
-        public void Delete(int id)
-        {
-            Owners orgOwner = GetById(id);
-            orgOwner.delete = true;
-
-            context.Update(orgOwner);
-        }
-        public void Save()
-        {
-            context.SaveChanges();
         }
     }
 }
