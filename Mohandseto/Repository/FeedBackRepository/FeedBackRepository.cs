@@ -1,41 +1,18 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 using Mohandseto.Models;
+using Mohandseto.Repository;
 
 namespace Mohandseto.Repository.FeedBackRepository
 {
-    public class FeedBackRepository :IFeedBackRepository
+    public class FeedBackRepository : EfLookupRepository<FeedBack>, IFeedBackRepository
     {
-        private readonly Context context;
+        public FeedBackRepository(Context context) : base(context) { }
 
-        public FeedBackRepository(Context context)
-        {
-            this.context = context;
-        }
-        public List<FeedBack> GetAll()
-        {
-            return context.FeedBacks.AsNoTracking().ToList();
-        }
+        protected override DbSet<FeedBack> Set => context.FeedBacks;
+
         public FeedBack GetById(int Id)
         {
             return context.FeedBacks.FirstOrDefault(p => p.Id == Id);
-        }
-
-        public void Add(FeedBack feedback)
-        {
-            context.Add(feedback);
-        }
-
-        public void Delete(int id)
-        {
-            FeedBack feedbackdata = GetById(id);
-
-
-            context.Remove(feedbackdata);
-        }
-        public void Save()
-        {
-            context.SaveChanges();
         }
     }
 }
