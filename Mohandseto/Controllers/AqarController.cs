@@ -1018,7 +1018,6 @@ namespace Mohandseto.Controllers
 
             // Initialize variables
             string[] savedImagePaths = new string[8];
-            bool saveFailed = false;
             Aqar data = new Aqar();
             string videoPath = null;
             string locationImagePath = null;
@@ -1026,34 +1025,11 @@ namespace Mohandseto.Controllers
             try
             {
                 // Process the selected images in parallel, in the order they were picked
-                var saveTasks = selectedImages
-                    .Select(file => SaveFile(file, "photos/AqarImages"))
-                    .ToList();
+                savedImagePaths = await SaveGalleryImagesAsync(AqarData.Images, "photos/AqarImages");
 
-                // Wait for all file operations to complete
-                var savedImagePathsList = await Task.WhenAll(saveTasks);
-
-                // Assign saved image paths to the corresponding fields
-                for (int i = 0; i < savedImagePathsList.Length; i++)
-                {
-                    savedImagePaths[i] = savedImagePathsList[i];
-                }
-
-                // Save video file
                 if (AqarData.VideoFile != null && AqarData.VideoFile.Length > 0)
                 {
-                    ValidateVideoFile(AqarData.VideoFile);
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(AqarData.VideoFile.FileName);
-
-                    videoPath = Path.Combine("uploads/videos", uniqueFileName); // Relative path
-                    //videoPath = Path.Combine("/uploads/videos/", Guid.NewGuid().ToString() + "_" + AqarData.VideoFile.FileName);
-                    var fullPath = Path.Combine(webHostEnvironment.WebRootPath, videoPath);
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)); // Ensure directory exists
-                    using (var stream = new FileStream(fullPath, FileMode.Create))
-                    {
-                        await AqarData.VideoFile.CopyToAsync(stream);
-                    }
+                    videoPath = await SaveVideoFileAsync(AqarData.VideoFile);
                 }
 
                 // Save the location/plot image, kept separate from the gallery and the video
@@ -1102,37 +1078,14 @@ namespace Mohandseto.Controllers
                 aqar.Add(data);
                 await aqar.SaveAsync(HttpContext.RequestAborted);
 
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.Type == data.Type),
-                    data.Id, Math.Max(1, AqarData.TypeRank),
-                    item => item.TypeRank, (item, rank) => item.TypeRank = rank,
-                    HttpContext.RequestAborted);
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.OfferType == data.OfferType),
-                    data.Id, Math.Max(1, AqarData.TargetRank),
-                    item => item.TargetRank, (item, rank) => item.TargetRank = rank,
-                    HttpContext.RequestAborted);
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.Region == data.Region),
-                    data.Id, Math.Max(1, AqarData.RegionRank),
-                    item => item.RegionRank, (item, rank) => item.RegionRank = rank,
-                    HttpContext.RequestAborted);
-                await context.SaveChangesAsync(HttpContext.RequestAborted);
-
-                await PublishPropertyAsync(data);
+                await ReorderAndPublishAsync(data, HttpContext.RequestAborted);
 
                 return RedirectToAction("Index", "Dashboard");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error adding Aqar");
-                foreach (var path in savedImagePaths)
-                {
-                    if (!string.IsNullOrEmpty(path)) DeleteFile(path);
-                }
-
-                if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
-                if (!string.IsNullOrEmpty(locationImagePath)) DeleteFile(locationImagePath);
+                await CleanupFiles(savedImagePaths.Concat(new[] { videoPath, locationImagePath }).ToArray());
 
                 ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
                 await PopulateAqarLookups(AqarData.Type, AqarData.OfferType, AqarData.State, AqarData.PartnerId, AqarData.Target, AqarData.Region);
@@ -1529,6 +1482,65 @@ namespace Mohandseto.Controllers
             {
                 throw new ArgumentException("Video file is too large.");
             }
+        }
+
+        // Add() and UpdateAqar() each saved up to 8 gallery images in parallel into a
+        // fixed-size array, saved an optional video, reordered the property into its
+        // Type/OfferType/Region rank groups, and cleaned up any already-saved files on
+        // failure — the same four blocks, copy-pasted between the two actions. Shared here.
+        private async Task<string[]> SaveGalleryImagesAsync(IEnumerable<IFormFile>? images, string folderPath)
+        {
+            var savedImagePaths = new string[8];
+            var selectedImages = (images ?? Enumerable.Empty<IFormFile>())
+                .Where(file => file != null && file.Length > 0)
+                .Take(8)
+                .ToList();
+
+            var savedImagePathsList = await Task.WhenAll(selectedImages.Select(file => SaveFile(file, folderPath)));
+            for (int i = 0; i < savedImagePathsList.Length; i++)
+            {
+                savedImagePaths[i] = savedImagePathsList[i];
+            }
+
+            return savedImagePaths;
+        }
+
+        private async Task<string> SaveVideoFileAsync(IFormFile videoFile)
+        {
+            ValidateVideoFile(videoFile);
+            string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(videoFile.FileName);
+            string videoPath = Path.Combine("uploads/videos", uniqueFileName);
+            var fullPath = Path.Combine(webHostEnvironment.WebRootPath, videoPath);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+            using (var stream = new FileStream(fullPath, FileMode.Create))
+            {
+                await videoFile.CopyToAsync(stream);
+            }
+
+            return videoPath;
+        }
+
+        private async Task ReorderAndPublishAsync(Aqar entity, CancellationToken cancellationToken)
+        {
+            await ReorderAqarsInGroupAsync(
+                context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
+                entity.Id, Math.Max(1, entity.TypeRank),
+                item => item.TypeRank, (item, rank) => item.TypeRank = rank,
+                cancellationToken);
+            await ReorderAqarsInGroupAsync(
+                context.Aqars.Where(item => !item.SoftDelete && item.OfferType == entity.OfferType),
+                entity.Id, Math.Max(1, entity.TargetRank),
+                item => item.TargetRank, (item, rank) => item.TargetRank = rank,
+                cancellationToken);
+            await ReorderAqarsInGroupAsync(
+                context.Aqars.Where(item => !item.SoftDelete && item.Region == entity.Region),
+                entity.Id, Math.Max(1, entity.RegionRank),
+                item => item.RegionRank, (item, rank) => item.RegionRank = rank,
+                cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+
+            await PublishPropertyAsync(entity);
         }
 
         private void DeleteFile(string filePath)
@@ -2036,40 +2048,13 @@ namespace Mohandseto.Controllers
                 return View(model);
             }
 
-            bool saveFailed = false;
-            Aqar data = new Aqar();
-
             try
             {
-                var selectedImages = (model.Images ?? new List<IFormFile>())
-                    .Where(file => file != null && file.Length > 0)
-                    .Take(8)
-                    .ToList();
+                savedImagePaths = await SaveGalleryImagesAsync(model.Images, "photos/AqarImages");
 
-                var saveTasks = selectedImages
-                    .Select(async (file, index) => (Index: index, Path: await SaveFile(file, "photos/AqarImages")))
-                    .ToList();
-
-                foreach (var savedImage in await Task.WhenAll(saveTasks))
-                {
-                    savedImagePaths[savedImage.Index] = savedImage.Path;
-                }
-
-                // Save video file
                 if (model.VideoFile != null && model.VideoFile.Length > 0)
                 {
-                    ValidateVideoFile(model.VideoFile);
-                    string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(model.VideoFile.FileName);
-
-                    videoPath = Path.Combine("uploads/videos", uniqueFileName); // Relative path
-                                                                                //videoPath = Path.Combine("/uploads/videos/", Guid.NewGuid().ToString() + "_" + AqarData.VideoFile.FileName);
-                    var fullPath = Path.Combine(webHostEnvironment.WebRootPath, videoPath);
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)); // Ensure directory exists
-                    using (var stream = new FileStream(fullPath, FileMode.Create))
-                    {
-                        await model.VideoFile.CopyToAsync(stream);
-                    }
+                    videoPath = await SaveVideoFileAsync(model.VideoFile);
                 }
 
                 // Save the location/plot image, kept separate from the gallery and the video
@@ -2081,6 +2066,7 @@ namespace Mohandseto.Controllers
                 var entity = aqar.GetById(model.Id);
                 if (entity == null)
                 {
+                    await CleanupFiles(savedImagePaths.Concat(new[] { videoPath, locationImagePath }).ToArray());
                     return NotFound("العقار غير موجود.");
                 }
 
@@ -2130,24 +2116,7 @@ namespace Mohandseto.Controllers
                 aqar.Update(entity);
                 await aqar.SaveAsync(HttpContext.RequestAborted);
 
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
-                    entity.Id, Math.Max(1, model.TypeRank),
-                    item => item.TypeRank, (item, rank) => item.TypeRank = rank,
-                    HttpContext.RequestAborted);
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.OfferType == entity.OfferType),
-                    entity.Id, Math.Max(1, model.TargetRank),
-                    item => item.TargetRank, (item, rank) => item.TargetRank = rank,
-                    HttpContext.RequestAborted);
-                await ReorderAqarsInGroupAsync(
-                    context.Aqars.Where(item => !item.SoftDelete && item.Region == entity.Region),
-                    entity.Id, Math.Max(1, model.RegionRank),
-                    item => item.RegionRank, (item, rank) => item.RegionRank = rank,
-                    HttpContext.RequestAborted);
-                await context.SaveChangesAsync(HttpContext.RequestAborted);
-
-                await PublishPropertyAsync(entity);
+                await ReorderAndPublishAsync(entity, HttpContext.RequestAborted);
 
                 return RedirectToAction("AllAqars");
             }
@@ -2156,13 +2125,7 @@ namespace Mohandseto.Controllers
                 logger.LogError(ex, "Error updating Aqar with ID {AqarId}", model.Id);
                 ModelState.AddModelError("", "فشل في تحديث العقار. من فضلك حاول مجددًا.");
 
-                foreach (var path in savedImagePaths)
-                {
-                    if (!string.IsNullOrEmpty(path)) DeleteFile(path);
-                }
-
-                if (!string.IsNullOrEmpty(videoPath)) DeleteFile(videoPath);
-                if (!string.IsNullOrEmpty(locationImagePath)) DeleteFile(locationImagePath);
+                await CleanupFiles(savedImagePaths.Concat(new[] { videoPath, locationImagePath }).ToArray());
 
                 await PopulateUpdateAqarLookups(model.Type, model.OfferType, model.State, model.PartnerId, model.Target, model.Region);
                 return View(model);
