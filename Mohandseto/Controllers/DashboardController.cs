@@ -242,7 +242,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 partners.Add(PartenerData);
-                partners.Save();
+                await partners.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.PartnersCacheKey);
                 await PublishPartnerAsync(PartenerData);
                 return RedirectToAction("AllParteners");
@@ -270,7 +270,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 partners.Update(partenerData);
-                partners.Save();
+                await partners.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.PartnersCacheKey);
                 await PublishPartnerAsync(partenerData);
                 return RedirectToAction("AllParteners");
@@ -294,7 +294,7 @@ namespace Mohandseto.Controllers
             var removed = partners.GetById(PartenerId);
             if (removed == null) return NotFound();
             partners.Delete(PartenerId);
-            partners.Save();
+            await partners.SaveAsync(HttpContext.RequestAborted);
             cache.Remove(AqarController.PartnersCacheKey);
             var result = await crmMirror.DeleteAsync(
                 "partners",
@@ -517,7 +517,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid==true)
             {
                 types.Add(TypeData);
-                types.Save();
+                await types.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.TypesCacheKey);
                 await PublishLookupAsync("types", TypeData.Id, TypeData.Name, 0);
                 return RedirectToAction("navigation");
@@ -540,7 +540,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 types.Update(Typedata);
-                types.Save();
+                await types.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.TypesCacheKey);
                 await PublishLookupAsync("types", Typedata.Id, Typedata.Name, 0);
                 return RedirectToAction("Navigation");
@@ -562,7 +562,7 @@ namespace Mohandseto.Controllers
             // this row was never stamped with a webId.
             var removedName = GetCachedEntities(AqarController.TypesCacheKey, types.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             types.Delete(Id);
-            types.Save();
+            await types.SaveAsync(HttpContext.RequestAborted);
             cache.Remove(AqarController.TypesCacheKey);
             await PublishLookupDeleteAsync("types", Id, removedName);
             return RedirectToAction("Navigation");
@@ -582,7 +582,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 offertype.Add(offerTypeData);
-                offertype.Save();
+                await offertype.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.OfferTypesCacheKey);
                 // "OfferType" here (بيع/إيجار) is the same concept the CRM/app call
                 // "targets" — the same resource key SharedLookups already reads/writes.
@@ -606,7 +606,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 offertype.Update(offerTypeData);
-                offertype.Save();
+                await offertype.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.OfferTypesCacheKey);
                 await PublishLookupAsync("targets", offerTypeData.Id, offerTypeData.Name, 0);
                 return RedirectToAction("Navigation");
@@ -625,7 +625,7 @@ namespace Mohandseto.Controllers
         {
             var removedName = GetCachedEntities(AqarController.OfferTypesCacheKey, offertype.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             offertype.Delete(Id);
-            offertype.Save();
+            await offertype.SaveAsync(HttpContext.RequestAborted);
             cache.Remove(AqarController.OfferTypesCacheKey);
             await PublishLookupDeleteAsync("targets", Id, removedName);
             return RedirectToAction("Navigation");
@@ -645,7 +645,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 states.Add(StateData);
-                states.Save();
+                await states.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.StatesCacheKey);
                 // "State" here is the same concept the CRM/app call "statuses" — the same
                 // resource key the newer SharedLookups screen already reads and writes.
@@ -669,7 +669,7 @@ namespace Mohandseto.Controllers
             if (ModelState.IsValid == true)
             {
                 states.Update(StateData);
-                states.Save();
+                await states.SaveAsync(HttpContext.RequestAborted);
                 cache.Remove(AqarController.StatesCacheKey);
                 await PublishLookupAsync("statuses", StateData.Id, StateData.Name, 0);
                 return RedirectToAction("Navigation");
@@ -688,7 +688,7 @@ namespace Mohandseto.Controllers
         {
             var removedName = GetCachedEntities(AqarController.StatesCacheKey, states.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             states.Delete(Id);
-            states.Save();
+            await states.SaveAsync(HttpContext.RequestAborted);
             cache.Remove(AqarController.StatesCacheKey);
             await PublishLookupDeleteAsync("statuses", Id, removedName);
             return RedirectToAction("Navigation");

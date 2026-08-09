@@ -8,6 +8,7 @@ namespace Mohandseto.Repository.TypesofAqarRepository
         void Delete(int TypeId);
         List<TypesOfAqar> GetAll();
         void Save();
+        Task SaveAsync(CancellationToken cancellationToken = default);
         void Update(TypesOfAqar TypeName);
     }
 }

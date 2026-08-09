@@ -46,5 +46,8 @@ namespace Mohandseto.Repository
         }
 
         public void Save() => context.SaveChanges();
+
+        public Task SaveAsync(CancellationToken cancellationToken = default) =>
+            context.SaveChangesAsync(cancellationToken);
     }
 }

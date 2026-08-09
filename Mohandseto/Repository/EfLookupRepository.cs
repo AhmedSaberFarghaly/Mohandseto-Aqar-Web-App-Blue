@@ -39,5 +39,12 @@ namespace Mohandseto.Repository
         }
 
         public void Save() => context.SaveChanges();
+
+        // Added so already-async admin actions (AddType/UpdateType/DeleteType and their
+        // OfferType/State counterparts) can await the save instead of blocking a
+        // thread-pool thread on it — they already await a CRM publish call right after,
+        // so the method was async either way.
+        public Task SaveAsync(CancellationToken cancellationToken = default) =>
+            context.SaveChangesAsync(cancellationToken);
     }
 }

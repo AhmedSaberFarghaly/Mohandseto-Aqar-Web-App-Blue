@@ -9,6 +9,7 @@ namespace Mohandseto.Repository.OurPartenersRepository
         List<OurParteners> GetAll();
         OurParteners GetById(int Id);
         void Save();
+        Task SaveAsync(CancellationToken cancellationToken = default);
         void Update(OurParteners OurPartener);
     }
 }

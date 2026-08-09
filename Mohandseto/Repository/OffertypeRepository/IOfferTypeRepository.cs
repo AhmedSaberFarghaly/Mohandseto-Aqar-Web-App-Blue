@@ -8,6 +8,7 @@ namespace Mohandseto.Repository.OffertypeRepository
         void Delete(int offertypeId);
         List<OfferType> GetAll();
         void Save();
+        Task SaveAsync(CancellationToken cancellationToken = default);
         void Update(OfferType OfferTypeeName);
     }
 }

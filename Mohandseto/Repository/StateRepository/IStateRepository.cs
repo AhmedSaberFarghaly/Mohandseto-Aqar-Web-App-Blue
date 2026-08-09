@@ -10,6 +10,7 @@ namespace Mohandseto.Repository.StateRepository
         List<Aqar> GetSolid();
         Task<List<Aqar>> GetSolidAsync();
         void Save();
+        Task SaveAsync(CancellationToken cancellationToken = default);
         void Update(States StateName);
          int GetUnavailableCount();
         int GetSoldCount();
