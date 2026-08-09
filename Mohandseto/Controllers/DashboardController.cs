@@ -139,27 +139,14 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> AllOwners(int page = 1, int pageSize = 10)
         {
-            pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.owners
                 .AsNoTracking()
                 .Where(owner => !owner.delete)
                 .OrderByDescending(owner => owner.Id);
 
-            int totalItems = await query.CountAsync();
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
-
-            return View(await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync());
+            var paged = await query.ToPagedResultAsync(page, pageSize, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
+            return View(paged.Items);
         }
         [HttpGet]
         [Authorize(Roles = "Admin,Moderator")]
@@ -321,26 +308,13 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> AllFeedBacks(int page = 1, int pageSize = 10)
         {
-            pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.FeedBacks
                 .AsNoTracking()
                 .OrderByDescending(item => item.Id);
 
-            int totalItems = await query.CountAsync();
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
-
-            return View(await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync());
+            var paged = await query.ToPagedResultAsync(page, pageSize, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
+            return View(paged.Items);
         }
        
         [AllowAnonymous]
@@ -554,7 +528,7 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult UpdateType(int Id)
         {
-            TypesOfAqar orgData = types.GetAll().FirstOrDefault(t=>t.Id== Id);
+            TypesOfAqar orgData = GetCachedEntities(AqarController.TypesCacheKey, types.GetAll).FirstOrDefault(t=>t.Id== Id);
             return View(orgData);
         }
         [HttpPost]
@@ -576,7 +550,7 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult TypeConfirmDelete(int Id)
         {
-            TypesOfAqar data = types.GetAll().FirstOrDefault(t=>t.Id==Id);
+            TypesOfAqar data = GetCachedEntities(AqarController.TypesCacheKey, types.GetAll).FirstOrDefault(t=>t.Id==Id);
             return View("TypeConfirmDelete", data);
          
         }
@@ -586,7 +560,7 @@ namespace Mohandseto.Controllers
         {
             // Read before deleting: the name is what matches the Firestore document when
             // this row was never stamped with a webId.
-            var removedName = types.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
+            var removedName = GetCachedEntities(AqarController.TypesCacheKey, types.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             types.Delete(Id);
             types.Save();
             cache.Remove(AqarController.TypesCacheKey);
@@ -621,7 +595,7 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult UpdateOfferType(int Id)
         {
-            OfferType orgData = offertype.GetAll().FirstOrDefault(t => t.Id == Id);
+            OfferType orgData = GetCachedEntities(AqarController.OfferTypesCacheKey, offertype.GetAll).FirstOrDefault(t => t.Id == Id);
             return View(orgData);
         }
         [HttpPost]
@@ -642,14 +616,14 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult OfferTypeConfirmDelete(int Id)
         {
-            OfferType data = offertype.GetAll().FirstOrDefault(t => t.Id == Id);
+            OfferType data = GetCachedEntities(AqarController.OfferTypesCacheKey, offertype.GetAll).FirstOrDefault(t => t.Id == Id);
             return View("OfferTypeConfirmDelete", data);
 
         }
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> DeleteOfferType(int Id)
         {
-            var removedName = offertype.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
+            var removedName = GetCachedEntities(AqarController.OfferTypesCacheKey, offertype.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             offertype.Delete(Id);
             offertype.Save();
             cache.Remove(AqarController.OfferTypesCacheKey);
@@ -684,7 +658,7 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult UpdateState(int Id)
         {
-            States orgData = states.GetAll().FirstOrDefault(t => t.Id == Id);
+            States orgData = GetCachedEntities(AqarController.StatesCacheKey, states.GetAll).FirstOrDefault(t => t.Id == Id);
             return View(orgData);
         }
         [HttpPost]
@@ -705,14 +679,14 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public IActionResult StateConfirmDelete(int Id)
         {
-            States data = states.GetAll().FirstOrDefault(t => t.Id == Id);
+            States data = GetCachedEntities(AqarController.StatesCacheKey, states.GetAll).FirstOrDefault(t => t.Id == Id);
             return View("StateConfirmDelete", data);
 
         }
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> DeleteState(int Id)
         {
-            var removedName = states.GetAll().FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
+            var removedName = GetCachedEntities(AqarController.StatesCacheKey, states.GetAll).FirstOrDefault(item => item.Id == Id)?.Name ?? string.Empty;
             states.Delete(Id);
             states.Save();
             cache.Remove(AqarController.StatesCacheKey);
@@ -733,7 +707,6 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> AllMarketingRequest(int page = 1, int pageSize = 10)
         {
-            pageSize = Math.Clamp(pageSize, 5, 50);
             var query = context.Marketing
                 .AsNoTracking()
                 .Include(item => item.ApplicationIdentityUsers)
@@ -741,24 +714,9 @@ namespace Mohandseto.Controllers
                 .OrderByDescending(item => item.CreatedAt)
                 .ThenByDescending(item => item.Id);
 
-            int totalItems = await query.CountAsync();
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            var requests = await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
-
-            return View(requests);
-
+            var paged = await query.ToPagedResultAsync(page, pageSize, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
+            return View(paged.Items);
         }
 
         [Authorize(Roles = "Admin,Moderator")]
@@ -795,8 +753,6 @@ namespace Mohandseto.Controllers
         [Authorize(Roles = "Admin,Moderator")]
         public async Task<IActionResult> AllPurchaseRequests(int page = 1, int pageSize = 10, string status = "All")
         {
-            pageSize = Math.Clamp(pageSize, 5, 50);
-
             var query = context.PurchaseRequests
                 .AsNoTracking()
                 .Include(item => item.ApplicationIdentityUsers)
@@ -811,19 +767,11 @@ namespace Mohandseto.Controllers
 
             query = query.OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id);
 
-            int totalItems = await query.CountAsync();
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
+            var paged = await query.ToPagedResultAsync(page, pageSize, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
             ViewBag.SelectedStatus = status;
 
-            return View(await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync());
+            return View(paged.Items);
         }
 
         [HttpPost]

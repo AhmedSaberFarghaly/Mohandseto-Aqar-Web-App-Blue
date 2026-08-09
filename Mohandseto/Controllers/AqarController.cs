@@ -587,7 +587,6 @@ namespace Mohandseto.Controllers
         public async Task<IActionResult> PurchaseRequests(int page = 1, int pageSize = 8)
         {
             var userId = userManager.GetUserId(User);
-            pageSize = Math.Clamp(pageSize, 4, 24);
             List<CrmPublicPurchaseRequest> requests;
             try
             {
@@ -602,19 +601,11 @@ namespace Mohandseto.Controllers
                 ViewBag.RequestsError = ex.Message;
             }
 
-            int totalItems = requests.Count;
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
+            var paged = requests.ToPagedResult(page, pageSize, minPageSize: 4, maxPageSize: 24);
+            paged.ApplyToViewBag(this);
             ViewBag.CurrentUserId = userId;
 
-            return View(requests.Skip((page - 1) * pageSize).Take(pageSize).ToList());
+            return View(paged.Items);
         }
 
         [HttpGet]
@@ -770,7 +761,6 @@ namespace Mohandseto.Controllers
         // needs.
         public async Task<IActionResult> GetAqarbyArea(int AqarArea, int page = 1, int pageSize = 6)
         {
-            pageSize = Math.Clamp(pageSize, 1, 24);
             var query = context.Aqars
                 .AsNoTracking()
                 .Include(a => a.state)
@@ -783,22 +773,12 @@ namespace Mohandseto.Controllers
                 .ThenByDescending(a => a.PostDate)
                 .ThenByDescending(a => a.Id);
 
-            int totalItems = await query.CountAsync();
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
+            var paged = await query.ToPagedResultAsync(
+                page, pageSize, minPageSize: 1, maxPageSize: 24, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
             ViewBag.AqarArea = AqarArea;
 
-            return View(await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync());
+            return View(paged.Items);
         }
 
         [HttpGet]
@@ -843,39 +823,11 @@ namespace Mohandseto.Controllers
                     aqarUser.Save();
 
                     string subject = "New Offer Added";
-                    string body = $@"
-
-                        <table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""max-width: 600px; background-color: #ffffff; margin-top: 30px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.1); font-size: 16px; color: #333333;"">
-                            <tr>
-                                <td align=""center"" bgcolor=""#007BFF"" style=""padding: 25px 20px; border-top-left-radius: 12px; border-top-right-radius: 12px;"">
-                                    <h1 style=""color: #ffffff; font-size: 24px; margin: 0;"">تم استلام عرض جديد</h1>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td style=""padding: 30px 25px; text-align: right;"">
-                                    <p style=""margin-bottom: 20px; font-size: 18px; color: #333;"">مرحبًا،</p>
-                                    <p style=""margin-bottom: 20px; font-size: 16px; color: #555;"">
-                                        تم إضافة عرض جديد من قبل المستخدم:
-                                    </p>
-
-                                    <ul style=""text-align: right; padding-right: 20px; list-style: none;"">
-                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">الاسم:</strong> {User.Identity.Name}</li>
-                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">قيمة العرض:</strong> {Offerdata.OfferNumber}</li>
-                                    </ul>
-
-                                    <p style=""margin-top: 30px; font-size: 16px; color: #555;"">
-                                        تحياتي,<br><strong>مهندسيتو أحمد فرغلى</strong>
-                                    </p>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td bgcolor=""#f0f0f0"" style=""padding: 15px; text-align: center; font-size: 14px; color: #888888; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;"">
-                                    © 2025 مهندسيتو عقار. جميع الحقوق محفوظة.
-                                </td>
-                            </tr>
-                        </table>";
+                    string body = BuildOfferEmailBody(
+                        "تم استلام عرض جديد",
+                        "تم إضافة عرض جديد من قبل المستخدم:",
+                        ("الاسم", User.Identity.Name),
+                        ("قيمة العرض", Offerdata.OfferNumber.ToString()));
 
                     string toEmail = config["AdminNotifications:Email"] ?? string.Empty;
                     //await emailService.SendEmail(toEmail, subject, body);
@@ -969,12 +921,39 @@ namespace Mohandseto.Controllers
                 aqarUser.Save();
 
                 string subject = " Offer Updated";
-                string body = $@"
+                string body = BuildOfferEmailBody(
+                    "تم تعديل عرض ",
+                    "تم تعديل عرض  من قبل المستخدم:",
+                    ("Aqar No", $"##{Offerdata.AqarNo}##"),
+                    ("Name", $"##{User.Identity.Name}##"),
+                    ("Value", $"##{Offerdata.OfferNumber}##"));
+
+                string toEmail = config["AdminNotifications:Email"] ?? string.Empty;
+                await emailService.SendEmail(toEmail, subject, body);
+
+
+                return RedirectToAction("Details", new { AqarId = Offerdata.AqarNo });
+            }
+            return RedirectToAction("Applyoffer", new { AqarId = Offerdata.AqarNo, Minprice = Offerdata.Minprice });
+        }
+
+        /// <summary>
+        /// Applyoffer and UpdateOfferAsync each notify the admin of an offer with the same
+        /// HTML email shell and only the heading/intro/field list actually differing; this
+        /// was copy-pasted between them (~35 lines each) with the field labels as the only
+        /// real difference, so one template now serves both call sites.
+        /// </summary>
+        private static string BuildOfferEmailBody(string heading, string introText, params (string Label, string Value)[] fields)
+        {
+            var fieldsHtml = string.Concat(fields.Select(field =>
+                $@"<li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">{field.Label}:</strong> {field.Value}</li>"));
+
+            return $@"
 
                         <table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""max-width: 600px; background-color: #ffffff; margin-top: 30px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.1); font-size: 16px; color: #333333;"">
                             <tr>
                                 <td align=""center"" bgcolor=""#007BFF"" style=""padding: 25px 20px; border-top-left-radius: 12px; border-top-right-radius: 12px;"">
-                                    <h1 style=""color: #ffffff; font-size: 24px; margin: 0;"">تم تعديل عرض </h1>
+                                    <h1 style=""color: #ffffff; font-size: 24px; margin: 0;"">{heading}</h1>
                                 </td>
                             </tr>
 
@@ -982,14 +961,11 @@ namespace Mohandseto.Controllers
                                 <td style=""padding: 30px 25px; text-align: right;"">
                                     <p style=""margin-bottom: 20px; font-size: 18px; color: #333;"">مرحبًا،</p>
                                     <p style=""margin-bottom: 20px; font-size: 16px; color: #555;"">
-                                        تم تعديل عرض  من قبل المستخدم:
+                                        {introText}
                                     </p>
 
                                     <ul style=""text-align: right; padding-right: 20px; list-style: none;"">
-                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Aqar No:</strong> ##{Offerdata.AqarNo}##</li>
-
-                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Name:</strong> ##{User.Identity.Name}##</li>
-                                        <li style=""margin-bottom: 10px;""><strong style=""color: #007BFF;"">Value:</strong> ##{Offerdata.OfferNumber}##</li>
+                                        {fieldsHtml}
                                     </ul>
 
                                     <p style=""margin-top: 30px; font-size: 16px; color: #555;"">
@@ -1004,14 +980,6 @@ namespace Mohandseto.Controllers
                                 </td>
                             </tr>
                         </table>";
-
-                string toEmail = config["AdminNotifications:Email"] ?? string.Empty;
-                await emailService.SendEmail(toEmail, subject, body);
-
-
-                return RedirectToAction("Details", new { AqarId = Offerdata.AqarNo });
-            }
-            return RedirectToAction("Applyoffer", new { AqarId = Offerdata.AqarNo, Minprice = Offerdata.Minprice });
         }
 
         public List<AqarUser> BestOffers(int AqarId)
@@ -1904,8 +1872,6 @@ namespace Mohandseto.Controllers
         [RequirePermission("properties", "view")]
         public async Task<IActionResult> DeletedAqars(int page = 1, int pageSize = 10)
         {
-            pageSize = Math.Clamp(pageSize, 5, 50);
-
             var query = context.Aqars
                 .AsNoTracking()
                 .Include(a => a.state)
@@ -1914,23 +1880,10 @@ namespace Mohandseto.Controllers
                 .Where(a => a.SoftDelete)
                 .OrderByDescending(a => a.Id);
 
-            int totalItems = await query.CountAsync(HttpContext.RequestAborted);
-            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            if (totalPages == 0) page = 1;
+            var paged = await query.ToPagedResultAsync(page, pageSize, cancellationToken: HttpContext.RequestAborted);
+            paged.ApplyToViewBag(this);
 
-            List<Aqar> deletedAqars = await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync(HttpContext.RequestAborted);
-
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalItems = totalItems;
-
-            return View(deletedAqars);
+            return View(paged.Items);
         }
 
         [Authorize(Roles = "Admin,Moderator")]
