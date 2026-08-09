@@ -1100,7 +1100,7 @@ namespace Mohandseto.Controllers
 
                 // Save Aqar data
                 aqar.Add(data);
-                aqar.Save(); // Changed to async version
+                await aqar.SaveAsync(HttpContext.RequestAborted);
 
                 await ReorderAqarsInGroupAsync(
                     context.Aqars.Where(item => !item.SoftDelete && item.Type == data.Type),
@@ -1817,7 +1817,7 @@ namespace Mohandseto.Controllers
                 var removed = aqar.GetById(AqarId);
                 if (removed == null) return NotFound();
                 aqar.Delete(AqarId);
-                aqar.Save();
+                await aqar.SaveAsync(HttpContext.RequestAborted);
                 // A soft delete must stay recoverable in Firestore too, not just SQL:
                 // PublishPropertyDeleteAsync hard-deletes the mirrored document, so a
                 // later RestoreAqar would find nothing to match against and create a
@@ -1857,7 +1857,7 @@ namespace Mohandseto.Controllers
                 var removed = aqar.GetByIdIncludingDeleted(AqarId);
                 if (removed == null) return NotFound();
                 aqar.HardDelete(AqarId);
-                aqar.Save();
+                await aqar.SaveAsync(HttpContext.RequestAborted);
                 await PublishPropertyDeleteAsync(removed);
                 return RedirectToAction(removed.SoftDelete ? "DeletedAqars" : "AllAqars");
             }
@@ -1897,7 +1897,7 @@ namespace Mohandseto.Controllers
                 var restored = aqar.GetByIdIncludingDeleted(AqarId);
                 if (restored == null) return NotFound();
                 aqar.Restore(AqarId);
-                aqar.Save();
+                await aqar.SaveAsync(HttpContext.RequestAborted);
                 restored.SoftDelete = false;
                 await PublishPropertyAsync(restored);
                 TempData["SuccessMessage"] = "تمت استعادة العقار من المحذوفات بنجاح.";
@@ -2128,7 +2128,7 @@ namespace Mohandseto.Controllers
 
                 // Save changes
                 aqar.Update(entity);
-                aqar.Save();
+                await aqar.SaveAsync(HttpContext.RequestAborted);
 
                 await ReorderAqarsInGroupAsync(
                     context.Aqars.Where(item => !item.SoftDelete && item.Type == entity.Type),
